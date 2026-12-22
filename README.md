@@ -56,7 +56,7 @@ The map and the counters are optional. The app shows the whole situation on its 
 
 ## The main menu
 
-The main menu opens when the page loads. From the game board, click **Menu** at the top right of the right-hand panel, or press `Esc` when nothing is selected or pinned. Your game stays open behind the menu: click **Continue** or press `Esc` again to go back to it.
+The main menu opens when the page loads. From the game board, click **Menu** at the top right of the right-hand panel (at the bottom right of the screen when that panel is folded), or press `Esc` when nothing is selected or pinned. Your game stays open behind the menu: click **Continue** or press `Esc` again to go back to it.
 
 ## How to start a game
 

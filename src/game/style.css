@@ -366,6 +366,9 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
 }
 .home:hover { background: #fff; }
 .home:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+/* The same button at the bottom right of the screen while the rail is folded, clear of its folder tabs. */
+.menu-float { display: none; }
+#railDossier.folded .menu-float { display: inline-flex; position: fixed; z-index: 22; right: calc(var(--tabs-w) + 16px); bottom: 16px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.35); }
 
 /* Main menu (task 5.2, Q99): the home screen laid over the whole game page, the game kept behind it. */
 .main-menu {

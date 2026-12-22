@@ -269,7 +269,8 @@ async function init() {
     save: () => downloadSave(session, log),
     booklet: fetchBooklet,
   });
-  document.querySelector("[data-action=menu]")!.addEventListener("click", () => mainMenu.open());
+  // The rail header button, and its copy at the bottom right while the rail is folded.
+  document.querySelectorAll("[data-action=menu]").forEach((b) => b.addEventListener("click", () => mainMenu.open()));
   // A new or loaded game: nothing of the previous one stays selected, pinned or walking.
   session.onRestore(() => { selection.clear(); insp.release(); botMoves.stop(); player.clear(); });
 
