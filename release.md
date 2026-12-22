@@ -2,6 +2,10 @@
 
 ## 0.4.0-SNAPSHOT
 
+### Improvements
+
+- **Main menu:** on wide screens, a German half-track and a Soviet T-34 frame the menu on either side, at the same size, growing with the screen.
+
 ## 0.3.0
 
 ### Fixes
