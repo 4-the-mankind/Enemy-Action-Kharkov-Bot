@@ -358,8 +358,14 @@ body.game-locked .inspector.pinned .stack li:hover { background: transparent; }
 
 h1 { margin: 0; font-size: 1.45rem; font-weight: 600; letter-spacing: -0.01em; }
 h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
-.home { padding: 0; color: var(--paper-dim); font: inherit; font-size: 0.85rem; text-decoration: none; background: none; border: 0; cursor: pointer; }
-.home:hover { color: var(--paper); text-decoration: underline; }
+/* Menu button in the rail header: a solid cream button with a menu icon, easy to spot. */
+.home {
+  display: inline-flex; align-items: center; gap: 6px; align-self: center; padding: 5px 12px;
+  font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--slip-ink);
+  background: var(--paper); border: 1px solid var(--paper); border-radius: 3px; cursor: pointer;
+}
+.home:hover { background: #fff; }
+.home:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 
 /* Main menu (task 5.2, Q99): the home screen laid over the whole game page, the game kept behind it. */
 .main-menu {
