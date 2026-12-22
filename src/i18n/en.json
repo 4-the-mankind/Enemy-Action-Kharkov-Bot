@@ -937,6 +937,7 @@
       "target": "You choose {{hex}} for the two hits.",
       "german": "Your tactics: {{tactics}}.",
       "germanNone": "No German tactic.",
+      "germanSkipped": "No German tactic: {{why}}.",
       "restored": "{{unit}} flips back to two steps (Battlefield Replacements).",
       "chits_one": "{{count}} chit drawn.",
       "chits_other": "{{count}} chits drawn.",
@@ -1678,7 +1679,8 @@
       "replacementUnit": "Flip {{unit}} back to two steps",
       "play_one": "Play this tactic",
       "play_other": "Play these {{count}} tactics",
-      "none": "Continue without tactics"
+      "none": "Continue without tactics",
+      "skipped": "None: {{why}}."
     },
     "chits": {
       "draw": "chits to draw from the cup",

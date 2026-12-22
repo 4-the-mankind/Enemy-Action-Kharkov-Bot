@@ -175,6 +175,7 @@ function describe(e: GameEvent, engine: Engine): { html: string; refused?: boole
     case "GermanTacticsPlayed": {
       const tactics = e.tactics.map((x) => msg(dynamicKey(`names.tactic.${x}`)));
       if (e.joined?.length) return line(esc(t("log.attack.germanJoined", { tactics, units: e.joined.map(name) })));
+      if (e.skipped) return line(esc(t("log.attack.germanSkipped", { why: e.skipped })));
       return line(e.tactics.length ? esc(t("log.attack.german", { tactics })) : t("log.attack.germanNone"));
     }
     case "StepRestored":

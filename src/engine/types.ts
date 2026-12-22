@@ -595,7 +595,7 @@ type GameEventBody =
   | { type: "ReinforcementMoved"; unit: string; hex: string; steps: DecisionStep[]; defense?: boolean }
   | { type: "CombatTargetChosen"; hex: string }
   /** The player's combat tactics: step 3 of a Soviet attack, step 2 of a German attack (with the units joining). */
-  | { type: "GermanTacticsPlayed"; target: string; tactics: string[]; replacement?: Combat["replacement"]; joined?: string[] }
+  | { type: "GermanTacticsPlayed"; target: string; tactics: string[]; replacement?: Combat["replacement"]; joined?: string[]; skipped?: Message }
   | { type: "CombatChitsDrawn"; target: string; chits: number }
   /** Step 5: the hits entered and the totals after the adjustments (12.51). */
   | { type: "CombatHitsEntered"; target: string; chitHits: { german: number; soviet: number }; hits: CombatHits }
@@ -807,6 +807,8 @@ export interface Combat {
   auxiliary?: { id: string; applied: boolean; reason?: Message };
   /** Step 3: the player's combat tactics. */
   germanTactics: string[];
+  /** Step 3 skipped: why the player may play no combat tactic at all (12.3, Soviet Intelligence). */
+  tacticsSkipped?: Message;
   replacement?: { unit: string } | "hit";
   /** German units that joined the defense by Reinforce Battle. */
   reinforcing: string[];

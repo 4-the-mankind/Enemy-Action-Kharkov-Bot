@@ -331,6 +331,52 @@ describe("German tactics, cards (12.3, 12.32, 12.37, Q47, Q48)", () => {
   });
 });
 
+describe("No German tactic possible: step 3 skipped (12.3, Soviet Intelligence)", () => {
+  const units = [sov("a", "01", { combatValue: 12 }), sov("b", "02", { combatValue: 12 }), ger("g"), ger("h")];
+  const attack = (p: Parameters<typeof position>[0]) => {
+    const engine = world({ units });
+    return { engine, r: engine.sovietActivations.resume(position(p), activation(["a", "b"]), null) };
+  };
+
+  it("a lone dispersed defender: straight to the chits, the skip in the events; an old 'no tactic' command does nothing", () => {
+    const { engine, r } = attack({ at: { a: "0504", b: "0404", g: "0505" }, dispersed: ["g"] });
+    const c = r.state.combat!;
+    expect(c).toMatchObject({ stage: "chits", defenders: ["g"], germanTactics: [] });
+    expectMessage(c.tacticsSkipped, "combat.german.no.noneSupplied");
+    const skip = of(r.events, "GermanTacticsPlayed");
+    expect(skip.map((e) => e.tactics)).toEqual([[]]);
+    expectMessage(skip[0].skipped, "combat.german.no.noneSupplied");
+    // Saves made before the skip hold CombatTactics [] here: accepted, nothing changes.
+    const old = play(engine, r.state, { type: "CombatTactics", tactics: [] });
+    expect(old.state).toBe(r.state);
+    expectMessage(rejected(engine.step(r.state, { type: "CombatTactics", tactics: ["german-screen"] })), "reject.combat.notNow");
+    expect(play(engine, r.state, { type: "CombatChitsDrawn" }).state.combat!.stage).toBe("hits");
+  });
+
+  it("a stack all dispersed or out of supply: skipped too", () => {
+    const { r } = attack({ at: { a: "0504", b: "0404", g: "0505", h: "0505" }, dispersed: ["g"], supply: { h: "outOfSupply" } });
+    expect(r.state.combat).toMatchObject({ stage: "chits", defenders: ["g", "h"] });
+    expectMessage(r.state.combat!.tacticsSkipped, "combat.german.no.noneSupplied");
+  });
+
+  it("one supplied undispersed defender in the stack: the player is asked", () => {
+    const { r } = attack({ at: { a: "0504", b: "0404", g: "0505", h: "0505" }, dispersed: ["g"] });
+    expect(r.state.combat).toMatchObject({ stage: "tactics", defenders: ["g", "h"] });
+    expect(r.state.combat!.tacticsSkipped).toBeUndefined();
+    expect(of(r.events, "GermanTacticsPlayed")).toEqual([]);
+  });
+
+  it("Soviet Intelligence drawn for the attack: skipped", () => {
+    // Weaker attackers: an overwhelming attack draws no card (12.38).
+    const engine = world({ units: [sov("a", "01", { combatValue: 4 }), sov("b", "02", { combatValue: 4 }), ger("g")] });
+    const p = position({ at: { a: "0504", b: "0404", g: "0505" }, extra: { sovietCards: { drawPile: ["e04"], removed: [], lastDrawn: [], seed: 3 } } });
+    const r = engine.sovietActivations.resume(p, activation(["a", "b"]), null);
+    expect(r.state.combat!.card).toEqual({ id: "e04", fromDiscard: false });
+    expect(r.state.combat!.stage).toBe("chits");
+    expectMessage(r.state.combat!.tacticsSkipped, "combat.german.no.intelligence");
+  });
+});
+
 describe("Already retreated units (12.74)", () => {
   it("a unit that retreated into a friendly hex takes no part when that hex is attacked, and goes with it", () => {
     // c in 0606 closes 0605: g retreats into 0506, held by h (priority 2). Then c attacks 0506.

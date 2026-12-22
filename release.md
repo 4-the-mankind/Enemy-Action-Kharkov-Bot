@@ -2,6 +2,10 @@
 
 ## 0.4.0-SNAPSHOT
 
+### Fixes
+
+- **Soviet attack, your combat tactics:** when no German unit in the combat is supplied and undispersed, or when Soviet Intelligence cancels your tactics, the combat sheet no longer stops to ask for your tactics: it goes straight to the chits and says why.
+
 ### Improvements
 
 - **Main menu:** a new stencilled title. On wide screens, a German half-track and a Soviet T-34 frame the menu on either side, at the same size, growing with the screen and centred in the window.

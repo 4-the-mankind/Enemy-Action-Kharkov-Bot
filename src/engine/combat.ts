@@ -388,7 +388,11 @@ export function createCombat(data: CombatData) {
     if (c.card) tacticsEvent.card = c.card;
     if (c.auxiliary) tacticsEvent.auxiliary = c.auxiliary;
     if (c.noCard) tacticsEvent.noCard = c.noCard;
-    return { state: { ...state, combat: c }, events: [...events, tacticsEvent, { type: "CombatStarted", combat: c }] };
+    // Step 3 skipped when no German tactic may be played at all (12.3, Soviet Intelligence): straight to the chits.
+    const lock = tacticLock(state, c);
+    if (lock) { c.stage = "chits"; c.tacticsSkipped = lock; }
+    const skipped: GameEvent[] = lock ? [{ type: "GermanTacticsPlayed", target: c.target, tactics: [], skipped: lock }] : [];
+    return { state: { ...state, combat: c }, events: [...events, tacticsEvent, { type: "CombatStarted", combat: c }, ...skipped] };
   }
 
   // ---------------------------------------------------------------- German attack (tasks 5.1, 4.5b)
@@ -964,6 +968,8 @@ export function createCombat(data: CombatData) {
 
   function playTactics(state: GameState, tactics: string[], replacement?: { unit: string } | "hit"): Outcome {
     const c = state.combat;
+    // Saves made before step 3 was skipped hold a "no tactic" command there: nothing to do.
+    if (c?.tacticsSkipped && c.stage === "chits" && !tactics.length) return { state, events: [] };
     if (!c || c.stage !== "tactics") return msg("reject.combat.notNow");
     if (c.kind === "germanAttack") return playAttackTactics(state, c, tactics);
     const unique = [...new Set(tactics)];

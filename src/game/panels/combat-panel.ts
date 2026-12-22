@@ -103,6 +103,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
   }
 
   function yourTactics(c: Combat, state: GameState, current: boolean): string {
+    if (c.tacticsSkipped) return `<p>${esc(t("combatSheet.yourTactics.skipped", { why: c.tacticsSkipped }))}</p>`;
     if (!current) return `<p>${c.germanTactics.length ? esc(c.germanTactics.map((x) => t(`names.tactic.${x as GermanDefenseTactic}`)).join(t("list.comma"))) : t("combatSheet.sum.none")}</p>`;
     const v = engine.combat.view(state)!;
     if (v.tacticsLock) return `<p class="note">${tx(v.tacticsLock)}</p>`;
@@ -408,7 +409,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         const used = c.tactics.filter((x) => x.applies).map((x) => x.name);
         return used.length ? esc(used.join(t("list.comma"))) : t("combatSheet.sum.none");
       }
-      case "yourTactics": return c.germanTactics.length ? esc(c.germanTactics.map((x) => t(`names.tactic.${x as GermanDefenseTactic}`)).join(t("list.comma"))) : t("combatSheet.sum.none");
+      case "yourTactics": return c.tacticsSkipped ? esc(t("combatSheet.yourTactics.skipped", { why: c.tacticsSkipped })) : c.germanTactics.length ? esc(c.germanTactics.map((x) => t(`names.tactic.${x as GermanDefenseTactic}`)).join(t("list.comma"))) : t("combatSheet.sum.none");
       case "chits": return esc(t("combatSheet.sum.chits", { count: c.drawn ?? Math.max(c.chits.min, c.chits.max) }));
       case "hits": return c.hits ? esc(t("combatSheet.sum.hits", { german: c.hits.german, soviet: c.hits.soviet })) : "";
       case "yourLosses": {
