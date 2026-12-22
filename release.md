@@ -7,6 +7,7 @@
 - **Main menu:** a new stencilled title. On wide screens, a German half-track and a Soviet T-34 frame the menu on either side, at the same size, growing with the screen and centred in the window.
 - **Main menu, version:** the app version and its commit show at the bottom of the menu, as written in save files.
 - **Game screen, Menu button:** the Menu button at the top right is now a solid button with an exit icon, easy to spot. When the right-hand panel is folded, it moves to the bottom right of the screen instead of disappearing.
+- **Map, zoom:** pinch with two fingers on a touch screen to zoom around them and move the map at the same time. A trackpad pinch zooms faster than before.
 
 ## 0.3.0
 

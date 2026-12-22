@@ -20,6 +20,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const MIN_ZOOM = 0.03, MAX_ZOOM = 8;
 /** Pointer travel (px) below which a press counts as a click, not a pan. */
 const CLICK_SLOP = 4;
+/** Zoom per wheel delta unit; a trackpad pinch (Ctrl + wheel in Chrome and Edge) sends far smaller deltas. */
+const WHEEL_ZOOM = 0.0015, PINCH_WHEEL_ZOOM = 0.0075;
 /** Press time (ms) on a counter before it is lifted for a drag (D17): a shorter press is a click. */
 export const HOLD_MS = 250;
 
@@ -156,23 +158,50 @@ export class MapView {
     this.apply();
   }
 
-  /** Wheel = zoom; drag (any button) = pan; a press without travel = click; a counter held still = lift. */
+  /**
+   * Wheel = zoom; drag (any button) = pan; a press without travel = click; a counter held still = lift;
+   * two fingers = pinch zoom around their midpoint, panning with it.
+   */
   private wireNavigation() {
     const vp = this.viewport;
     vp.addEventListener("wheel", (e) => {
       e.preventDefault();
-      this.zoomBy(Math.exp(-e.deltaY * 0.0015), e);
+      this.zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? PINCH_WHEEL_ZOOM : WHEEL_ZOOM)), e);
     }, { passive: false });
     vp.addEventListener("contextmenu", (e) => e.preventDefault());
 
     let drag: { x: number; y: number; tx: number; ty: number; moved: boolean; unit: string | null; hold?: number } | null = null;
     let last = { clientX: 0, clientY: 0 };
+    /** Pointers down on the map; two of them make a pinch (its finger spread and midpoint). */
+    const pointers = new Map<number, { clientX: number; clientY: number }>();
+    let pinch: { ids: [number, number]; dist: number; mid: { clientX: number; clientY: number } } | null = null;
+    const spread = (a: number, b: number) => {
+      const p = pointers.get(a)!, q = pointers.get(b)!;
+      return { dist: Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY), mid: { clientX: (p.clientX + q.clientX) / 2, clientY: (p.clientY + q.clientY) / 2 } };
+    };
     vp.addEventListener("pointerdown", (e) => {
+      // The mouse, or the first finger of a new touch: no pointer left over from an earlier gesture
+      // (a counter lifted by the drag controller never comes back up here).
+      if (e.isPrimary) { pointers.clear(); pinch = null; }
+      pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+      if (pinch) return;
+      if (pointers.size === 2) {
+        // A second finger: the pinch takes over, the first finger's click, lift and pan are dropped.
+        if (drag) clearTimeout(drag.hold);
+        drag = null;
+        try { vp.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+        const ids = [...pointers.keys()] as [number, number];
+        pinch = { ids, ...spread(ids[0], ids[1]) };
+        this.userMoved = true;
+        vp.classList.add("panning");
+        return;
+      }
+      if (pointers.size > 2) return;
       vp.focus({ preventScroll: true });
       const unit = (e.target as Element).closest<SVGElement>("[data-unit]")?.dataset.unit ?? null;
       drag = { x: e.clientX, y: e.clientY, tx: this.view.tx, ty: this.view.ty, moved: false, unit };
       last = { clientX: e.clientX, clientY: e.clientY };
-      vp.setPointerCapture(e.pointerId);
+      try { vp.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
       if (unit && e.button === 0 && this.events.lift) {
         drag.hold = window.setTimeout(() => {
           if (!drag || drag.moved) return;
@@ -183,6 +212,20 @@ export class MapView {
       }
     });
     vp.addEventListener("pointermove", (e) => {
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+      if (pinch) {
+        if (!pinch.ids.includes(e.pointerId)) return;
+        // The grid point under the old midpoint goes under the new one, at the zoom of the new spread.
+        const now = spread(pinch.ids[0], pinch.ids[1]);
+        const r = this.viewport.getBoundingClientRect(), p = this.toGrid(pinch.mid.clientX, pinch.mid.clientY);
+        if (pinch.dist > 0) this.view.z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, this.view.z * (now.dist / pinch.dist)));
+        this.view.tx = now.mid.clientX - r.left - p.x * this.view.z;
+        this.view.ty = now.mid.clientY - r.top - p.y * this.view.z;
+        this.apply();
+        pinch.dist = now.dist;
+        pinch.mid = now.mid;
+        return;
+      }
       last = { clientX: e.clientX, clientY: e.clientY };
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -201,7 +244,26 @@ export class MapView {
       }
       this.events.hover?.(this.targetAt(e.clientX, e.clientY));
     });
+    /** A finger of the pinch lifted: the other one goes on panning, nothing is clicked. */
+    const endPinch = (e: PointerEvent) => {
+      pointers.delete(e.pointerId);
+      if (!pinch) return false;
+      if (pinch.ids.includes(e.pointerId)) {
+        pinch = null;
+        const rest = [...pointers.values()][0];
+        drag = rest ? { x: rest.clientX, y: rest.clientY, tx: this.view.tx, ty: this.view.ty, moved: true, unit: null } : null;
+        if (!rest) vp.classList.remove("panning");
+      }
+      return true;
+    };
+    vp.addEventListener("pointercancel", (e) => {
+      if (endPinch(e)) return;
+      if (drag) clearTimeout(drag.hold);
+      drag = null;
+      vp.classList.remove("panning");
+    });
     vp.addEventListener("pointerup", (e) => {
+      if (endPinch(e)) return;
       if (drag) clearTimeout(drag.hold);
       if (drag && !drag.moved && e.button === 0) {
         const t = this.targetAt(e.clientX, e.clientY);

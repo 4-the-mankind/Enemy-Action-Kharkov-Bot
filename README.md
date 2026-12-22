@@ -185,6 +185,7 @@ At the end of the game-turn, **click Next turn**. A notice lists what the Supply
 | `0` | Fit the map to the window |
 | `1` … `8` | Map overlays (Overlays tab) |
 | `+` / `-`, mouse wheel | Zoom |
+| Pinch with two fingers (touch screen or trackpad) | Zoom |
 | Arrow keys, drag | Move the map |
 | `Ctrl + Z` / `Ctrl + Y` | Undo / Redo |
 | `Esc` | Close a menu, release a pinned hex |
