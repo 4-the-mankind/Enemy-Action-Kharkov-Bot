@@ -369,6 +369,12 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
 }
 body:not(.menu-open) .main-menu { display: none; }
 .main-menu main { width: min(560px, 100%); }
+/* Illustration left of the menu: hidden on small screens, grows with the screen up to its natural size. */
+.menu-art { display: none; }
+@media (min-width: 900px) {
+  .main-menu { grid-template-columns: minmax(0, 1502px) 560px; justify-content: center; column-gap: 48px; }
+  .menu-art { display: block; width: 100%; height: auto; position: sticky; top: 0; }
+}
 .main-menu h1 { margin: 0 0 4px; font-size: 2rem; font-weight: 600; }
 .main-menu .intro { margin: 0 0 28px; color: var(--paper-dim); }
 .main-menu h2 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 600; }
