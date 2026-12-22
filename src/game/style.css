@@ -398,6 +398,7 @@ body:not(.menu-open) .main-menu { display: none; }
 .main-menu .entry[disabled] { cursor: default; opacity: 0.45; }
 .main-menu .entry[disabled]:hover { background: none; }
 .main-menu .entry[data-menu=continue] span.name { font-weight: 600; }
+.main-menu .app-version { margin: 32px 0 0; padding-top: 10px; font-size: 0.82rem; color: var(--paper-dim); border-top: 1px solid var(--feldgrau); }
 .menu-message, .menu-confirm { margin: 10px 0 0; padding: 8px 10px; background: var(--feldgrau-deep); border-left: 4px solid var(--feldgrau-light); }
 .menu-message.error, .menu-confirm { border-left-color: var(--stab-red); }
 .menu-message[hidden], .menu-confirm[hidden] { display: none; }

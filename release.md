@@ -5,6 +5,7 @@
 ### Improvements
 
 - **Main menu:** a new stencilled title. On wide screens, a German half-track and a Soviet T-34 frame the menu on either side, at the same size, growing with the screen and centred in the window.
+- **Main menu, version:** the app version and its commit show at the bottom of the menu, as written in save files.
 
 ## 0.3.0
 

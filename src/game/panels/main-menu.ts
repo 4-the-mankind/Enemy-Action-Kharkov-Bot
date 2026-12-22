@@ -3,7 +3,7 @@
 // and Load save ask first when the game has changed since it was last saved (Q94); Save game
 // downloads its file. Tools open in a new tab (Q100); in dev, the booklet positions (Q92).
 // Escape opens it from the map and goes back from it (main.ts, Q101).
-import { BOOKLET_POSITIONS, parseSave, type SaveFile } from "../state/save-file";
+import { appName, BOOKLET_POSITIONS, parseSave, type SaveFile } from "../state/save-file";
 import type { GameSession } from "../state/session";
 import { t } from "../../i18n/i18n";
 import { dynamicKey, type Message } from "../../i18n/message";
@@ -27,6 +27,8 @@ export function mountMainMenu(root: HTMLElement, session: GameSession, actions: 
   if (import.meta.env.DEV) root.querySelectorAll<HTMLElement>("[data-dev]").forEach((el) => (el.hidden = false));
   $(".booklet").innerHTML = BOOKLET_POSITIONS.map((id) => `<li><button type="button" class="entry" data-booklet="${id}">
     <span class="name">${t(dynamicKey(`booklet.${id}.name`))}</span><span>${t(dynamicKey(`booklet.${id}.note`))}</span></button></li>`).join("");
+  // The app version at the bottom of the menu, written as in save files: version · commit (modified).
+  $(".app-version").textContent = t("home.version", { version: appName(__APP_VERSION__) });
 
   const say = (text: string, error = false) => {
     message.textContent = text;

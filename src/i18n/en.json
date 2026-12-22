@@ -1405,6 +1405,7 @@
     "overline": "Enemy Action · German Solo",
     "heading": "Kharkov",
     "tagline": "February – March 1943 · The Soviet bot",
+    "version": "Version {{version}}",
     "game": "Game",
     "continue": "Continue",
     "continueText": "Back to the game in progress",
