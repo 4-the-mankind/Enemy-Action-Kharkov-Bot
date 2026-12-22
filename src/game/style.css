@@ -374,7 +374,8 @@ body:not(.menu-open) .main-menu { display: none; }
 .menu-art { display: none; }
 @media (min-width: 1200px) {
   .main-menu { grid-template-columns: minmax(0, 1502px) 560px minmax(0, 1502px); justify-content: center; column-gap: 48px; }
-  .menu-art { display: block; width: 100%; height: auto; position: sticky; top: 0; }
+  /* Each image fills the visible height (between the menu paddings) and its drawing is centred in it. */
+  .menu-art { display: block; width: 100%; height: calc(100vh - 96px); object-fit: contain; position: sticky; top: 0; }
 }
 /* Title: spaced overline, stencilled heading, red rule, spaced tagline. */
 .main-menu .overline { margin: 0; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.35em; text-transform: uppercase; color: var(--paper-dim); }
