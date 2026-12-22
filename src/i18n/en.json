@@ -1402,7 +1402,9 @@
   },
   "home": {
     "title": "EA Kharkov Bot",
-    "intro": "Soviet bot for Enemy Action: Kharkov, German Solo.",
+    "overline": "Enemy Action · German Solo",
+    "heading": "Kharkov",
+    "tagline": "February – March 1943 · The Soviet bot",
     "game": "Game",
     "continue": "Continue",
     "continueText": "Back to the game in progress",

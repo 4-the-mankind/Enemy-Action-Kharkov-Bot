@@ -6,7 +6,7 @@ Fichier de pilotage du projet, lu par l'IA en début de session et tenu à jour 
 **Responsable** : `IA` / `Dev` (le développeur humain) / `IA+Dev`.
 **Charge IA** : léger · moyen · lourd.
 
-Mise à jour : 2026-12-22 (illustrations du menu principal).
+Mise à jour : 2026-12-22 (illustrations et titre du menu principal).
 
 ---
 
@@ -721,3 +721,4 @@ L'effort maximal n'est utile que là où une erreur de raisonnement coûte cher 
 - **2026-11-05** — Tag `v0.3.0` posé par erreur (« release » = notes de version) puis supprimé à la demande du dev ; `main` revenu en 0.3.0-SNAPSHOT. La page en ligne garde le build de ce tag (commit `d94213e`).
 - **2026-11-05** — README du dépôt GitHub (demande du dev) : `README.md` en anglais (affiche promo, What you need, mode d'emploi : démarrage, en-tête, impulsion du bot, attaque et défense, ravitaillement, Supply Phase, menu des pions, événements, Log et Overlays, sauvegarde, raccourcis, développeurs, mention légale). Médias (affiche, 3 GIF de 3 s au plus, captures annotées de flèches pastel) rangés dans `docs/promo/`, ignoré par git : le dev les téléverse via l'éditeur web de GitHub à la place des repères `<!-- MEDIA … -->`.
 - **2026-12-22** — Illustrations du menu principal (demande du dev) : half-track allemand à gauche, T-34 soviétique à droite (`assets/menu/german-halftrack.png`, `assets/menu/soviet-t34.png`, recadrés sur le dessin, blanc → crème `--paper`, noir → transparent ; images du dev déjà détourées). Masquées sous 1200 px de large ; au-delà, deux colonnes égales autour du menu (560 px) : les deux images ont toujours la même largeur, au plus 1502 px (taille naturelle de la plus petite), alignées en haut et collantes au défilement (`index.html`, `.menu-art` dans `style.css`). Vérifié à 1199, 1200, 1920 et 4000 px.
+- **2026-12-22** — Titre du menu principal (demande du dev, maquette A « stencil » choisie parmi trois) : ligne « Enemy Action · German Solo », titre « Kharkov » en Stardos Stencil 700 (ajoutée au lien Google Fonts), trait `--stab-red`, ligne « February – March 1943 · The Soviet bot » ; clés `home.overline`, `home.heading`, `home.tagline` (remplacent `home.intro`) ; `home.title` garde « EA Kharkov Bot » pour l'onglet et l'`aria-label`. Vérifié à 375, 1300×600 et 1920×1080.

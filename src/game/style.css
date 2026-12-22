@@ -376,8 +376,12 @@ body:not(.menu-open) .main-menu { display: none; }
   .main-menu { grid-template-columns: minmax(0, 1502px) 560px minmax(0, 1502px); justify-content: center; column-gap: 48px; }
   .menu-art { display: block; width: 100%; height: auto; position: sticky; top: 0; }
 }
-.main-menu h1 { margin: 0 0 4px; font-size: 2rem; font-weight: 600; }
-.main-menu .intro { margin: 0 0 28px; color: var(--paper-dim); }
+/* Title: spaced overline, stencilled heading, red rule, spaced tagline. */
+.main-menu .overline { margin: 0; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.35em; text-transform: uppercase; color: var(--paper-dim); }
+.main-menu h1 { margin: 6px 0 0; font: 700 4rem/0.95 "Stardos Stencil", serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.main-menu .tagline { margin: 0 0 28px; font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper-dim); }
+.main-menu .tagline::before { content: ""; display: block; width: 120px; height: 3px; margin: 12px 0 10px; background: var(--stab-red); }
+@media (max-width: 480px) { .main-menu h1 { font-size: 2.75rem; } .main-menu .overline { letter-spacing: 0.25em; } }
 .main-menu h2 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 600; }
 .main-menu h2.next { margin-top: 32px; }
 .main-menu ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--feldgrau); }
