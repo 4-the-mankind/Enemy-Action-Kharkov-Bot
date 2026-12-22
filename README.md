@@ -15,6 +15,7 @@ You command the Germans. The app plays the Soviet side of the solo game for you:
 
 - [What you need](#what-you-need)
 - [Features](#features)
+- [The main menu](#the-main-menu)
 - [How to start a game](#how-to-start-a-game)
 - [What the header shows](#what-the-header-shows)
 - [Playing a Soviet impulse](#playing-a-soviet-impulse)
@@ -52,6 +53,10 @@ The map and the counters are optional. The app shows the whole situation on its 
 <img width="720" alt="gif-soviet-move" src="https://github.com/user-attachments/assets/f6224d98-0a81-4888-96f0-e75b2ce92492" />
 
 ---
+
+## The main menu
+
+The main menu opens when the page loads. From the game board, click **Menu** at the top right of the right-hand panel, or press `Esc` when nothing is selected or pinned. Your game stays open behind the menu: click **Continue** or press `Esc` again to go back to it.
 
 ## How to start a game
 
@@ -183,6 +188,7 @@ At the end of the game-turn, **click Next turn**. A notice lists what the Supply
 | Arrow keys, drag | Move the map |
 | `Ctrl + Z` / `Ctrl + Y` | Undo / Redo |
 | `Esc` | Close a menu, release a pinned hex |
+| `Esc` (nothing selected) | Open the main menu; in the menu, back to the game |
 
 ---
 
