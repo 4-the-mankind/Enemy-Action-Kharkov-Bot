@@ -1,6 +1,6 @@
 # Release notes
 
-## 0.4.0-SNAPSHOT
+## 0.4.0
 
 ### Fixes
 
@@ -12,6 +12,7 @@
 - **Soviet defence on turns 1-2:** a Soviet Artillery or Fixed Artillery card now applies when you attack in the artillery barrage zone.
 - **Garrisons:** declaring an attack next to a Soviet garrison no longer removes it. Remove it by hand (right-click) for a unit that attacks without moving.
 - **Isolated armor:** an isolated armor unit no longer counts as armor in the Soviet attack checks and for the "Only Attacker/Defender Armor" chits.
+- **Map:** hex 0509 is woods, as printed on the map (it was clear).
 - **Mechanized infantry and armored cavalry:** a unit whose one-step side shows a half-track no longer counts as armor on that side (Soviet attack checks, armor chits, your first step loss, Soviet armored spearheads on turns 3-5); it still moves, retreats and advances as a mechanized unit. The Soviet Guards Cavalry Corps (1GC, 2GC, 6GC) count as armor in combat only.
 
 ### Improvements
