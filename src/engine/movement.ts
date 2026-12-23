@@ -5,7 +5,7 @@
 // garrisons and the ground condition from the PendingRules (pending.ts) until task 4.6.
 // The player's German moves are checked with them in german-moves.ts (10.5, task 5.1).
 import type { MoveClass, TerrainEffects } from "../core/terrain-effects";
-import type { Side, Unit } from "../core/units";
+import type { MechClass, Side, Unit } from "../core/units";
 import { msg, type Message } from "../i18n/message";
 import type { Board } from "./board";
 import { provisionalRules, type Ground, type PendingRules } from "./pending";
@@ -88,6 +88,18 @@ export function createMovement({ board, terrain, unit, rules = provisionalRules(
     return f
       ? { movement: f.movementValue, steps: f.steps, combat: f.combatValue, selector: Number(f.selector) }
       : { movement: u.movementValue, steps: u.steps, combat: u.combatValue, selector: Number(u.selector) };
+  }
+
+  /**
+   * 2.21 (Q142): what the face showing is, for a mechanized unit: armor, mechanized infantry or
+   * armored cavalry; null for other units. A mechanized unit with no class recorded is armor.
+   */
+  function mechClass(state: GameState, id: string): MechClass | null {
+    const u = known(id);
+    if (u.type !== "mechanized") return null;
+    const face = state.units[id]?.face;
+    const f = face === "back" ? u.backFace : face === "reduced" ? u.reducedFace : null;
+    return (f ? f.mechClass : u.mechClass) ?? "armor";
   }
 
   function hexOf(state: GameState, id: string): string {
@@ -416,7 +428,7 @@ export function createMovement({ board, terrain, unit, rules = provisionalRules(
   }
 
   return {
-    occupancy, zoc, townOwner, faceValues, whyNoStrategic, reachable, walk, path, canEndIn,
+    occupancy, zoc, townOwner, faceValues, mechClass, whyNoStrategic, reachable, walk, path, canEndIn,
     proximateToHex, proximateToGarrison, proximateToUnit, isSurrounded, causesSurround, isNearlySurrounded,
   };
 }

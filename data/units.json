@@ -8,6 +8,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "01",
       "movementValue": 6,
@@ -26,13 +27,15 @@
         "combatValue": 2,
         "selector": "22",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "12",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -42,6 +45,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "07",
       "movementValue": 6,
@@ -60,7 +64,8 @@
         "combatValue": 2,
         "selector": "16",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -100,6 +105,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "04",
       "movementValue": 6,
@@ -118,7 +124,8 @@
         "combatValue": 2,
         "selector": "11",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -129,6 +136,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "07",
       "movementValue": 6,
@@ -147,7 +155,8 @@
         "combatValue": 2,
         "selector": "15",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -158,6 +167,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "08",
       "movementValue": 6,
@@ -176,7 +186,8 @@
         "combatValue": 2,
         "selector": "14",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -187,6 +198,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "06",
       "movementValue": 6,
@@ -205,7 +217,8 @@
         "combatValue": 2,
         "selector": "16",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -216,6 +229,7 @@
       "armyOrCorps": "LVII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "03",
       "movementValue": 6,
@@ -234,7 +248,8 @@
         "combatValue": 2,
         "selector": "10",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -245,6 +260,7 @@
       "armyOrCorps": "LVII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "04",
       "movementValue": 6,
@@ -263,7 +279,8 @@
         "combatValue": 2,
         "selector": "09",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -274,6 +291,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "09",
       "movementValue": 6,
@@ -292,7 +310,8 @@
         "combatValue": 2,
         "selector": "13",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -395,6 +414,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "06",
       "movementValue": 6,
@@ -413,7 +433,8 @@
         "combatValue": 2,
         "selector": "17",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -424,6 +445,7 @@
       "armyOrCorps": "LVII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "02",
       "movementValue": 6,
@@ -442,7 +464,8 @@
         "combatValue": 2,
         "selector": "11",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -482,6 +505,7 @@
       "armyOrCorps": "XL",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "02",
       "movementValue": 6,
@@ -500,7 +524,8 @@
         "combatValue": 2,
         "selector": "12",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -540,6 +565,7 @@
       "armyOrCorps": "III",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "01",
       "movementValue": 6,
@@ -558,7 +584,8 @@
         "combatValue": 2,
         "selector": "11",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -598,6 +625,7 @@
       "armyOrCorps": "III",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "04",
       "movementValue": 6,
@@ -616,7 +644,8 @@
         "combatValue": 2,
         "selector": "14",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -627,6 +656,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "08",
       "movementValue": 6,
@@ -645,7 +675,8 @@
         "combatValue": 2,
         "selector": "15",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -743,6 +774,7 @@
       "armyOrCorps": "LVII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "01",
       "movementValue": 6,
@@ -761,7 +793,8 @@
         "combatValue": 2,
         "selector": "08",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -772,6 +805,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "05",
       "movementValue": 6,
@@ -790,7 +824,8 @@
         "combatValue": 2,
         "selector": "17",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -801,6 +836,7 @@
       "armyOrCorps": "LVII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 2,
       "selector": "06",
       "movementValue": 6,
@@ -819,7 +855,8 @@
         "combatValue": 1,
         "selector": "17",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -907,6 +944,7 @@
       "armyOrCorps": "III",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "05",
       "movementValue": 6,
@@ -925,7 +963,8 @@
         "combatValue": 2,
         "selector": "15",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1052,6 +1091,7 @@
       "armyOrCorps": "III",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "06",
       "movementValue": 6,
@@ -1070,7 +1110,8 @@
         "combatValue": 2,
         "selector": "16",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1081,6 +1122,7 @@
       "armyOrCorps": "XL",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "05",
       "movementValue": 6,
@@ -1099,7 +1141,8 @@
         "combatValue": 2,
         "selector": "11",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1110,6 +1153,7 @@
       "armyOrCorps": "LVII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 2,
       "selector": "07",
       "movementValue": 6,
@@ -1128,7 +1172,8 @@
         "combatValue": 1,
         "selector": "16",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1255,6 +1300,7 @@
       "armyOrCorps": "XL",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "06",
       "movementValue": 6,
@@ -1273,7 +1319,8 @@
         "combatValue": 2,
         "selector": "15",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1284,6 +1331,7 @@
       "armyOrCorps": "III",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "02",
       "movementValue": 6,
@@ -1302,7 +1350,8 @@
         "combatValue": 2,
         "selector": "12",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1313,6 +1362,7 @@
       "armyOrCorps": "III",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "03",
       "movementValue": 6,
@@ -1331,7 +1381,8 @@
         "combatValue": 2,
         "selector": "13",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1400,6 +1451,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "02",
       "movementValue": 6,
@@ -1418,13 +1470,15 @@
         "combatValue": 2,
         "selector": "21",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "13",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -1434,6 +1488,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "04",
       "movementValue": 6,
@@ -1452,13 +1507,15 @@
         "combatValue": 2,
         "selector": "19",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "10",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -1468,6 +1525,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "05",
       "movementValue": 6,
@@ -1486,13 +1544,15 @@
         "combatValue": 2,
         "selector": "23",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "11",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -1502,6 +1562,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "02",
       "movementValue": 6,
@@ -1520,7 +1581,8 @@
         "combatValue": 2,
         "selector": "12",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1531,6 +1593,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "03",
       "movementValue": 6,
@@ -1549,7 +1612,8 @@
         "combatValue": 2,
         "selector": "18",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1560,6 +1624,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "09",
       "movementValue": 6,
@@ -1578,7 +1643,8 @@
         "combatValue": 2,
         "selector": "18",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1589,6 +1655,7 @@
       "armyOrCorps": "XLVIII",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "01",
       "movementValue": 6,
@@ -1607,13 +1674,15 @@
         "combatValue": 2,
         "selector": "19",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "10",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -1623,6 +1692,7 @@
       "armyOrCorps": "XL",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "01",
       "movementValue": 6,
@@ -1641,13 +1711,15 @@
         "combatValue": 2,
         "selector": "16",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "07",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -1657,6 +1729,7 @@
       "armyOrCorps": "XL",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "03",
       "movementValue": 6,
@@ -1675,7 +1748,8 @@
         "combatValue": 2,
         "selector": "14",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1686,6 +1760,7 @@
       "armyOrCorps": "XL",
       "germanArmy": "1Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "04",
       "movementValue": 6,
@@ -1704,7 +1779,8 @@
         "combatValue": 2,
         "selector": "13",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -1715,6 +1791,7 @@
       "armyOrCorps": "IISS",
       "germanArmy": "4Pz",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "03",
       "movementValue": 6,
@@ -1733,13 +1810,15 @@
         "combatValue": 2,
         "selector": "20",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "14",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -1748,6 +1827,7 @@
       "designation": "10 Popov",
       "armyOrCorps": "Popov",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "03",
       "movementValue": 6,
@@ -1766,13 +1846,15 @@
         "combatValue": 2,
         "selector": "22",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "13",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -2066,6 +2148,7 @@
       "designation": "18 Popov",
       "armyOrCorps": "Popov",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "04",
       "movementValue": 6,
@@ -2084,7 +2167,8 @@
         "combatValue": 3,
         "selector": "16",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -2234,6 +2318,7 @@
       "designation": "1GC 3T",
       "armyOrCorps": "3T",
       "type": "mechanized",
+      "mechClass": "armoredCavalry",
       "combatValue": 6,
       "selector": "02",
       "movementValue": 7,
@@ -2252,13 +2337,15 @@
         "combatValue": 3,
         "selector": "14",
         "movementValue": 7,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armoredCavalry"
       },
       "reducedFace": {
         "combatValue": 4,
         "selector": "07",
         "movementValue": 7,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armoredCavalry"
       }
     },
     {
@@ -2267,6 +2354,7 @@
       "designation": "2 1G",
       "armyOrCorps": "1G",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "01",
       "movementValue": 6,
@@ -2285,13 +2373,15 @@
         "combatValue": 2,
         "selector": "09",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "08",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -2384,6 +2474,7 @@
       "designation": "25 Popov",
       "armyOrCorps": "Popov",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 6,
       "selector": "02",
       "movementValue": 6,
@@ -2402,13 +2493,15 @@
         "combatValue": 3,
         "selector": "15",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": {
         "combatValue": 4,
         "selector": "12",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -2585,6 +2678,7 @@
       "designation": "2GC Popov",
       "armyOrCorps": "Popov",
       "type": "mechanized",
+      "mechClass": "armoredCavalry",
       "combatValue": 2,
       "selector": "21",
       "movementValue": 7,
@@ -2603,7 +2697,8 @@
         "combatValue": 1,
         "selector": "28",
         "movementValue": 7,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armoredCavalry"
       },
       "reducedFace": null
     },
@@ -2613,6 +2708,7 @@
       "designation": "3 Popov",
       "armyOrCorps": "Popov",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 6,
       "selector": "01",
       "movementValue": 6,
@@ -2631,13 +2727,15 @@
         "combatValue": 3,
         "selector": "14",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": {
         "combatValue": 4,
         "selector": "11",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -3119,6 +3217,7 @@
       "designation": "5G 40",
       "armyOrCorps": "40",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "01",
       "movementValue": 6,
@@ -3137,13 +3236,15 @@
         "combatValue": 2,
         "selector": "11",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "07",
         "movementValue": 6,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armor"
       }
     },
     {
@@ -3213,6 +3314,7 @@
       "designation": "6GC 3T",
       "armyOrCorps": "3T",
       "type": "mechanized",
+      "mechClass": "armoredCavalry",
       "combatValue": 4,
       "selector": "08",
       "movementValue": 7,
@@ -3231,13 +3333,15 @@
         "combatValue": 2,
         "selector": "29",
         "movementValue": 7,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armoredCavalry"
       },
       "reducedFace": {
         "combatValue": 3,
         "selector": "13",
         "movementValue": 7,
-        "steps": 2
+        "steps": 2,
+        "mechClass": "armoredCavalry"
       }
     },
     {
@@ -3274,6 +3378,7 @@
       "designation": "A/2G 69",
       "armyOrCorps": "69",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "01",
       "movementValue": 6,
@@ -3292,7 +3397,8 @@
         "combatValue": 3,
         "selector": "08",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -3302,6 +3408,7 @@
       "designation": "A/12 3T",
       "armyOrCorps": "3T",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "01",
       "movementValue": 6,
@@ -3320,7 +3427,8 @@
         "combatValue": 3,
         "selector": "11",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": null
     },
@@ -3330,6 +3438,7 @@
       "designation": "A/15 3T",
       "armyOrCorps": "3T",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "03",
       "movementValue": 6,
@@ -3348,7 +3457,8 @@
         "combatValue": 2,
         "selector": "19",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -3358,6 +3468,7 @@
       "designation": "A/1G 6",
       "armyOrCorps": "6",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "01",
       "movementValue": 6,
@@ -3376,7 +3487,8 @@
         "combatValue": 2,
         "selector": "09",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -3386,6 +3498,7 @@
       "designation": "A3G 69",
       "armyOrCorps": "69",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "02",
       "movementValue": 6,
@@ -3404,7 +3517,8 @@
         "combatValue": 3,
         "selector": "06",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": null
     },
@@ -3414,6 +3528,7 @@
       "designation": "A/4G Popov",
       "armyOrCorps": "Popov",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "06",
       "movementValue": 6,
@@ -3432,7 +3547,8 @@
         "combatValue": 2,
         "selector": "20",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -3442,6 +3558,7 @@
       "designation": "B/12 3T",
       "armyOrCorps": "3T",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "04",
       "movementValue": 6,
@@ -3460,7 +3577,8 @@
         "combatValue": 2,
         "selector": "18",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -3470,6 +3588,7 @@
       "designation": "B/15 3T",
       "armyOrCorps": "3T",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "06",
       "movementValue": 6,
@@ -3488,7 +3607,8 @@
         "combatValue": 2,
         "selector": "20",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": null
     },
@@ -3498,6 +3618,7 @@
       "designation": "B/1G 6",
       "armyOrCorps": "6",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "02",
       "movementValue": 6,
@@ -3516,7 +3637,8 @@
         "combatValue": 2,
         "selector": "10",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": null
     },
@@ -3526,6 +3648,7 @@
       "designation": "B/2G 69",
       "armyOrCorps": "69",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 5,
       "selector": "03",
       "movementValue": 6,
@@ -3544,7 +3667,8 @@
         "combatValue": 3,
         "selector": "07",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": null
     },
@@ -3554,6 +3678,7 @@
       "designation": "B/3G 69",
       "armyOrCorps": "69",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 4,
       "selector": "04",
       "movementValue": 6,
@@ -3572,7 +3697,8 @@
         "combatValue": 2,
         "selector": "09",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "armor"
       },
       "reducedFace": null
     },
@@ -3582,6 +3708,7 @@
       "designation": "B/4G Popov",
       "armyOrCorps": "Popov",
       "type": "mechanized",
+      "mechClass": "armor",
       "combatValue": 3,
       "selector": "09",
       "movementValue": 6,
@@ -3600,7 +3727,8 @@
         "combatValue": 2,
         "selector": "23",
         "movementValue": 6,
-        "steps": 1
+        "steps": 1,
+        "mechClass": "mechInfantry"
       },
       "reducedFace": null
     }

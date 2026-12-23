@@ -5,8 +5,9 @@
 //
 // Q38: the checks run in passes ▲, each unit leading at most one check per pass and one
 // combat per activation. Q39: ratios are rounded for the defender (1:1, 1.5:1, 2:1, 3:1…;
-// 1:2, 1:3… below 1:1). Q40: armor = a mechanized unit; a target is supplied unless every
-// unit in it has an Out of Supply or Isolated marker.
+// 1:2, 1:3… below 1:1). Armor (Q142): an armor or armored cavalry face, not mechanized
+// infantry, nor an isolated unit (13.22). Q40: a target is supplied unless every unit in it has
+// an Out of Supply or Isolated marker.
 //
 // The combat itself, from its step 2 on, is combat.ts (task 4.5): the impulse stops on each
 // attack until the player has resolved it on the combat sheet (Q37, D18).
@@ -122,8 +123,14 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
   const terrainOf = (hex: string) => board.hex(hex).terrain;
   const isTownOrCity = (hex: string) => terrainOf(hex) === "town" || terrainOf(hex) === "city";
   const mechanized = (id: string) => known(id).type === "mechanized";
-  /** Has armor (Q40: a mechanized unit), unless isolated: 13.22 "an armored unit is considered unarmored". */
-  const armored = (state: GameState, id: string) => mechanized(id) && status(state, id) !== "isolated";
+  /**
+   * Has armor in a combat (9.4, 12.4 chits, 12.6): an armor or armored cavalry face (2.21, Q142;
+   * not mechanized infantry), unless isolated: 13.22 "an armored unit is considered unarmored".
+   */
+  const armored = (state: GameState, id: string) => {
+    const c = movement.mechClass(state, id);
+    return (c === "armor" || c === "armoredCavalry") && status(state, id) !== "isolated";
+  };
   const hasIp = (state: GameState, hex: string) => !!state.improvedPositions?.includes(hex);
   /** [GT 1,2] The printed Soviet Artillery Barrage zone: east of the artillery line (2.1, 12.36). */
   const inBarrageZone = (hex: string) => board.lineSide("lineArtillery", hex) === "east";

@@ -160,6 +160,19 @@ describe("ActivateFormation", () => {
     expect((activate("1G").events[0] as Activated).spearheads).toEqual([]);
     expect((gt3().events[0] as Activated).spearheads).toEqual(["arm"]);
   });
+
+  it("GT 3-5: a mechanized infantry face and armored cavalry are not armored spearheads (2.21, Q142)", () => {
+    const back = { combatValue: 2, selector: "20", movementValue: 6, steps: 1, mechClass: "mechInfantry" as const };
+    const units = [
+      sov("arm", { type: "mechanized", mechClass: "armor" }), sov("mi", { type: "mechanized", mechClass: "armor", backFace: back }),
+      sov("cav", { type: "mechanized", mechClass: "armoredCavalry" }),
+    ];
+    const { state, activate } = setup({ units, at: { arm: "0402", mi: "0602", cav: "0802" }, objective: { at: "0408", face: "west" }, turn: 3 });
+    expect((activate("3T").events[0] as Activated).spearheads.sort()).toEqual(["arm", "mi"]);
+    // Unit mi on its back face (one step): a half-track, no longer armor.
+    const reduced = { ...state, units: { ...state.units, mi: { ...state.units.mi, face: "back" as const } } };
+    expect((activate("3T", reduced).events[0] as Activated).spearheads).toEqual(["arm"]);
+  });
 });
 
 describe("Method 1: Take VP Hex (▼)", () => {
@@ -294,6 +307,15 @@ describe("Method 5: To Soviet VP Hex (▼)", () => {
     // Not a mechanized unit.
     const mech = setup({ hexes: other, sovietTowns: ["0404"], units: [sov("s", { type: "mechanized" }), units[1]], at: { s: "0401", m: "0404" } }).activate();
     expect(mech.state.units.s.at).toBe("0401");
+  });
+
+  it("infantry clause (Q142): a mechanized infantry face counts as infantry; mechanized infantry and armored cavalry are not armor", () => {
+    const other = { ...corridor, "0404": { terrain: "town" as const, vp: 1 as const, frontTarget: "southwest" as const } };
+    const run = (s: Unit, m: Unit) => setup({ hexes: other, sovietTowns: ["0404"], units: [s, m], at: { s: "0401", m: "0404" } }).activate().state.units.s.at;
+    const armor = sov("m", { type: "mechanized", mechClass: "armor", armyOrCorps: "69" });
+    expect(run(sov("s", { type: "mechanized", mechClass: "mechInfantry" }), armor)).toBe("0404");
+    expect(run(sov("s"), sov("m", { type: "mechanized", mechClass: "mechInfantry", armyOrCorps: "69" }))).toBe("0401");
+    expect(run(sov("s"), sov("m", { type: "mechanized", mechClass: "armoredCavalry", armyOrCorps: "69" }))).toBe("0401");
   });
 
   it("an infantry unit starting in a VP hex stacked with only armor units does not move", () => {

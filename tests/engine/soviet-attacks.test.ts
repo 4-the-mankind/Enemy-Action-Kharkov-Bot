@@ -172,6 +172,17 @@ describe("Conduct attack check (9.4)", () => {
     expect(tv({ g: "isolated" })).toContain("attack.tv.armor");
   });
 
+  it("+1 for armor (Q142): armored cavalry counts in combat; a mechanized infantry face does not, on either side", () => {
+    const tv = (a: Partial<Unit>, g: Partial<Unit>) => {
+      const w = { units: [sov("a", "01", { type: "mechanized", ...a }), sov("b", "02"), ger("g", 2, g), ger("h", 2)] };
+      return keys(checksOf(play(w, { at: { a: "0504", b: "0404", g: "0505", h: "0505" } }, { units: ["a", "b"] }).events)[0].tactical!.factors.map((f) => f.text));
+    };
+    expect(tv({ mechClass: "mechInfantry" }, {})).not.toContain("attack.tv.armor");
+    expect(tv({ mechClass: "armoredCavalry" }, {})).toContain("attack.tv.armor");
+    expect(tv({ mechClass: "armor" }, { type: "mechanized", mechClass: "mechInfantry" })).toContain("attack.tv.armor");
+    expect(tv({ mechClass: "armor" }, { type: "mechanized", mechClass: "armor" })).not.toContain("attack.tv.armor");
+  });
+
   it("a VP hex, the Auxiliary card's tactics and a short draw pile add to the Tactical Value", () => {
     const w = (terrainOf: HexData["terrain"]) => ({ units: [sov("a", "01"), sov("b", "02"), ger("g", 4)], hexes: { "0505": { vp: 2 as const, terrain: terrainOf } } });
     const p: Position = { at: { a: "0504", b: "0404", g: "0505" }, extra: { sovietCards: { drawPile: ["e01", "e02"], removed: [], lastDrawn: [], seed: 1 } } };

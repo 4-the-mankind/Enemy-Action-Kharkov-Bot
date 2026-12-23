@@ -490,7 +490,8 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
     if ((u.armyOrCorps !== "3T" && u.armyOrCorps !== "Popov") || !ctx.objective) return null;
     if (s.turn > 5 || isTownOrCity(hexOf(s, id)) || rules.supplyStatus(s, id) !== "supplied") return null;
     if (s.turn <= 2) return msg("move.skip.spearheadUnitGT12Skips");
-    return u.type === "mechanized" ? msg("move.skip.armoredSpearheadUnitGT35") : null;
+    // Armored: an armor face; not mechanized infantry, nor armored cavalry out of combat (2.21, Q142).
+    return movement.mechClass(s, id) === "armor" ? msg("move.skip.armoredSpearheadUnitGT35") : null;
   }
 
   /** Soviet units of the active front on the map that cannot trace supply right now (13.1). */
@@ -594,14 +595,18 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
 
   /**
    * 9.21 method 5, 9.22 method 3b: a VP hex (Q23: any, map-edge VP hexes included) occupied
-   * only by Soviet armor (mechanized) units, `except` the unit itself. An isolated armor unit is
-   * considered unarmored (13.22).
+   * only by Soviet armor units, `except` the unit itself: armor faces only, not mechanized
+   * infantry nor armored cavalry out of combat (2.21, Q142). An isolated armor unit is considered
+   * unarmored (13.22).
    */
   function armorOnly(state: GameState, hex: string, except?: string): boolean {
     const here = unitsIn(state, hex).filter((u) => u !== except);
     return board.hex(hex).vp !== null && here.length > 0
-      && here.every((u) => sideOf(u) === "soviet" && known(u).type === "mechanized" && rules.supplyStatus(state, u) !== "isolated");
+      && here.every((u) => sideOf(u) === "soviet" && movement.mechClass(state, u) === "armor" && rules.supplyStatus(state, u) !== "isolated");
   }
+
+  /** 9.21 method 5, 9.22 method 3b "Soviet infantry unit": infantry, or a mechanized infantry face (Q142; not cavalry). */
+  const isInfantry = (state: GameState, id: string) => known(id).type === "infantry" || movement.mechClass(state, id) === "mechInfantry";
 
   /**
    * 9.21 and 9.22 method 9 (Relieve Garrison): a garrisoned hex targeted for the active front,
@@ -769,7 +774,7 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
     {
       n: 5, title: msg("move.method.toSovietVpHex"), order: "desc", skip: () => null, skipUnit: spearheadSkip,
       find(ctx, id) {
-        const state = ctx.state, start = hexOf(state, id), infantry = known(id).type === "infantry";
+        const state = ctx.state, start = hexOf(state, id), infantry = isInfantry(state, id);
         const options: Option[] = [];
         for (const o of destinations(ctx, id)) {
           // Any unit: an empty or garrisoned Soviet VP hex targeted for the active front, to which a
@@ -910,7 +915,7 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
     {
       n: 3, title: msg("move.method.toSovietVpHex"), order: "asc", skip: () => null,
       find(ctx, id) {
-        const state = ctx.state, start = hexOf(state, id), base = without(state, id), infantry = known(id).type === "infantry";
+        const state = ctx.state, start = hexOf(state, id), base = without(state, id), infantry = isInfantry(state, id);
         const most = (hex: string) => (hex === KHARKOV ? 2 : 1);
         // 3a: a unit starting stacked with one or fewer other steps (two or fewer in Kharkov) in a
         // VP hex (Q23: any) to which a German unit is proximate or German supply is traceable
