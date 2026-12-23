@@ -825,8 +825,8 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
           kind: "options", options, none: msg("move.none.noReachableHexAdjacentGermanUnit"),
           prefs: [
             lowest("9.21 method 7 a", msg("move.pref.germanUnitStackLowestTotalStrength"), (o) => strengthIn(state, o.target!)),
-            // Q24: the hex of the German stack.
-            highest("9.21 method 7 b", msg("move.pref.easternmostGermanUnitStack"), (o) => -board.compass(o.target!).west),
+            // Q24: the easternmost hex the unit can reach next to that stack (the destination).
+            highest("9.21 method 7 b", msg("move.pref.easternmostHex"), (o) => -board.compass(o.hex).west),
           ],
         };
       },

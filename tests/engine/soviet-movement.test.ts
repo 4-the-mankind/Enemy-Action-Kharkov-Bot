@@ -357,15 +357,21 @@ describe("Method 7: Adjacent to German Unit in Logistics Hex (▼)", () => {
     expect(board.areAdjacent(state.units.s.at, "0403")).toBe(true);
   });
 
-  it("b) then the easternmost German stack (Q24)", () => {
-    // Same strength: 0403 lies east of 0606 (rows run west).
+  it("b) then the easternmost hex it can reach next to such a stack (Q24)", () => {
+    // Same strength: b looks at the destination hexes, not at the German stacks (rows run west).
     const { board, activate } = setup({
       hexes: logistics("0403", "0606"), units: [sov("s"), ger("g1"), ger("g2")], at: { s: "0505", g1: "0403", g2: "0606" },
     });
-    const t = traceOf(activate().events, "s");
-    expect(t.steps.find((st) => st.rule === "9.21 method 7 a")).toMatchObject({ dropped: [] });
+    const { state, events } = activate();
+    const t = traceOf(events, "s");
+    const a = t.steps.find((st) => st.rule === "9.21 method 7 a")!;
+    expect(a).toMatchObject({ dropped: [] });
     const b = t.steps.find((st) => st.rule === "9.21 method 7 b")!;
-    expect(b.kept.every((h) => board.areAdjacent(h, "0403")) && b.dropped.every((h) => board.areAdjacent(h, "0606"))).toBe(true);
+    const west = (h: string) => board.compass(h).west;
+    const easternmost = Math.min(...a.kept.map(west));
+    expect(b.kept.length).toBeGreaterThan(0);
+    expect(b.kept.every((h) => west(h) === easternmost) && b.dropped.every((h) => west(h) > easternmost)).toBe(true);
+    expect(b.kept).toContain(state.units.s.at);
   });
 
   it("ignores logistics hexes of the other front; a unit starting next to a qualifying stack does not move", () => {

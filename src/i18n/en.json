@@ -601,7 +601,7 @@
       "infantryUnitStartingVPHexStacked": "an infantry unit starting in a VP hex stacked with only armor units does not move",
       "theVpHexLeastGermanStrength": "the VP hex occupied by the least German strength",
       "germanUnitStackLowestTotalStrength": "the German unit/stack with the lowest total strength",
-      "easternmostGermanUnitStack": "the easternmost German unit/stack",
+      "easternmostHex": "the easternmost hex",
       "moveEndsUnoccupiedHex": "a move that ends in an unoccupied hex",
       "moveEndsFarthestHexesStart": "a move that ends farthest in hexes from its start",
       "moveEndsClosestObjective": "a move that ends closest to the objective",
