@@ -737,9 +737,11 @@ export function createCombat(data: CombatData) {
       const entry: CombatTactic = { source: "card", card: id, tactic: t.tactic, name: t.name, chits: 0, applies: true };
       const no = (why: Message) => { entry.applies = false; entry.reason = why; };
       switch (t.tactic) {
+        // Artillery applies in defense, even in the barrage zone on GT 1-2: the barrage bonus
+        // (12.36) is for Soviet attacks only (Q64 a).
         case "soviet-artillery":
-          if (barrage) no(msg("combat.tactic.no.barrageZone"));
           break;
+        // TODO 4.9 (Q143): Fixed Artillery in defense in the barrage zone on GT 1-2, refused until the dev decides.
         case "soviet-fixed-artillery":
           if (!attacks.fixedArtilleryApplies(state, c.target)) no(msg(barrage ? "combat.tactic.no.barrageZone" : "combat.tactic.no.far"));
           break;

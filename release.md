@@ -9,6 +9,7 @@
 - **Soviet moves to a German unit in a logistics hex:** the Soviet unit now picks the easternmost hex it can reach next to the weakest German stack.
 - **Combat strength:** a mechanized unit attacking across the Dniepr from or into a marsh hex is halved once, not divided by four.
 - **Soviet retreats:** Soviet units now also avoid the hexes next to a secondary forward arrow.
+- **Soviet defence on turns 1-2:** a Soviet Artillery card now applies when you attack in the artillery barrage zone.
 
 ### Improvements
 
