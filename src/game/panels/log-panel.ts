@@ -105,6 +105,8 @@ function describe(e: GameEvent, engine: Engine): { html: string; refused?: boole
     }
     case "GermanCardPlayed":
       return line(t("log.germanCards.played", { card: germanCard(e.card) }));
+    case "GermanCardsReturned":
+      return line(t("log.germanCards.returned", { cards: e.cards.map(germanCard) }));
     case "GermanCardsDrawn":
       return line(t(e.fill ? "log.germanCards.filled" : "log.germanCards.drawn", { size: e.handSize, cards: e.cards.map(germanCard), pile: e.pile }));
     case "SupplyPhaseDone": {

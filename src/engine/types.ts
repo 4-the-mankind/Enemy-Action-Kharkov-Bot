@@ -329,6 +329,8 @@ export type Command =
   | { type: "PlayGermanCard"; card: string }
   /** D19, Q147: the hand brought up to the hand size, when no Soviet impulse ends the German one. */
   | { type: "DrawGermanCards" }
+  /** D19, Q152: cards played as tactics back to the hand, Soviet Intelligence having cancelled them. */
+  | { type: "ReturnGermanCards"; cards: string[] }
   /** IV.1: the bot plays a Soviet impulse (8.1); the player's German impulse is over (D14). */
   | { type: "RunBotImpulse" }
   /**
@@ -455,6 +457,8 @@ type GameEventBody =
   | { type: "GermanCardPlayed"; card: string; slot: number }
   /** D19: the hand brought up to its size (4.0 IV.2); `fill`: by the Fill hand button (Q147). */
   | { type: "GermanCardsDrawn"; cards: string[]; pile: number; handSize: number; fill?: boolean }
+  /** D19, Q152: cards back from the discards to the hand (Soviet Intelligence in defense). */
+  | { type: "GermanCardsReturned"; cards: string[] }
   /** Start of a Soviet impulse (8.1): cards drawn, which is the command card and why. */
   | { type: "SovietCardsDrawn"; cards: string[]; command: string; auxiliary: string | null; why: Message; left: number }
   /** A card in the Command Card box: the first command, or the second one (8.1 step 3). */

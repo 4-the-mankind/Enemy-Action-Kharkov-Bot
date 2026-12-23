@@ -224,6 +224,76 @@ export function mountGermanHand(root: HTMLElement, session: GameSession, player:
 }
 
 /**
+ * Q152: Soviet Intelligence in defense cancels the German combat tactics, and the cards played
+ * as tactics go back to the hand (EVENTS & TACTICS player aid). The cards are not tied to the
+ * engine: the window lists the cards played since the attack was declared, the player ticks
+ * those played as tactics and gives them back.
+ */
+export function mountGermanIntelligence(root: HTMLElement, session: GameSession) {
+  const close = () => { root.hidden = true; };
+  /** The cancelled tactics already shown, so that the window opens once per combat. */
+  let shownFor: string | null = null;
+
+  /** Cards played since the combat began, still in the discards. */
+  function playedInCombat(state: GameState): string[] {
+    const target = state.combat?.target;
+    const entries = session.entries();
+    const cards: string[] = [];
+    for (let i = entries.length - 1; i >= 0 && entries[i].before.combat?.target === target; i--)
+      for (const e of entries[i].events) if (e.type === "GermanCardPlayed") cards.unshift(e.card);
+    const p = state.germanCards;
+    return cards.filter((c) => p?.primaryDiscard.includes(c) || p?.supplementalDiscard.includes(c));
+  }
+
+  function open(cards: string[]) {
+    const item = (card: string) => {
+      const title = session.engine.germanCard(card)?.title ?? "";
+      return `<li><label><input type="checkbox" value="${esc(card)}" checked> <b>${esc(card)}</b> ${esc(title)}</label></li>`;
+    };
+    root.innerHTML = `
+      <h2>${esc(t("germanHand.intel.title"))}</h2>
+      <p>${esc(t("germanHand.intel.text"))}</p>
+      <p>${esc(t("germanHand.intel.todo"))}</p>
+      <ul class="german-intel-cards">${cards.map(item).join("")}</ul>
+      <div class="german-ask-actions">
+        <button type="button" class="btn" data-answer="return">${esc(t("germanHand.intel.return"))}</button>
+        <button type="button" class="btn quiet" data-answer="close">${esc(t("germanHand.intel.close"))}</button>
+      </div>`;
+    root.hidden = false;
+    root.querySelector<HTMLButtonElement>("[data-answer=return]")?.focus();
+  }
+
+  root.addEventListener("change", () => {
+    const any = !!root.querySelector("input:checked");
+    root.querySelector<HTMLButtonElement>("[data-answer=return]")!.disabled = !any;
+  });
+  root.addEventListener("click", (e) => {
+    const answer = (e.target as HTMLElement).closest<HTMLElement>("[data-answer]")?.dataset.answer;
+    if (answer === "return") {
+      const cards = [...root.querySelectorAll<HTMLInputElement>("input:checked")].map((i) => i.value);
+      if (cards.length) session.dispatch({ type: "ReturnGermanCards", cards });
+    }
+    if (answer) close();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !root.hidden) { e.preventDefault(); close(); }
+  }, true);
+  session.onRestore(() => { close(); shownFor = null; });
+
+  session.subscribe((state, events, undone) => {
+    const cancelled = state.combat?.tactics.find((x) => x.cancelled?.length)?.cancelled;
+    const key = cancelled && state.germanCards ? `${state.combat!.target}:${session.depth}` : null;
+    // Undone, or the combat over: the window has nothing left to give back.
+    if (!cancelled) { close(); if (!state.combat) shownFor = null; return; }
+    if (undone || !events.length || !key || shownFor?.startsWith(`${state.combat!.target}:`)) return;
+    const cards = playedInCombat(state);
+    if (!cards.length) return;
+    shownFor = key;
+    open(cards);
+  });
+}
+
+/**
  * The secret question (D19): ten clicks on hex 0101, at most two seconds apart, before Start.
  * Chosen once, the German cards stay for the whole game.
  */

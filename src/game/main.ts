@@ -22,7 +22,7 @@ import { stackRenderer } from "./panels/stack-list";
 import { mountUnitsPanel } from "./panels/units-panel";
 import { mountBotPanel } from "./panels/bot-panel";
 import { mountCardZoom, setGermanCardImages } from "./panels/card-zoom";
-import { mountGermanAsk, mountGermanHand } from "./panels/german-hand";
+import { mountGermanAsk, mountGermanHand, mountGermanIntelligence } from "./panels/german-hand";
 import { mountCombatPanel } from "./panels/combat-panel";
 import { mountGameEnd } from "./panels/game-end";
 import { mountReminders } from "./panels/reminders";
@@ -222,6 +222,7 @@ async function init() {
   document.body.classList.toggle("game-locked", !!session.engine.locked(session.state));
   // Mounted last: the bot's moves have begun when it hears a step (its cards come up after them).
   mountGermanHand($("germanHand"), session, player);
+  mountGermanIntelligence($("germanIntel"), session);
 
   const bgToggle = $<HTMLButtonElement>("toggleImage");
   const setImage = (on: boolean) => { view.setBackgroundVisible(on); bgToggle.setAttribute("aria-pressed", String(on)); };

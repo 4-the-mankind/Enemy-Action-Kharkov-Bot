@@ -853,7 +853,7 @@ export function createEngine(data: EngineData): Engine {
   const PLAY = new Set<Command["type"]>([
     "MoveUnits", "Restack", "RemoveStep", "SurrenderStep", "SetDispersed", "SetVictoryPoints", "DiscardSovietCard", "PlaceObjective",
     "SetSupplyStatus", "SetForwardSupport", "SetImprovedPosition", "DeclareAttack", "CancelAttack", "SetGarrison", "AssignReplacement",
-    "GermanEvent", "PlayGermanCard", "DrawGermanCards",
+    "GermanEvent", "PlayGermanCard", "DrawGermanCards", "ReturnGermanCards",
   ]);
   /** Commands that move the game on: refused while a Soviet attack waits for its combat (Q37). */
   const ON = new Set<Command["type"]>(["RunBotImpulse", "NextTurn", "SupplyPhase", "ActivateFormation", "AssignReplacement", "GermanEvent"]);
@@ -939,6 +939,10 @@ export function createEngine(data: EngineData): Engine {
         return startGame(state, command.seed, !!command.germanCards);
       case "PlayGermanCard": {
         const r = germanCards.play(state, command.card);
+        return "key" in r ? reject(state, command.type, r) : r;
+      }
+      case "ReturnGermanCards": {
+        const r = germanCards.returnToHand(state, command.cards);
         return "key" in r ? reject(state, command.type, r) : r;
       }
       case "DrawGermanCards": {

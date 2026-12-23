@@ -255,7 +255,9 @@
       "notLoaded": "The German cards are not loaded.",
       "notInHand": "{{card}} is not in your hand.",
       "pileEmpty": "Your German draw pile is empty.",
-      "handFull": "Your hand already holds {{size}} cards, the hand size of this turn."
+      "handFull": "Your hand already holds {{size}} cards, the hand size of this turn.",
+      "noneToReturn": "No card to give back to your hand.",
+      "notDiscarded": "{{card}} is not among the cards you played."
     }
   },
   "movement": {
@@ -1062,7 +1064,8 @@
       "heavyMud": "<b>German cards</b>: heavy mud, no cards are played this turn (18.34); last turn's supplemental discards are available again.",
       "played": "German card played: {{card}}.",
       "drawn": "Hand brought up to {{size}} cards (4.0 IV.2): {{cards}}; {{pile}} cards left in the draw pile.",
-      "filled": "Hand filled up to {{size}} cards (4.0 IV.3): {{cards}}; {{pile}} cards left in the draw pile."
+      "filled": "Hand filled up to {{size}} cards (4.0 IV.3): {{cards}}; {{pile}} cards left in the draw pile.",
+      "returned": "Back in your hand, Soviet Intelligence having cancelled your tactics: {{cards}}."
     }
   },
   "units": {
@@ -2268,6 +2271,13 @@
       "text": "Play with the German cards in the game? The app deals and draws your command cards P23-P45 by the rules. They can only be turned on during the set-up, before Start; once chosen, they stay for the whole game.",
       "yes": "Play with them",
       "no": "Cancel"
+    },
+    "intel": {
+      "title": "Soviet Intelligence: your tactics are cancelled",
+      "text": "The Soviet card drawn for this combat brings Intelligence. Your combat tactics are cancelled, and the cards you played as tactics go back to your hand (EVENTS & TACTICS player aid).",
+      "todo": "The app does not know which cards you played as tactics: tick them below, then give them back to your hand. Cards you played for your command stay discarded.",
+      "return": "Return to my hand",
+      "close": "Close"
     }
   }
 }

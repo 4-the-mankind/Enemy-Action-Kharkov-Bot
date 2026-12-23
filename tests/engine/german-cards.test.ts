@@ -110,6 +110,23 @@ describe("Playing and drawing (4.0 IV.2, Q145, Q147)", () => {
   });
 });
 
+describe("Cards back to the hand (Soviet Intelligence, Q152)", () => {
+  it("returns cards played to the hand, and refuses a card not played", () => {
+    const s0 = started().state;
+    const [a, b] = s0.germanCards!.hand;
+    let s = engine.step(s0, { type: "PlayGermanCard", card: a }).state;
+    s = engine.step(s, { type: "PlayGermanCard", card: b }).state;
+    const r = engine.step(s, { type: "ReturnGermanCards", cards: [b, a] });
+    expect(ofType(r.events, "GermanCardsReturned")[0].cards).toEqual([b, a]);
+    const p = r.state.germanCards!;
+    expect(p.hand.slice(-2)).toEqual([b, a]);
+    expect([...p.primaryDiscard, ...p.supplementalDiscard]).toEqual([]);
+    const notPlayed = s0.germanCards!.hand[2];
+    expectMessage(refused(engine.step(s, { type: "ReturnGermanCards", cards: [notPlayed] }).events), "reject.germanCards.notDiscarded", { card: notPlayed });
+    expectMessage(refused(engine.step(s, { type: "ReturnGermanCards", cards: [] }).events), "reject.germanCards.noneToReturn");
+  });
+});
+
 describe("Card Preparation Phase (4.0 II)", () => {
   /** The piles at the end of turn 1: every card played, P41 and the two dealt supplementals discarded. */
   function endOfTurn1(): GameState {

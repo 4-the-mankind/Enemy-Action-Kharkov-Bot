@@ -117,6 +117,24 @@ export function createGermanCards({ cards, space }: GermanCardsDeps) {
     return { state: { ...state, germanCards: piles }, events: [{ type: "GermanCardsDrawn", cards: drawn, pile: piles.drawPile.length, handSize: size, ...(fill ? { fill: true } : {}) }] };
   }
 
+  /**
+   * Q152: Soviet Intelligence in defense cancels the German combat tactics, and the cards played
+   * as tactics go back to the hand (EVENTS & TACTICS player aid). The player says which ones.
+   */
+  function returnToHand(state: GameState, ids: string[]): Result | Message {
+    const p = state.germanCards;
+    if (!p) return msg("reject.germanCards.off");
+    if (!ids.length) return msg("reject.germanCards.noneToReturn");
+    const missing = ids.find((id) => !p.primaryDiscard.includes(id) && !p.supplementalDiscard.includes(id));
+    if (missing) return msg("reject.germanCards.notDiscarded", { card: missing });
+    const piles: GermanCardPiles = {
+      ...p, hand: [...p.hand, ...ids],
+      primaryDiscard: p.primaryDiscard.filter((c) => !ids.includes(c)),
+      supplementalDiscard: p.supplementalDiscard.filter((c) => !ids.includes(c)),
+    };
+    return { state: { ...state, germanCards: piles }, events: [{ type: "GermanCardsReturned", cards: ids }] };
+  }
+
   /** Why the Fill hand button cannot draw (Q147), or null. */
   function whyNotFill(state: GameState): Message | null {
     const p = state.germanCards;
@@ -126,7 +144,7 @@ export function createGermanCards({ cards, space }: GermanCardsDeps) {
     return null;
   }
 
-  return { start, prepare, play, refill, whyNotFill, handSize, card: (id: string) => byId.get(id) };
+  return { start, prepare, play, refill, returnToHand, whyNotFill, handSize, card: (id: string) => byId.get(id) };
 }
 
 export type GermanCards = ReturnType<typeof createGermanCards>;

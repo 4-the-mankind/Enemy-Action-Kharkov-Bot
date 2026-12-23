@@ -1504,6 +1504,12 @@ body.combat-shown .bot-options { display: none; }
 .german-ask-actions { display: flex; justify-content: center; gap: 10px; }
 .german-ask .german-ask-actions .btn { display: inline-block; margin: 12px 0 0; }
 .german-ask .btn.quiet { color: var(--slip-ink); background: transparent; }
+/* Q152: the cards to give back after Soviet Intelligence. */
+.german-intel { width: min(440px, calc(100% - 32px)); border-left-color: var(--stab-red); }
+.german-intel p + p { margin-top: 6px; }
+.german-intel-cards { margin: 10px 0 0; padding: 0; list-style: none; }
+.german-intel-cards li { padding: 3px 0; }
+.german-intel-cards label { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .german-hand, .gh-card, .gh-toggle svg { transition: none; }
