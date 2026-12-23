@@ -8,6 +8,7 @@
 // the end of the turn before; the one just revealed turns over.
 import type { Unit } from "../../core/units";
 import { ADJUSTMENTS } from "../../engine/setup-adjustments";
+import { newSeed } from "../../engine/random";
 import type { GameState } from "../../engine/types";
 import { counterUrl, faceImage, groundImage, type CalendarTurn } from "../data/game-data";
 import { MUD_TURNS } from "../../engine/ground";
@@ -178,7 +179,8 @@ export function mountUnitsPanel(setupRoot: HTMLElement, groupsRoot: HTMLElement,
     if (b.dataset.action === "setup") onSetUp(b);
     else if (b.dataset.adjust) session.dispatch({ type: "ApplySetUpAdjustment", id: b.dataset.adjust });
     else if (b.dataset.action === "roll") roll();
-    else if (b.dataset.action === "start") session.dispatch({ type: "StartGame" });
+    // A random seed for the Soviet (and German, D19) shuffles, as from the start notice.
+    else if (b.dataset.action === "start") session.dispatch({ type: "StartGame", seed: newSeed() });
     else if (b.dataset.action === "clear") session.dispatch({ type: "ClearSetUp" });
     else if (b.dataset.filter) {
       filter = b.dataset.filter as SideFilter;

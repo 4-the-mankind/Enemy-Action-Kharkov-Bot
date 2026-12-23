@@ -21,7 +21,8 @@ import { mountLogPanel } from "./panels/log-panel";
 import { stackRenderer } from "./panels/stack-list";
 import { mountUnitsPanel } from "./panels/units-panel";
 import { mountBotPanel } from "./panels/bot-panel";
-import { mountCardZoom } from "./panels/card-zoom";
+import { mountCardZoom, setGermanCardImages } from "./panels/card-zoom";
+import { mountGermanAsk, mountGermanHand } from "./panels/german-hand";
 import { mountCombatPanel } from "./panels/combat-panel";
 import { mountGameEnd } from "./panels/game-end";
 import { mountReminders } from "./panels/reminders";
@@ -85,7 +86,8 @@ async function init() {
 
   // Game session (D12): the engine owns the rules, the views play its events.
   const board = createBoard({ grid: data.grid, hexData: data.hexData, sideData: data.sideData });
-  const session = new GameSession(createEngine({ units: game.units, board, terrain: game.terrain, adjustments: game.adjustments, cards: game.cards, calendar: game.calendar }));
+  const session = new GameSession(createEngine({ units: game.units, board, terrain: game.terrain, adjustments: game.adjustments, cards: game.cards, calendar: game.calendar, germanCards: game.germanCards }));
+  setGermanCardImages(game.germanCards);
   const selection = new Selection();
   const drag = createDragController(session, view, data);
   const units = new UnitsPlane(view, data, session.engine, selection);
@@ -149,6 +151,8 @@ async function init() {
   });
 
   mountTurnBanner($("turnBanner"), session, player, botMoves);
+  // D19: the secret German cards, asked for by ten clicks on 0101 before Start.
+  const germanAsk = mountGermanAsk($("germanAsk"), session);
 
   session.subscribe((state, events, undone) => {
     const setUp = events.find((e) => e.type === "SetUpApplied");
@@ -185,6 +189,7 @@ async function init() {
   const stackOf = (hex: string) => session.state.order.filter((id) => session.state.units[id]?.at === hex);
   onClick = {
     click: (t, info) => {
+      germanAsk.tap(t.hex.id);
       // The combat sheet asks for the hex of a Kampfgruppe marker (Q62).
       if (combatPanel.mapClick(t.hex.id)) return;
       const locked = !!session.engine.locked(session.state);
@@ -215,6 +220,8 @@ async function init() {
   };
   units.render(session.state);
   document.body.classList.toggle("game-locked", !!session.engine.locked(session.state));
+  // Mounted last: the bot's moves have begun when it hears a step (its cards come up after them).
+  mountGermanHand($("germanHand"), session, player);
 
   const bgToggle = $<HTMLButtonElement>("toggleImage");
   const setImage = (on: boolean) => { view.setBackgroundVisible(on); bgToggle.setAttribute("aria-pressed", String(on)); };

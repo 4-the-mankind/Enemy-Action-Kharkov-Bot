@@ -1419,3 +1419,92 @@ body.combat-shown .bot-options { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ground-marker.flip, .game-end.arriving { animation: none; }
 }
+
+/* ---------- German cards in hand (D19, task 5.11): a secret option ---------- */
+
+.german-hand {
+  /*
+   * Q150: six cards fill the space between the two open panels (16 px margins, 8 px gaps); folding
+   * a panel does not change their size. 110 px at least on small screens, where they overlap (Q148).
+   */
+  --card-w: max(110px, calc((100vw - var(--units-w) - var(--rail-w) - 2 * var(--tabs-w) - 32px - 5 * 8px) / 6));
+  --card-h: calc(var(--card-w) * 511 / 363);
+  /* The title band of a card: echelon and formation. */
+  --peek: calc(var(--card-h) * 0.235);
+  --gap: 8px;
+  --overlap: max(0px, calc((var(--n, 1) * var(--card-w) + (var(--n, 1) - 1) * var(--gap) - (100cqi - 32px)) / max(1, var(--n, 1) - 1)));
+  --head-h: 24px;
+  position: absolute; left: 50%; bottom: 0; z-index: 7;
+  display: flex; flex-direction: column; align-items: stretch;
+  max-width: calc(100cqi - 32px);
+  transform: translate(-50%, calc(var(--card-h) - var(--peek)));
+  transition: transform 0.35s ease;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.german-hand.raised { transform: translate(-50%, 0); }
+.german-hand[hidden] { display: none; }
+/* The inspector stays above the card titles (same card size as the band). */
+.map-area.has-german-hand .inspector { --gh-peek: calc(max(110px, calc((100vw - var(--units-w) - var(--rail-w) - 2 * var(--tabs-w) - 72px) / 6)) * 511 / 363 * 0.235); bottom: calc(var(--gh-peek) + 34px); }
+
+/* Q149 (revised): the white bar and its chevron in a dark shadow, visible on the light map without a band. */
+.gh-head { position: relative; display: flex; justify-content: center; align-items: center; min-width: 240px; height: var(--head-h); margin: 0 8px 4px; }
+.gh-toggle {
+  position: relative; width: 100%; height: 100%; padding: 0; cursor: pointer;
+  background: transparent; border: 0;
+  /* Three shadows: one outlining the drawing, a thicker one, a wide soft one darkening the map around it. */
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 1)) drop-shadow(0 0 6px rgb(0 0 0 / 0.7)) drop-shadow(0 0 14px rgb(0 0 0 / 0.6));
+  opacity: 0; transition: opacity 0.2s;
+}
+.gh-toggle::before { content: ""; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px; background: #fff; border-radius: 1.5px; }
+.gh-toggle svg { position: absolute; left: 50%; bottom: 9px; width: 20px; height: 10px; margin-left: -10px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s; }
+.german-hand.raised .gh-toggle svg { transform: rotate(180deg); }
+.german-hand:hover .gh-toggle, .gh-toggle:focus-visible { opacity: 1; }
+@media (hover: none) { .gh-toggle { opacity: 1; } }
+/* Q147: above the left end of the band, wherever the band reaches. */
+.gh-fill {
+  position: absolute; left: 0; bottom: calc(100% + 6px); white-space: nowrap;
+  color: var(--slip-ink); background: var(--slip); border-color: var(--slip-ink); font-weight: 600; box-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
+}
+.gh-fill:hover { background: #fff; }
+.gh-fill[hidden] { display: none; }
+
+.gh-cards { display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+/* Overlapping cards: each one covers the left edge of the next (--z: higher on the left). */
+.gh-cards > li + li { margin-left: calc(-1 * var(--overlap)); }
+.gh-cards > li { position: relative; z-index: var(--z, 0); }
+.gh-card {
+  flex: none; width: var(--card-w); height: var(--card-h); border-radius: 6px; cursor: pointer;
+  transform-origin: 50% 100%;
+  transform: translate(var(--dx, 0px), 0) rotate(var(--rot, 0deg)) scale(var(--zoom, 1)); transition: transform 0.2s ease, box-shadow 0.15s;
+  box-shadow: 0 -2px 10px rgb(0 0 0 / 0.5);
+}
+.gh-card img { display: block; width: 100%; height: 100%; border-radius: 6px; pointer-events: none; }
+.german-hand:not(.raised) .gh-card.lifted, .german-hand:not(.raised) .gh-card.held { transform: translate(var(--dx, 0px), calc(var(--peek) - var(--card-h))) rotate(var(--rot, 0deg)) scale(var(--zoom, 1)); }
+/* Hovered or held: a little larger to read, the cards down or up. */
+.gh-card.lifted, .gh-card.held { --zoom: 1.15; }
+.gh-cards > .gh-card.lifted { z-index: 30; }
+.gh-cards > .gh-card.held { z-index: 31; cursor: grabbing; transition: box-shadow 0.15s; box-shadow: 0 0 0 3px #fff, 0 0 20px rgb(255 255 255 / 0.55); }
+.gh-card.will-play { box-shadow: 0 0 0 3px #f2c14e, 0 0 22px rgb(242 193 78 / 0.7); }
+.gh-card.flying { opacity: 0; transition: transform 0.24s ease-in, opacity 0.24s ease-in; }
+.gh-card.entering { animation: gh-enter 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes gh-enter { from { transform: translateY(calc(var(--card-h) + 40px)); } }
+
+/* The card just played: its Undo, inside the title band while the cards are down. */
+.gh-slot {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
+  width: var(--card-w); height: var(--card-h); padding-top: max(4px, calc((var(--peek) - 28px) / 2));
+  border: 2px dashed rgb(232 228 211 / 0.7); border-radius: 6px;
+  color: var(--paper); background: rgb(38 46 41 / 0.85); font-size: 0.85rem; text-align: center;
+}
+.gh-slot .btn { padding: 3px 14px; color: var(--slip-ink); background: var(--paper); border-color: var(--paper); font-weight: 600; }
+.german-hand:not(.raised) .gh-slot-text, .german-hand:not(.raised) .gh-slot .when-raised, .german-hand.raised .gh-slot .when-lowered { display: none; }
+
+.german-ask { z-index: 9; pointer-events: auto; border-left-color: var(--feldgrau); }
+.german-ask[hidden] { display: none; }
+.german-ask-actions { display: flex; justify-content: center; gap: 10px; }
+.german-ask .german-ask-actions .btn { display: inline-block; margin: 12px 0 0; }
+.german-ask .btn.quiet { color: var(--slip-ink); background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .german-hand, .gh-card, .gh-toggle svg { transition: none; }
+}

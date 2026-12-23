@@ -1,9 +1,20 @@
-// Soviet card held up to read: hovering or focusing any element with data-card="eNN" shows
+// Card held up to read: hovering or focusing any element with data-card="eNN" (or "P23", D19) shows
 // the scan large beside the pointer; a click keeps it up until another click or Escape.
 import { t } from "../../i18n/i18n";
 import { staticUrl } from "../../ui/static-url";
 
-export const cardImage = (card: string) => staticUrl(`assets/cards/EAKh-sovECcards-E-${card.slice(1)}.png`);
+/** German card images by id (data/german-cards.json, D19): their file names are not regular. */
+const germanImages = new Map<string, string>();
+export function setGermanCardImages(cards: readonly { id: string; image: string }[]) {
+  for (const c of cards) germanImages.set(c.id.toLowerCase(), c.image);
+}
+
+export const cardImage = (card: string) => {
+  const german = germanImages.get(card.toLowerCase());
+  return german
+    ? staticUrl(`assets/cards/${german.split("/").map(encodeURIComponent).join("/")}`)
+    : staticUrl(`assets/cards/EAKh-sovECcards-E-${card.slice(1)}.png`);
+};
 /** The back shared by all Soviet cards. */
 export const CARD_BACK = staticUrl("assets/cards/EAKh-sovECCcards-back.png");
 

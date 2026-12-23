@@ -29,13 +29,18 @@ export interface SaveFile {
   state: GameState;
   /** A booklet position (Q92) the game started from: its note in the log (`booklet.<id>.note`). */
   booklet?: string;
+  /** D19: the German cards chosen during the set-up, before Start (after it, StartGame carries them). */
+  germanCards?: true;
 }
 
 /** One step of the replayed game: the state before it, the command, its events. */
 export interface ReplayStep { state: GameState; command: Command; events: GameEvent[] }
 
-export function makeSave(app: AppVersion, start: GameState, commands: Command[], state: GameState, booklet?: string): SaveFile {
-  return { format: SAVE_FORMAT, app, savedAt: new Date().toISOString(), start, commands, state, ...(booklet ? { booklet } : {}) };
+export function makeSave(app: AppVersion, start: GameState, commands: Command[], state: GameState, booklet?: string, germanCards = false): SaveFile {
+  return {
+    format: SAVE_FORMAT, app, savedAt: new Date().toISOString(), start, commands, state,
+    ...(booklet ? { booklet } : {}), ...(germanCards && !state.started ? { germanCards: true as const } : {}),
+  };
 }
 
 /** File name of a save: the game-turn and the time it was saved. */

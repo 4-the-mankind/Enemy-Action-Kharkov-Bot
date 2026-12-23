@@ -36,7 +36,7 @@ export function newGame(session: GameSession, log: Log) {
 
 /** Save game: downloads the JSON file of the game, which counts as saved from then on. Returns the file name. */
 export function downloadSave(session: GameSession, log: Log): string {
-  const file = makeSave(__APP_VERSION__, session.start, session.commandsSince(0), session.state, booklet);
+  const file = makeSave(__APP_VERSION__, session.start, session.commandsSince(0), session.state, booklet, session.germanCardsChosen);
   const name = saveName(session.state);
   const url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
@@ -68,7 +68,8 @@ export async function loadSave(session: GameSession, save: SaveFile, screen: Ret
     notes.push(t("save.log.differs", { date, app: appName(save.app), current: appName(__APP_VERSION__) }));
   } else if (save.commands.length) notes.push(t("save.log.loaded", { turn: r.state.turn, count: r.steps.length, date, app: appName(save.app) }));
   log.onLoad(intro, notes);
-  if (r.same) session.restore(save.start, r.steps, r.state);
-  else session.restore(save.state, [], save.state);
+  // D19: the German cards chosen during a set-up saved before Start.
+  if (r.same) session.restore(save.start, r.steps, r.state, !!save.germanCards);
+  else session.restore(save.state, [], save.state, !!save.germanCards);
   screen.hide();
 }

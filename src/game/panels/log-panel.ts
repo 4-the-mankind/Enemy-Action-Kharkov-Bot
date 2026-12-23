@@ -26,6 +26,8 @@ const MOVED = { eliminated: "eliminated", outOfPlay: "outOfPlay", reserve: "rese
 function describe(e: GameEvent, engine: Engine): { html: string; refused?: boolean } | null {
   const name = (id: string) => engine.unit(id)?.designation ?? id;
   const line = (html: string) => ({ html });
+  /** A German card: its number with the scan on hover, then its formation. */
+  const germanCard = (id: string) => `${card(id)} ${esc(engine.germanCard(id)?.title ?? "")}`;
   switch (e.type) {
     case "SetUpApplied":
       return line(t("log.setUp", { placed: e.placed.length, reserve: e.reserve.length, reinforcements: e.reinforcements.length }));
@@ -92,6 +94,19 @@ function describe(e: GameEvent, engine: Engine): { html: string; refused?: boole
     }
     case "GameStarted":
       return line(t("log.gameStarted"));
+    // The virtual German deck (D19): what the player may know, never the draw pile's cards.
+    case "GermanCardsDealt": {
+      if (e.heavyMud) return line(t("log.germanCards.heavyMud"));
+      const hand = e.hand.map(germanCard);
+      if (e.turn === 1) return line(t("log.germanCards.first", { count: e.entered.length, supplemental: e.supplemental, hand, pile: e.pile }));
+      return line(t("log.germanCards.dealt", { supplemental: e.supplemental, hand, pile: e.pile })
+        + (e.entered.length ? t("log.germanCards.entered", { cards: e.entered.map(germanCard) }) : "")
+        + (e.leftover.length ? t("log.germanCards.leftover", { cards: e.leftover.map(germanCard) }) : ""));
+    }
+    case "GermanCardPlayed":
+      return line(t("log.germanCards.played", { card: germanCard(e.card) }));
+    case "GermanCardsDrawn":
+      return line(t(e.fill ? "log.germanCards.filled" : "log.germanCards.drawn", { size: e.handSize, cards: e.cards.map(germanCard), pile: e.pile }));
     case "SupplyPhaseDone": {
       const changes = e.changes.map((c) => msg("log.supply.change", { unit: name(c.unit), marker: msg(`log.supply.marker.${c.to}`) }));
       const german = e.germanSurrender.map((g) => msg("log.supply.stack", { hex: g.hex, units: g.units.map(name) }));

@@ -76,6 +76,7 @@ Where a ruling says "booklet example takes precedence", it follows decision D8 o
 | Q31 | Partisan Uprisings: "Does not apply if only one hex other than Kharkov qualifies". Does Kharkov alone qualify? | A single qualifying hex is enough only if it is Kharkov; without Kharkov, two are needed. | 2026-10-11 |
 | Q41 | Soviet Engineers event: "remove a German IP from a hex of your choice". | The bot removes German IPs **at random** (seeded); if it cannot, it places Soviet IPs following the event's preferences a, b (then lowest hex number). | 2026-10-14 |
 | Q82 | Card E08: its replacement line is [GT 5+], while 16 (Replacements) starts Soviet replacements on GT 6. | The card prevails over the rule (8.12, "valid on the current game-turn"): E08 gives a replacement from GT 5. | 2026-10-18 |
+| Q145 | German cards (D19, optional): when is the German hand refilled? 4.0 IV.2 (German Impulse): "After completing a command, draw cards from your draw pile if available to bring your hand up to the German hand size limit". | Strictly as written: cards played (commands or tactics) are not replaced when played; the hand is brought up to the calendar's hand size when the German impulse ends, i.e. when the player runs the bot impulse (D14). Once the Soviet draw pile is empty (consecutive German impulses, 4.0 IV.3), a "Fill hand" button does it (Q147). Cards left in hand or in the draw pile when the turn ends go to their discard box. | 2026-12-23 |
 
 ## 6. German movement (10)
 

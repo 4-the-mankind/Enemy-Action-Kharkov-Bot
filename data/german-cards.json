@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "German Player Command cards P23-P45 (2.3, 2.31), read from the card scans in assets/cards/Ger/ and checked against the GERMAN COMMAND CARD DISPLAY (assets/scans/GermanCommandCardDisplay.png): Game-Turn 1: 5 Primary, 5 Supplemental; reinforcements GT 2: 4 Supplemental; GT 3: 2 Supplemental; GT 4: 1 Primary, 3 Supplemental; GT 5: 1 Supplemental; GT 6: 1 Primary, 1 Supplemental. P41 is in the starting hand of Game-turn 1 (calendar, example p10).",
+  "cards": [
+    { "id": "P23", "echelon": "1st Panzer Army", "title": "XL Panzer Corps", "commandValue": 3, "primary": true, "entryTurn": 1, "image": "Ger/EAKh-cards-P-23_Init-Prim.png" },
+    { "id": "P24", "echelon": "1st Panzer Army", "title": "XL Panzer Corps", "commandValue": 3, "primary": false, "entryTurn": 2, "image": "Ger/EAKh-cards-P-24_Reinf2.png" },
+    { "id": "P25", "echelon": "1st Panzer Army", "title": "XL Panzer Corps KG", "commandValue": 2, "primary": false, "entryTurn": 3, "image": "Ger/EAKh-cards-P-25_Reinf3.png" },
+    { "id": "P26", "echelon": "1st Panzer Army", "title": "III Corps", "commandValue": 3, "primary": true, "entryTurn": 1, "image": "Ger/EAKh-cards-P-26_Init-Prim.png" },
+    { "id": "P27", "echelon": "1st Panzer Army", "title": "III Corps", "commandValue": 3, "primary": false, "entryTurn": 2, "image": "Ger/EAKh-cards-P-27_Reinf2.png" },
+    { "id": "P28", "echelon": "1st Panzer Army", "title": "III Corps KG", "commandValue": 2, "primary": false, "entryTurn": 2, "image": "Ger/EAKh-cards-P-28_Reinf2.png" },
+    { "id": "P29", "echelon": "Army Det Kempf", "title": "Corps Raus KG", "commandValue": 1, "primary": false, "entryTurn": 5, "image": "Ger/EAKh-cards-P-29_Reinf5.png" },
+    { "id": "P30", "echelon": "Army Detachment Kempf", "title": "Corps Raus", "commandValue": 2, "primary": true, "entryTurn": 1, "image": "Ger/EAKh-cards-P-30_Init-Prim.png" },
+    { "id": "P31", "echelon": "Army Detachment Kempf", "title": "Corps Raus", "commandValue": 3, "primary": false, "entryTurn": 1, "image": "Ger/EAKh-cards-P-31_Init.png" },
+    { "id": "P32", "echelon": "Army Detachment Kempf", "title": "Corps Raus KG", "commandValue": 1, "primary": false, "entryTurn": 1, "image": "Ger/EAKh-cards-P-32_Init.png" },
+    { "id": "P33", "echelon": "4th Panzer Army", "title": "IISS Panzer Corps", "commandValue": 4, "primary": true, "entryTurn": 1, "image": "Ger/EAKh-cards-P-33_Init-Prim.png" },
+    { "id": "P34", "echelon": "4th Panzer Army", "title": "IISS Panzer Corps", "commandValue": 3, "primary": false, "entryTurn": 1, "image": "Ger/EAKh-cards-P-34_Init.png" },
+    { "id": "P35", "echelon": "4th Panzer Army", "title": "IISS Pz Corps KG", "commandValue": 2, "primary": false, "entryTurn": 4, "image": "Ger/EAKh-cards-P-35_Reinf4.png" },
+    { "id": "P36", "echelon": "4th Panzer Army", "title": "XLVIII Panzer Corps", "commandValue": 3, "primary": true, "entryTurn": 1, "image": "Ger/EAKh-cards-P-36_Init-Prim.png" },
+    { "id": "P37", "echelon": "4th Panzer Army", "title": "XLVIII Panzer Corps", "commandValue": 4, "primary": false, "entryTurn": 1, "image": "Ger/EAKh-cards-P-37_Init.png" },
+    { "id": "P38", "echelon": "4th Panzer Army", "title": "XLVIII Pz Corps KG", "commandValue": 2, "primary": false, "entryTurn": 4, "image": "Ger/EAKh-cards-P-38_Reinf4.png" },
+    { "id": "P39", "echelon": "4th Panzer Army", "title": "LVII Panzer Corps", "commandValue": 3, "primary": true, "entryTurn": 4, "image": "Ger/EAKh-cards-P-39_Reinf4.png" },
+    { "id": "P40", "echelon": "4th Panzer Army", "title": "LVII Panzer Corps", "commandValue": 3, "primary": false, "entryTurn": 6, "image": "Ger/EAKh-cards-P-40_Reinf6.png" },
+    { "id": "P41", "echelon": "4th Panzer Army", "title": "LVII Panzer Corps KG", "commandValue": 2, "primary": false, "entryTurn": 1, "startInHand": true, "image": "Ger/EAKh-cards-P-41_Init.png" },
+    { "id": "P42", "echelon": null, "title": "1st Panzer Army", "commandValue": 4, "primary": false, "entryTurn": 3, "image": "Ger/EAKh-cards-P42_Reinf3.png" },
+    { "id": "P43", "echelon": null, "title": "4th Panzer Army", "commandValue": 4, "primary": false, "entryTurn": 2, "image": "Ger/EAKh-cards-P43_Reinf2.png" },
+    { "id": "P44", "echelon": null, "title": "Army Group South", "commandValue": 5, "primary": false, "entryTurn": 4, "image": "Ger/EAKh-cards-P44_Reinf4.png" },
+    { "id": "P45", "echelon": "Generalfeldmarschall", "title": "Erich von Manstein", "commandValue": 5, "primary": true, "entryTurn": 6, "image": "Ger/EAKh-cards-P45_Reinf6.png" }
+  ]
+}

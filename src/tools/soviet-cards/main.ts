@@ -1,5 +1,8 @@
 // Wiring only: load data/soviet-cards.json and lay each card scan beside the bot's reading of
 // it (4.1), for the dev to check. The plain-words reading mirrors src/engine/soviet-cards.ts.
+// In development only, a German cards tab shows data/german-cards.json (D19: a secret option,
+// never listed on the published site).
+import { parseGermanCards, type GermanCard } from "../../core/german-cards";
 import { parseSovietCards, type CardCommand, type SovietCard } from "../../core/soviet-cards";
 import { armyName, frontName } from "../../engine/names";
 import { t } from "../../i18n/i18n";
@@ -54,6 +57,29 @@ function reading(l: CardCommand, events: Map<string, string>): { what: string; r
       };
     }
   }
+}
+
+/** D19, dev only: each German card scan beside what the virtual German deck reads of it. */
+function renderGerman(cards: GermanCard[]) {
+  count.textContent = `${cards.length} German cards`;
+  const scanOf = (c: GermanCard) => staticUrl(`assets/cards/${c.image.split("/").map(encodeURIComponent).join("/")}`);
+  cardsEl.innerHTML = cards.map((c) => {
+    const facts = [
+      ["Higher echelon", c.echelon ?? "None"],
+      ["Command Value", `c${c.commandValue}`],
+      ["Primary", c.primary ? "Yes" : "No (supplemental)"],
+      ["In play", c.entryTurn === 1 ? "At start" : `From Game-turn ${c.entryTurn}`],
+      ...(c.startInHand ? [["Game-turn 1", "In the starting hand (example p10)"]] : []),
+    ];
+    return `<article class="card-row" id="${c.id}">
+      <a class="scan" href="${scanOf(c)}" target="_blank" rel="noopener"><img src="${scanOf(c)}" alt="Scan of card ${c.id}" loading="lazy"></a>
+      <div class="reading">
+        <h2><span class="id">${c.id}</span> ${esc(c.title)}</h2>
+        <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+        <p class="note">Virtual German deck only (D19): dealt and drawn by the rules, never read by the bot.</p>
+      </div>
+    </article>`;
+  }).join("");
 }
 
 function render(cards: SovietCard[], events: Map<string, string>, tactics: Map<string, string>, front: string) {
@@ -111,6 +137,18 @@ async function init() {
     return;
   }
   let front = "all";
+  // Dev only (D19): the German cards, in their own tab.
+  let german: GermanCard[] = [];
+  if (import.meta.env.DEV) {
+    try {
+      german = parseGermanCards(await get("data/german-cards.json"));
+      tabs.insertAdjacentHTML("beforeend", `<button type="button" class="tab" data-front="german" role="tab" aria-selected="false">German cards (dev)</button>`);
+    } catch (err) {
+      errorEl.hidden = false;
+      errorEl.textContent = (err as Error).message;
+    }
+  }
+  const show = () => (front === "german" ? renderGerman(german) : render(cards, events, tactics, front));
   tabs.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>("[data-front]");
     if (!b) return;
@@ -119,9 +157,9 @@ async function init() {
       x.classList.toggle("active", x === b);
       x.setAttribute("aria-selected", String(x === b));
     });
-    render(cards, events, tactics, front);
+    show();
   });
-  render(cards, events, tactics, front);
+  show();
 }
 
 init();

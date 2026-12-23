@@ -45,6 +45,24 @@ export interface SovietCardPiles {
   seed: number;
 }
 
+/**
+ * The virtual German deck (D19, task 5.11): a secret option chosen before Start. Presentation
+ * only: no rule reads it (Q144), it goes through the engine for Undo, the save and the log.
+ */
+export interface GermanCardPiles {
+  /** The player's hand, left to right. */
+  hand: string[];
+  /** Draw pile, top card first (face down: never shown). */
+  drawPile: string[];
+  /** Available Supplemental Cards box (4.0 II). */
+  available: string[];
+  /** Discards of this game-turn, kept apart for the next Card Preparation Phase (5.6). */
+  primaryDiscard: string[];
+  supplementalDiscard: string[];
+  /** State of the German shuffling generator, apart from the Soviet one (Q144). */
+  seed: number;
+}
+
 /** Ground condition of a game-turn (18.33-18.34). */
 export type Ground = "frozen" | "lightMud" | "heavyMud";
 
@@ -266,6 +284,8 @@ export interface GameState {
   germanImpulse?: GermanImpulse;
   /** Soviet cards outside the discard pile (8.0), from Start on. */
   sovietCards?: SovietCardPiles;
+  /** The virtual German deck, only when the player chose it before Start (D19). */
+  germanCards?: GermanCardPiles;
   /** Things the player has to do or keep in mind, set by the bot (events, specials). */
   reminders?: Reminder[];
   /** Soviet impulses played this turn (each may hold a second impulse, 8.1). */
@@ -303,7 +323,12 @@ export type Command =
   | { type: "ApplySetUpAdjustment"; id: string; roll?: number }
   /** Ends the set-up: the game starts with the first German impulse of turn 1 (p48). */
   /** `seed`: starts the shuffling of the Soviet draw pile (random in the UI, fixed in tests). */
-  | { type: "StartGame"; seed?: number }
+  /** `germanCards`: the virtual German deck (D19), built from the same seed. */
+  | { type: "StartGame"; seed?: number; germanCards?: boolean }
+  /** D19: a German card leaves the hand for its discard box; no rule checks what it does (Q144). */
+  | { type: "PlayGermanCard"; card: string }
+  /** D19, Q147: the hand brought up to the hand size, when no Soviet impulse ends the German one. */
+  | { type: "DrawGermanCards" }
   /** IV.1: the bot plays a Soviet impulse (8.1); the player's German impulse is over (D14). */
   | { type: "RunBotImpulse" }
   /**
@@ -420,6 +445,16 @@ type GameEventBody =
   /** `replaces`: id of the adjustment it replaces. */
   | { type: "SetUpAdjustmentApplied"; id: string; roll?: number; commands: number; replaces?: string }
   | { type: "GameStarted" }
+  /**
+   * D19: the German Card Preparation Phase (4.0 II; turn 1: example p10). `entered`: cards
+   * entering play; `supplemental`: supplemental cards dealt face down to the draw pile;
+   * `leftover`: cards of the last turn never played, discarded; `heavyMud`: step 3 only (18.34).
+   */
+  | { type: "GermanCardsDealt"; turn: number; entered: string[]; supplemental: number; leftover: string[]; hand: string[]; pile: number; heavyMud?: boolean }
+  /** D19: a card played from the hand; `slot`: its place in the hand, from the left. */
+  | { type: "GermanCardPlayed"; card: string; slot: number }
+  /** D19: the hand brought up to its size (4.0 IV.2); `fill`: by the Fill hand button (Q147). */
+  | { type: "GermanCardsDrawn"; cards: string[]; pile: number; handSize: number; fill?: boolean }
   /** Start of a Soviet impulse (8.1): cards drawn, which is the command card and why. */
   | { type: "SovietCardsDrawn"; cards: string[]; command: string; auxiliary: string | null; why: Message; left: number }
   /** A card in the Command Card box: the first command, or the second one (8.1 step 3). */

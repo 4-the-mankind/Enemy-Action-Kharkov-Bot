@@ -1,6 +1,8 @@
 // The engine: pure functions over GameState, bound to the static game data.
 // Every rule lives here, so the UI can ask before acting (canMove) and the step
 // function refuses what it would allow anyway.
+import type { GermanCard } from "../core/german-cards";
+import { createGermanCards } from "./german-cards";
 import type { SovietCard } from "../core/soviet-cards";
 import type { TerrainEffects } from "../core/terrain-effects";
 import type { Unit } from "../core/units";
@@ -48,6 +50,8 @@ export interface EngineData {
   rules?: PendingRules;
   /** Calendar spaces (data/calendar.json): the Fixed Artillery Range (12.3) and Victory Levels (18.35) of each game-turn. */
   calendar?: CalendarSpace[];
+  /** German cards P23-P45 (data/german-cards.json): the virtual German deck, a secret option (D19). */
+  germanCards?: GermanCard[];
 }
 
 /** A whole Soviet activation without a card (tests, booklet examples): what a card would bring. */
@@ -64,6 +68,12 @@ export interface ActivationRequest {
 
 export interface Engine {
   step(state: GameState, command: Command, actor?: Actor): StepResult;
+  /** A German card of the virtual deck (D19), by id. */
+  germanCard(id: string): GermanCard | undefined;
+  /** German hand size of the current game-turn (calendar, D19). */
+  germanHandSize(state: GameState): number;
+  /** Why the Fill hand button cannot draw now (Q147), or null. */
+  whyNotFillHand(state: GameState): Message | null;
   /** Why this actor (the player by default) may not move these units there, or null if the move is allowed. */
   whyNotMove(state: GameState, units: string[], to: Location, actor?: Actor): Message | null;
   /** Why the actor (the player by default) may not act on the units at all yet, or null. */
@@ -135,6 +145,7 @@ export function createEngine(data: EngineData): Engine {
   const victory = createVictory({ board: data.board, movement, unit: (id) => byId.get(id), rules });
   const replacements = createReplacements({ movement, unit: (id) => byId.get(id), rules, units, move: (state, ids, to) => moveUnits(state, ids, to, "bot") });
   const space = (turn: number) => data.calendar?.find((t) => t.turn === turn);
+  const germanCards = createGermanCards({ cards: data.germanCards ?? [], space });
   const stateTags = createTags(rules);
   const sovietMovement = createSovietMovement({
     board: data.board, movement, unit: (id) => byId.get(id), rules, objectives,
@@ -491,12 +502,18 @@ export function createEngine(data: EngineData): Engine {
     return { state: next, events: [applied, ...events] };
   }
 
-  function startGame(state: GameState, seed = 1): StepResult {
+  function startGame(state: GameState, seed = 1, withGermanCards = false): StepResult {
     if (!state.setUp) return reject(state, "StartGame", msg("reject.setUpFirst"));
     if (state.started) return reject(state, "StartGame", msg("reject.alreadyStarted"));
     if (!state.adjustment) return reject(state, "StartGame", msg("reject.chooseAdjustment"));
     // §3: the initial Soviet cards left after the set-up adjustment, shuffled into the draw pile.
     const next = sovietCards ? sovietCards.startPiles(state, seed) : state;
+    // D19: the virtual German deck, when chosen before Start.
+    if (withGermanCards) {
+      if (!data.germanCards?.length) return reject(state, "StartGame", msg("reject.germanCards.notLoaded"));
+      const g = germanCards.start({ ...next, started: true }, seed);
+      return { state: g.state, events: [{ type: "GameStarted" }, ...g.events] };
+    }
     return { state: { ...next, started: true }, events: [{ type: "GameStarted" }] };
   }
 
@@ -506,7 +523,10 @@ export function createEngine(data: EngineData): Engine {
     // The German impulse is over: what the bot kept of it goes (12.41, 12.74, Q62).
     const { attackedThisImpulse: _, germanImpulse: __, ...fresh } = state;
     const r = sovietCards.runImpulse(fresh);
-    return "key" in r ? reject(state, "RunBotImpulse", r) : r;
+    if ("key" in r) return reject(state, "RunBotImpulse", r);
+    // D19, Q145: the German impulse is over, the command completed: the hand is refilled (4.0 IV.2).
+    const g = germanCards.refill(r.state);
+    return { state: g.state, events: [...g.events, ...r.events] };
   }
 
   // End of turn (4.0 V) and start of the next: Reserve Phase (I), Soviet draw pile (II),
@@ -567,6 +587,10 @@ export function createEngine(data: EngineData): Engine {
       stavkaRemoved = true;
     }
     events.unshift({ type: "TurnStarted", turn: next.turn, cardsAdded: added, toReserve, pile: next.sovietCards!.drawPile.length });
+    // D19: the German Card Preparation Phase (4.0 II, 18.34).
+    const dealt = germanCards.prepare(next, rules.ground(next));
+    next = dealt.state;
+    events.push(...dealt.events);
     if (stavkaRemoved) events.push({ type: "SovietCardRemoved", card: STAVKA });
     // III: supply (in heavy mud, markers off the units able to trace supply only).
     const supply = supplyPhase(next);
@@ -829,7 +853,7 @@ export function createEngine(data: EngineData): Engine {
   const PLAY = new Set<Command["type"]>([
     "MoveUnits", "Restack", "RemoveStep", "SurrenderStep", "SetDispersed", "SetVictoryPoints", "DiscardSovietCard", "PlaceObjective",
     "SetSupplyStatus", "SetForwardSupport", "SetImprovedPosition", "DeclareAttack", "CancelAttack", "SetGarrison", "AssignReplacement",
-    "GermanEvent",
+    "GermanEvent", "PlayGermanCard", "DrawGermanCards",
   ]);
   /** Commands that move the game on: refused while a Soviet attack waits for its combat (Q37). */
   const ON = new Set<Command["type"]>(["RunBotImpulse", "NextTurn", "SupplyPhase", "ActivateFormation", "AssignReplacement", "GermanEvent"]);
@@ -912,7 +936,15 @@ export function createEngine(data: EngineData): Engine {
       case "ApplySetUpAdjustment":
         return applySetUpAdjustment(state, command.id, command.roll);
       case "StartGame":
-        return startGame(state, command.seed);
+        return startGame(state, command.seed, !!command.germanCards);
+      case "PlayGermanCard": {
+        const r = germanCards.play(state, command.card);
+        return "key" in r ? reject(state, command.type, r) : r;
+      }
+      case "DrawGermanCards": {
+        const why = germanCards.whyNotFill(state);
+        return why ? reject(state, command.type, why) : germanCards.refill(state, true);
+      }
       case "RunBotImpulse":
         return runBotImpulse(state);
       case "ContinueBotImpulse":
@@ -968,6 +1000,9 @@ export function createEngine(data: EngineData): Engine {
   }
 
   return {
+    germanCard: (id) => germanCards.card(id),
+    germanHandSize: (state) => germanCards.handSize(state.turn),
+    whyNotFillHand: (state) => germanCards.whyNotFill(state),
     step,
     whyNotMove,
     locked,

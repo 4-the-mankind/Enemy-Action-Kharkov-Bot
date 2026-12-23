@@ -13,6 +13,9 @@ import { isHex, type GameEvent, type GameResult, type GameState, type Outlook, t
 export interface CalendarSpace {
   turn: number;
   far: number;
+  /** German hand size and supplemental cards dealt (4.0 II): the virtual German deck only (D19). */
+  germanHand?: number;
+  germanSupplemental?: number;
   /** German victory if the Soviet VPs are below this and Kharkov is German-owned. */
   victory?: { below: number; level: VictoryLevel };
   /** German defeat if the Soviet VPs exceed `above` (GT 14: reach `atLeast`). */

@@ -249,6 +249,13 @@
       "notEligible": "{{unit}} can't receive a replacement step: {{reason}}.",
       "priority": "{{unit}} must wait: {{first}} comes first in the {{corps}} (priority {{priority}} of 16.1).",
       "priorityInfantry": "{{unit}} must wait: {{first}} comes first among your infantry (priority {{priority}} of 16.1)."
+    },
+    "germanCards": {
+      "off": "The German cards are not in play in this game.",
+      "notLoaded": "The German cards are not loaded.",
+      "notInHand": "{{card}} is not in your hand.",
+      "pileEmpty": "Your German draw pile is empty.",
+      "handFull": "Your hand already holds {{size}} cards, the hand size of this turn."
     }
   },
   "movement": {
@@ -1046,6 +1053,16 @@
       "okwExpedites_one": "OKW Expedites: {{count}} German unit due on game-turn 6 enters its reserve box on game-turn 5.",
       "okwExpedites_other": "OKW Expedites: {{count}} German units due on game-turn 6 enter their reserve box on game-turn 5.",
       "airInterdiction": "Air Interdiction: Forward Support marker removed from {{hex}}."
+    },
+    "germanCards": {
+      "first": "<b>German cards</b> (turn 1, p10): {{count}} cards in play, {{supplemental}} supplemental cards dealt to the draw pile. Your hand: {{hand}}; {{pile}} cards left in the draw pile.",
+      "dealt": "<b>German Card Preparation Phase</b> (4.0 II): {{supplemental}} supplemental cards dealt to the draw pile. Your hand: {{hand}}; {{pile}} cards left in the draw pile.",
+      "entered": " Entering play: {{cards}}.",
+      "leftover": " Not played last turn, discarded: {{cards}}.",
+      "heavyMud": "<b>German cards</b>: heavy mud, no cards are played this turn (18.34); last turn's supplemental discards are available again.",
+      "played": "German card played: {{card}}.",
+      "drawn": "Hand brought up to {{size}} cards (4.0 IV.2): {{cards}}; {{pile}} cards left in the draw pile.",
+      "filled": "Hand filled up to {{size}} cards (4.0 IV.3): {{cards}}; {{pile}} cards left in the draw pile."
     }
   },
   "units": {
@@ -2233,6 +2250,24 @@
         "defender": "[GT 5+] German attack: the defending Soviet units outside Soviet support",
         "soviets": "[GT 5+] Soviet attack: all units outside Soviet support; German attack: the defenders outside Soviet support"
       }
+    }
+  },
+  "germanHand": {
+    "region": "Your German cards",
+    "toggleUp": "Show the cards",
+    "toggleDown": "Lower the cards",
+    "played": "{{card}} played",
+    "undo": "Undo",
+    "undoCard": "Undo {{card}}",
+    "fill": "Fill hand",
+    "fillWhy": "This button appears so that you draw up to your hand size ({{size}} cards) once your command is over (4.0 IV.2): the Soviet draw pile is empty, so you play your impulses in a row (4.0 IV.3) and no \"Run bot impulse\" ends them any more.",
+    "cardAlt": "German card {{card}}: {{title}}",
+    "hint": "Hold a card, then swipe it left or right to play it.",
+    "ask": {
+      "title": "German cards",
+      "text": "Play with the German cards in the game? The app deals and draws your command cards P23-P45 by the rules. They can only be turned on during the set-up, before Start; once chosen, they stay for the whole game.",
+      "yes": "Play with them",
+      "no": "Cancel"
     }
   }
 }
