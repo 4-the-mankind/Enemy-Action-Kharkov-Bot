@@ -327,9 +327,11 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
         || (movement.proximateToUnit(state, id, defender) && !!reinforceDestination(state, act.front, act.units, id, target))));
   }
 
-  /** Fixed Artillery (the aid): the defender's hex within the FAR beyond the artillery line, not in the barrage zone on GT 1-2. */
+  /** Fixed Artillery (the aid): the defender's hex in the barrage zone as extended by the FAR beyond the artillery line. */
+  const fixedArtilleryInRange = (state: GameState, target: string) => hexesBeyondLine(target) <= far(state.turn);
+  /** Fixed Artillery in a Soviet attack: in range, not in the barrage zone on GT 1-2 (the barrage gives the artillery, 12.3). */
   const fixedArtilleryApplies = (state: GameState, target: string) =>
-    !(state.turn <= 2 && inBarrageZone(target)) && hexesBeyondLine(target) <= far(state.turn);
+    !(state.turn <= 2 && inBarrageZone(target)) && fixedArtilleryInRange(state, target);
 
   /** 12.31: the tactic gives this attack a benefit other than a chit draw. */
   function tacticApplies(state: GameState, act: SovietActivation, t: CardTactic, target: string, inAttack: string[]): boolean {
@@ -553,7 +555,7 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
   // The combat sequence (combat.ts) uses the same strengths, flanks and tactics.
   return {
     checks, sorted, combat, auxiliaryApplies, auxiliaryTactics, tacticApplies, reinforcements, assaultUnits,
-    sovietStrength, inBarrageZone, fixedArtilleryApplies, supported, flanked, hexesOf, canAttack, unitsIn, armored,
+    sovietStrength, inBarrageZone, fixedArtilleryApplies, fixedArtilleryInRange, supported, flanked, hexesOf, canAttack, unitsIn, armored,
     /** The same halvings for German attackers (12.41, task 5.1). */
     attackStrength: sovietStrength,
   };

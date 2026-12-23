@@ -1545,7 +1545,6 @@
         "stavka": "STAVKA's NKVD already applies",
         "townCity": "not against a town or city",
         "defense": "for defense only",
-        "barrageZone": "artillery does not apply in the artillery barrage zone on turns 1-2",
         "attackOnly": "for an attack only",
         "reinforceDefense": "no Soviet stack can reinforce",
         "townCityDefense": "not in a town or city",

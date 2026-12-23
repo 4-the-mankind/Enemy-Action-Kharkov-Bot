@@ -614,7 +614,7 @@ describe("More of the Soviet card, the chits and the situations (12.3, 12.39, 12
     expectMessage(ac.reason!, "combat.tactic.no.attackOnly");
   });
 
-  it("[GT 1-2] Artillery (E01) applies in defense in the barrage zone; Fixed Artillery (E06) not yet (Q64 a, Q143)", () => {
+  it("[GT 1-2] Artillery (E01) and Fixed Artillery (E06) apply in defense in the barrage zone (Q64 a, Q143)", () => {
     // Only 0505 east of the artillery line: the barrage zone.
     const zone = { "0505": { lineArtillery: "east" as const }, ...Object.fromEntries(["0504", "0506", "0404", "0604", "0405", "0605"].map((h) => [h, { lineArtillery: "west" as const }])) };
     const e = world({ units: [ger("g1", 3), ger("g2", 3), ger("g3", 3), sov("s1", "10")], hexes: zone, far: 3 });
@@ -622,9 +622,9 @@ describe("More of the Soviet card, the chits and the situations (12.3, 12.39, 12
     const artillery = attack("e01");
     expect(artillery.combat!.tactics.map((t) => [t.name, t.applies])).toEqual([["Artillery", true]]);
     expect(e.combat.view(artillery, { chits: 3 })!.situations.find((s) => s.text.key === "combat.situation.artillery.defender")!.applies).toBe(true);
-    const fixed = attack("e06").combat!.tactics[0];
-    expect(fixed.applies).toBe(false);
-    expectMessage(fixed.reason!, "combat.tactic.no.barrageZone");
+    const fixed = attack("e06");
+    expect(fixed.combat!.tactics.map((t) => [t.name, t.applies])).toEqual([["Fixed Artillery", true]]);
+    expect(e.combat.view(fixed, { chits: 3 })!.situations.find((s) => s.text.key === "combat.situation.artillery.defender")!.applies).toBe(true);
   });
 
   it("no card for dispersed defenders, nor out of Soviet support [GT 5+]", () => {

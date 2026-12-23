@@ -761,18 +761,16 @@ export function createCombat(data: CombatData) {
   /** The card's tactics for the Soviet defense (the aid; no chit for a defender, 12.4). Changes `c`. */
   function applyDefenseCard(state: GameState, c: Combat, events: GameEvent[]): GameState {
     const id = c.card!.id;
-    const barrage = state.turn <= 2 && attacks.inBarrageZone(c.target);
     for (const t of defenseTactics(state, id)) {
       const entry: CombatTactic = { source: "card", card: id, tactic: t.tactic, name: t.name, chits: 0, applies: true };
       const no = (why: Message) => { entry.applies = false; entry.reason = why; };
       switch (t.tactic) {
-        // Artillery applies in defense, even in the barrage zone on GT 1-2: the barrage bonus
-        // (12.36) is for Soviet attacks only (Q64 a).
+        // An artillery card applies in defense, even in the barrage zone on GT 1-2: the barrage
+        // bonus (12.36) is for Soviet attacks only (Q64 a). Fixed Artillery too, within the FAR (Q143).
         case "soviet-artillery":
           break;
-        // TODO 4.9 (Q143): Fixed Artillery in defense in the barrage zone on GT 1-2, refused until the dev decides.
         case "soviet-fixed-artillery":
-          if (!attacks.fixedArtilleryApplies(state, c.target)) no(msg(barrage ? "combat.tactic.no.barrageZone" : "combat.tactic.no.far"));
+          if (!attacks.fixedArtilleryInRange(state, c.target)) no(msg("combat.tactic.no.far"));
           break;
         case "soviet-assault-coordination":
           no(msg("combat.tactic.no.attackOnly"));
