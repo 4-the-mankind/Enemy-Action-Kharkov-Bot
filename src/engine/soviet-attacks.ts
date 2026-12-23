@@ -162,16 +162,19 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
 
   // ---- Strengths (12.41: "when halving, total the strength of all affected units and then halve the total").
 
-  /** Attacking strength: units across a Dniepr hexside, and mechanized units attacking into or from marsh, are halved. */
+  /**
+   * Attacking strength: units across a Dniepr hexside, and mechanized units attacking into or
+   * from marsh, are halved; halved once only when both apply (Q42 d).
+   */
   function sovietStrength(state: GameState, ids: string[], target: string): number {
-    const groups = [0, 0, 0];
+    let plain = 0, halved = 0;
     for (const id of ids) {
       const at = state.units[id].at;
-      const halvings = (board.crossesDniepr(at, target) ? 1 : 0)
-        + (mechanized(id) && (terrainOf(at) === "marsh" || terrainOf(target) === "marsh") ? 1 : 0);
-      groups[halvings] += values(state, id).combat;
+      const halve = board.crossesDniepr(at, target) || (mechanized(id) && (terrainOf(at) === "marsh" || terrainOf(target) === "marsh"));
+      if (halve) halved += values(state, id).combat;
+      else plain += values(state, id).combat;
     }
-    return groups[0] + Math.floor(groups[1] / 2) + Math.floor(groups[2] / 4);
+    return plain + Math.floor(halved / 2);
   }
 
   /**

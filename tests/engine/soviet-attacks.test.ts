@@ -114,6 +114,16 @@ describe("Situational strength ratio (9.4)", () => {
     const [c] = checksOf(play(w, { at: { a: "0504", b: "0404", g: "0505" } }, { units: ["a", "b"] }).events);
     expect([c.soviet, c.german]).toEqual([2 + 3, 2]);
   });
+
+  it("a mechanized unit attacking across a Dniepr hexside into marsh is halved once only (Q42 d)", () => {
+    const w = {
+      units: [sov("a", "01", { combatValue: 6, type: "mechanized" }), sov("b", "02", { combatValue: 3, type: "mechanized" }), ger("g", 1)],
+      hexes: { "0505": { terrain: "marsh" as const } }, sides: { "0504-0505": { river: "dniepr" as const } },
+    };
+    const [c] = checksOf(play(w, { at: { a: "0504", b: "0404", g: "0505" } }, { units: ["a", "b"] }).events);
+    // a (Dniepr and marsh) and b (marsh) halved together: (6 + 3) / 2, rounded down.
+    expect(c.soviet).toBe(4);
+  });
 });
 
 describe("Conduct attack check (9.4)", () => {

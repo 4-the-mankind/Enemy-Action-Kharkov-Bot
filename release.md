@@ -7,6 +7,7 @@
 - **Soviet attack, your combat tactics:** when no German unit in the combat is supplied and undispersed, or when Soviet Intelligence cancels your tactics, the combat sheet no longer stops to ask for your tactics: it goes straight to the chits and says why.
 - **Soviet moves next to your units:** a Soviet unit ending its move next to a German unit now shifts to the hex its tactical preferences favour around that unit (to surround it, for instance), among all the hexes its movement method allows, even off the movement arrows. The log shows the shift.
 - **Soviet moves to a German unit in a logistics hex:** the Soviet unit now picks the easternmost hex it can reach next to the weakest German stack.
+- **Combat strength:** a mechanized unit attacking across the Dniepr from or into a marsh hex is halved once, not divided by four.
 
 ### Improvements
 
