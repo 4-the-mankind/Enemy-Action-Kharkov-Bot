@@ -122,6 +122,8 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
   const terrainOf = (hex: string) => board.hex(hex).terrain;
   const isTownOrCity = (hex: string) => terrainOf(hex) === "town" || terrainOf(hex) === "city";
   const mechanized = (id: string) => known(id).type === "mechanized";
+  /** Has armor (Q40: a mechanized unit), unless isolated: 13.22 "an armored unit is considered unarmored". */
+  const armored = (state: GameState, id: string) => mechanized(id) && status(state, id) !== "isolated";
   const hasIp = (state: GameState, hex: string) => !!state.improvedPositions?.includes(hex);
   /** [GT 1,2] The printed Soviet Artillery Barrage zone: east of the artillery line (2.1, 12.36). */
   const inBarrageZone = (hex: string) => board.lineSide("lineArtillery", hex) === "east";
@@ -408,7 +410,7 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
     if (state.turn <= 2 && inBarrageZone(target)) add(msg("attack.tv.barrage"), 1);
     const isSupported = supported(s, hexes, target);
     if (isSupported) add(msg("attack.tv.supported"), 1);
-    if (all.some(mechanized) && !germans.some(mechanized)) add(msg("attack.tv.armor"), 1);
+    if (all.some((id) => armored(s, id)) && !germans.some((id) => armored(s, id))) add(msg("attack.tv.armor"), 1);
     if (all.some((id) => movement.isSurrounded(s, id))) add(msg("attack.tv.attackerSurrounded"), 1);
     if (flanked(hexes, target)) add(msg("attack.tv.flank"), 1);
     else if (movement.isSurrounded(s, germans[0]) && !rules.canTraceSupply(s, germans[0])) add(msg("attack.tv.defenderSurrounded"), 1);
@@ -544,7 +546,7 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
   // The combat sequence (combat.ts) uses the same strengths, flanks and tactics.
   return {
     checks, sorted, combat, auxiliaryApplies, auxiliaryTactics, tacticApplies, reinforcements, assaultUnits,
-    sovietStrength, inBarrageZone, fixedArtilleryApplies, supported, flanked, hexesOf, canAttack, unitsIn,
+    sovietStrength, inBarrageZone, fixedArtilleryApplies, supported, flanked, hexesOf, canAttack, unitsIn, armored,
     /** The same halvings for German attackers (12.41, task 5.1). */
     attackStrength: sovietStrength,
   };

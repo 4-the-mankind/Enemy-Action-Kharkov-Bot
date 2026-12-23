@@ -1337,7 +1337,7 @@ export function createCombat(data: CombatData) {
     for (const u of L.lost) lost.set(u, (lost.get(u) ?? 0) + 1);
     // 12.6: the first step from a 3-step or armor unit, if any took part.
     if (!L.lost.length) {
-      const first = mine.filter((d) => onMap(state, d) && (values(state, d).steps >= 3 || mechanized(d)));
+      const first = mine.filter((d) => onMap(state, d) && (values(state, d).steps >= 3 || attacks.armored(state, d)));
       if (first.length && !first.includes(id)) return msg("reject.combat.firstLoss", { units: first.map(name) });
     }
     // 12.61: no second step before every unit has lost one.
@@ -1693,7 +1693,7 @@ export function createCombat(data: CombatData) {
       defenderAdjacent: neighbors.map(name),
       dispersedOrUnsupplied: defs.length > 0 && defs.every((x) => state.units[x].dispersed || status(state, x) !== "supplied"),
       flank: attacks.flanked(hexes, c.target), drawn: chitCount(state, c).draw, ipCrossfire: hasIp(state, c.target), oneHex: hexes.length === 1,
-      armor: { attacker: attackersOn(state, c).some(mechanized) || applied(c, "soviet-tank-brigade"), defender: defs.some(mechanized) || played(c, "german-panzer-battalion") },
+      armor: { attacker: attackersOn(state, c).some((id) => attacks.armored(state, id)) || applied(c, "soviet-tank-brigade"), defender: defs.some((id) => attacks.armored(state, id)) || played(c, "german-panzer-battalion") },
       commandValue: applied(c, "soviet-intelligence") ? 5 : c.commandValue,
       nkvd: applied(c, "soviet-nkvd"),
       attackNotSupported: !attacks.supported(state, hexes, c.target), defenderNotSupported: false,
@@ -1720,7 +1720,7 @@ export function createCombat(data: CombatData) {
       defenderAdjacent: neighbors.map(name),
       dispersedOrUnsupplied: defs.length > 0 && defs.every((x) => state.units[x].dispersed || status(state, x) !== "supplied"),
       flank: attacks.flanked(hexes, c.target), drawn, ipCrossfire: hasIp(state, c.target), oneHex: hexes.length === 1,
-      armor: { attacker: attackersOn(state, c).some(mechanized) || played(c, "german-panzer-battalion"), defender: defs.some(mechanized) || applied(c, "soviet-tank-brigade") },
+      armor: { attacker: attackersOn(state, c).some((id) => attacks.armored(state, id)) || played(c, "german-panzer-battalion"), defender: defs.some((id) => attacks.armored(state, id)) || applied(c, "soviet-tank-brigade") },
       // Soviet Intelligence: your command value is considered to be 1; otherwise the engine does not know your card.
       commandValue: applied(c, "soviet-intelligence") ? 1 : null,
       nkvd: applied(c, "soviet-nkvd"),

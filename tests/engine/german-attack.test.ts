@@ -642,6 +642,16 @@ describe("More of the Soviet card, the chits and the situations (12.3, 12.39, 12
     expect(engine.combat.view(c, { chits: 5 })!.situations.find((x) => x.text.key === "combat.situation.defenderAdjacent")!.text.params).toEqual({ units: ["n1"] });
   });
 
+  it("Only Attacker Armor: an isolated Soviet armor defender is unarmored (13.22)", () => {
+    const e = world({ units: [ger("g1", 3, { type: "mechanized" }), sov("s1", "10", { type: "mechanized" })] });
+    const onlyArmor = (supply: Position["supply"]) => {
+      const s = run(e, game({ at: { g1: "0506", s1: "0505" }, supply, pile: [] }), [{ type: "DeclareAttack", target: "0505", attackers: ["g1"] }, { type: "CombatTactics", tactics: [] }]).state;
+      return e.combat.view(s, { chits: 3 })!.situations.find((x) => x.text.key === "combat.situation.onlyArmor.attacker")!.applies;
+    };
+    expect(onlyArmor(undefined)).toBe(false);
+    expect(onlyArmor({ s1: "isolated" })).toBe(true);
+  });
+
   it("Airpower and Artillery: two tactics, each its own chit condition (Q137)", () => {
     const s = play(engine, game({ at, pile: [] }), { type: "DeclareAttack", target: "0505", attackers: ["g1", "g2"] }).state;
     const holds = (tactic: string) => {

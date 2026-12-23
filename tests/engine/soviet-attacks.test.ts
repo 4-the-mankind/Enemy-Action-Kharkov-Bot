@@ -164,6 +164,14 @@ describe("Conduct attack check (9.4)", () => {
     expectMessage(high.reason, "attack.reason.tactical", { total: 7 });
   });
 
+  it("+1 when only the Soviets have armor; an isolated German armor unit is unarmored (13.22)", () => {
+    const w = { units: [sov("a", "01", { type: "mechanized" }), sov("b", "02"), ger("g", 2, { type: "mechanized" }), ger("h", 2)] };
+    const tv = (supply: Position["supply"]) =>
+      keys(checksOf(play(w, { at: { a: "0504", b: "0404", g: "0505", h: "0505" }, supply }, { units: ["a", "b"] }).events)[0].tactical!.factors.map((f) => f.text));
+    expect(tv(undefined)).not.toContain("attack.tv.armor");
+    expect(tv({ g: "isolated" })).toContain("attack.tv.armor");
+  });
+
   it("a VP hex, the Auxiliary card's tactics and a short draw pile add to the Tactical Value", () => {
     const w = (terrainOf: HexData["terrain"]) => ({ units: [sov("a", "01"), sov("b", "02"), ger("g", 4)], hexes: { "0505": { vp: 2 as const, terrain: terrainOf } } });
     const p: Position = { at: { a: "0504", b: "0404", g: "0505" }, extra: { sovietCards: { drawPile: ["e01", "e02"], removed: [], lastDrawn: [], seed: 1 } } };

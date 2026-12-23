@@ -594,11 +594,13 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
 
   /**
    * 9.21 method 5, 9.22 method 3b: a VP hex (Q23: any, map-edge VP hexes included) occupied
-   * only by Soviet armor (mechanized) units, `except` the unit itself.
+   * only by Soviet armor (mechanized) units, `except` the unit itself. An isolated armor unit is
+   * considered unarmored (13.22).
    */
   function armorOnly(state: GameState, hex: string, except?: string): boolean {
     const here = unitsIn(state, hex).filter((u) => u !== except);
-    return board.hex(hex).vp !== null && here.length > 0 && here.every((u) => sideOf(u) === "soviet" && known(u).type === "mechanized");
+    return board.hex(hex).vp !== null && here.length > 0
+      && here.every((u) => sideOf(u) === "soviet" && known(u).type === "mechanized" && rules.supplyStatus(state, u) !== "isolated");
   }
 
   /**
