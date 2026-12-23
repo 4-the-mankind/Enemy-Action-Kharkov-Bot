@@ -93,11 +93,12 @@ describe("Garrisons in play (15.2, 15.22, 15.3, Q74)", () => {
     expectMessage(of(r.events, "GarrisonSet")[0].reason, "garrison.removed.activation", { unit: "g" });
   });
 
-  it("an attack declared by a unit next to the garrison removes it; Cancel attack puts it back", () => {
+  it("an attack declared by a unit next to the garrison does not remove it (Q74)", () => {
     const s = base({ g: "0405", s: "0404" });
     const r = engine.step(s, { type: "DeclareAttack", target: "0404", attackers: ["g"] });
-    expect(r.state.garrisons).toEqual([]);
-    expect(engine.step(r.state, { type: "CancelAttack" }).state.garrisons).toEqual(["0505"]);
+    expect(r.state.combat).toBeDefined();
+    expect(r.state.garrisons).toEqual(["0505"]);
+    expect(of(r.events, "GarrisonSet")).toEqual([]);
   });
 
   it("a Soviet unit ending its move in the hex removes it; so does the player by hand", () => {

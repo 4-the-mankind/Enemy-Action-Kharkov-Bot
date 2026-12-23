@@ -1,8 +1,8 @@
 // Soviet garrisons (15, task 4.6). Markers in village and Soviet VP hexes, kept in the game
 // state (state.garrisons). Placement process (15.1): Supply Phase step 1 from Game-turn 4, and
 // the Garrison Front event (15.11); removal in the End of Turn Phase (15.3, Q79) and when a
-// German unit begins its activation next to one (15.3, 10.1: its first checked move or its
-// attack, Q74). The removals when a unit ends in the hex are the engine's (MoveUnits).
+// German unit begins its activation next to one (15.3, 10.1: its first checked move, Q74; not
+// the attack declared). The removals when a unit ends in the hex are the engine's (MoveUnits).
 //
 // Every hex the process checks is traced (GarrisonsPlaced): placed, or the requirement that
 // failed, as in the booklet example p44.
@@ -185,7 +185,7 @@ export function createGarrisons({ board, movement, unit, rules }: GarrisonsData)
 
   /**
    * 15.3, 10.1 (Q74): garrisons next to supplied undispersed German units beginning their
-   * activation (the player's checked move, or an attack declared) are removed.
+   * activation (the player's checked move; not an attack declared) are removed.
    */
   function activationRemovals(state: GameState, ids: string[]): { state: GameState; events: GameEvent[] } {
     const events: GameEvent[] = [];

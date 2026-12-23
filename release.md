@@ -10,6 +10,7 @@
 - **Combat strength:** a mechanized unit attacking across the Dniepr from or into a marsh hex is halved once, not divided by four.
 - **Soviet retreats:** Soviet units now also avoid the hexes next to a secondary forward arrow.
 - **Soviet defence on turns 1-2:** a Soviet Artillery card now applies when you attack in the artillery barrage zone.
+- **Garrisons:** declaring an attack next to a Soviet garrison no longer removes it. Remove it by hand (right-click) for a unit that attacks without moving.
 
 ### Improvements
 

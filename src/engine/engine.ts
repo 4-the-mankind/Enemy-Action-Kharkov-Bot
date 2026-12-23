@@ -854,12 +854,13 @@ export function createEngine(data: EngineData): Engine {
     };
   }
 
-  /** German combat sequence, step 1 (12.1); the attackers' activation removes the garrisons next to them (15.3, Q74). */
+  /**
+   * German combat sequence, step 1 (12.1). The attack declared removes no garrison (Q74): for a
+   * unit that attacks without moving, the player removes it by hand ("Remove garrison").
+   */
   function declareAttack(state: GameState, attackers: string[], target: string): StepResult {
     const r = combat.startGermanAttack(state, attackers, target);
-    if ("key" in r) return reject(state, "DeclareAttack", r);
-    const g = garrisons.activationRemovals(r.state, attackers);
-    return { state: g.state, events: [...r.events, ...g.events] };
+    return "key" in r ? reject(state, "DeclareAttack", r) : r;
   }
 
   /** A combat command: refused with its reason, or played. */

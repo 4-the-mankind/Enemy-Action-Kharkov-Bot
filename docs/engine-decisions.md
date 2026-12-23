@@ -82,7 +82,7 @@ Where a ruling says "booklet example takes precedence", it follows decision D8 o
 | #   | Point | Ruling | Date |
 | --- | ----- | ------ | ---- |
 | Q15 | 10.7 (German Map Edge Movement) and urban infiltration: does "regardless of enemy ZOC" also waive the +1 MP to leave the ZOC? | Not applicable: 10.7 only allows a one-hex move (movement stops in the hex entered, in ZOC); same for infiltration. The exception only matters ZOC to ZOC; to a hex outside ZOC it is an ordinary move (+1 MP to leave). | 2026-10-10 |
-| Q74 | 15.3 (Removal of Garrisons), 10.1: the app does not track German activations (D14); when is a garrison removed "at the start of a German activation"? | On the first checked move of a supplied, non-dispersed German unit starting next to it, and on the attack declaration; plus "Remove garrison" in the right-click menu. | 2026-10-17 |
+| Q74 | 15.3 (Removal of Garrisons), 10.1: the app does not track German activations (D14); when is a garrison removed "at the start of a German activation"? | On the first checked move of a supplied, non-dispersed German unit starting next to it; plus "Remove garrison" in the right-click menu (for a unit that attacks without moving). **Revised by the reviewer:** not on the attack declaration. | 2026-10-17, revised 2026-12-23 |
 
 ## 7. Supply, towns, IPs and garrisons (13–15)
 
