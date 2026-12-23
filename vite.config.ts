@@ -19,11 +19,11 @@ const PAGES_BASE = "/Enemy-Action-Kharkov-Bot/";
 
 /**
  * The pages read data/ and assets/ at run time (fetch, image URLs): copied beside the build,
- * without the dev-only booklet positions (data/saves/), the scans, nor the combat chit scans
- * (assets/chits/, read by the dev-only chits tool).
+ * without the dev-only booklet positions (data/saves/) nor the scans. The combat chit scans
+ * (assets/chits/) are copied: the combat sheet shows the chits the app draws (D20, Q155).
  */
 function copyStaticFiles(): Plugin {
-  const skip = [page("data/saves"), page("assets/scans"), page("assets/chits")];
+  const skip = [page("data/saves"), page("assets/scans")];
   return {
     name: "copy-static-files",
     apply: "build",
@@ -50,6 +50,8 @@ export default defineConfig(({ command, isPreview }) => ({
         sovietCards: page("src/tools/soviet-cards/index.html"),
         // D19, Q151: how to play the German cards, opened from the secret question.
         germanCardsHelp: page("src/help/german-cards/index.html"),
+        // D20: how the combat chits work, opened from the secret options.
+        combatChitsHelp: page("src/help/combat-chits/index.html"),
       },
     },
   },

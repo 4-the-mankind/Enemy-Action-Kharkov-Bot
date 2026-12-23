@@ -24,7 +24,8 @@ import type { Unit } from "../core/units";
 import { dynamicKey, msg, type Message, type Param } from "../i18n/message";
 import type { Advances, GermanAdvanceContext } from "./advance";
 import type { Board } from "./board";
-import { situations as chitSituations, type ChitFacts } from "./chits";
+import { chitById, chitHits, drawChits, setAside } from "./chit-cup";
+import { readChit, situations as chitSituations, type ChitFacts } from "./chits";
 import type { Movement } from "./movement";
 import type { PendingRules } from "./pending";
 import { drawIndex, rollDie, shuffle } from "./random";
@@ -32,7 +33,7 @@ import type { Retreats } from "./retreat";
 import { roundOdds, type SovietAttacks } from "./soviet-attacks";
 import { createSovietDefense, nextSovietLoss } from "./soviet-defense";
 import {
-  isHex, type AdvanceCheck, type CardFate, type Combat, type CombatHits, type CombatTactic, type DecisionStep, type Face,
+  isHex, type AdvanceCheck, type CardFate, type ChitDraw, type Combat, type CombatHits, type CombatTactic, type DecisionStep, type Face,
   type GameEvent, type GameState, type GermanActivation, type GermanImpulse, type GermanLosses, type HitAdjustment, type Location,
   type LossOption, type Odds, type SovietActivation, type SovietLossesReport, type StepResult,
 } from "./types";
@@ -76,6 +77,32 @@ export interface CombatView {
   needsCommandValue: boolean;
   /** German attack, step 8: why none of the attackers may advance, or null. */
   noAdvance: Message | null;
+  /** D20: the chits the app drew from the cup, read for this combat; absent without the option. */
+  chitDraw?: ChitDrawView;
+}
+
+/** D20: one chit drawn from the cup, read for this combat (12.41) with the hits of its face (12.5). */
+export interface ChitView {
+  id: number;
+  dark: boolean;
+  /** The face kept; "none": set aside; "unknown": it names a Command Value the player has not given yet. */
+  kept: "front" | "back" | "none" | "unknown";
+  german: number;
+  soviet: number;
+  /** German attack: one of the additional chits declared (12.4). */
+  extra: boolean;
+}
+
+/** D20: the chits of the combat, the hits they add up to, and the cup. */
+export interface ChitDrawView {
+  chits: ChitView[];
+  german: number;
+  soviet: number;
+  /** Chits left in the cup, and set aside after earlier combats (12.42). */
+  cup: number;
+  aside: number;
+  /** German attack: a chit names a Command Value (12.41), which only the player knows. */
+  needsCommandValue: boolean;
 }
 
 export interface CombatData {
@@ -479,6 +506,8 @@ export function createCombat(data: CombatData) {
     const c = state.combat;
     if (!c || c.kind !== "germanAttack") return msg("reject.attack.noneToCancel");
     if (!["tactics", "activation", "chits", "hits"].includes(c.stage) || !c.before) return msg("reject.attack.tooLate");
+    // D20, Q156: a chit drawn from the cup is never put back.
+    if (c.chitDraw) return msg("reject.attack.chitsDrawn");
     const before = c.before;
     const touched = new Set([...c.attackers, ...c.defenders, ...c.bystanders, ...c.reinforcing, ...c.tactics.flatMap((t) => [...(t.units ?? []), ...(t.restored ? [t.restored] : [])])]);
     const units = { ...state.units };
@@ -1052,7 +1081,14 @@ export function createCombat(data: CombatData) {
       // 12.4: the required chits (the Soviet steps), then as many more as declared, up to the maximum.
       const n = chitCount(state, c), top = Math.max(n.min, n.max);
       if (chits === undefined || !Number.isInteger(chits) || chits < n.min || chits > top) return msg("reject.combat.chitCount", { min: n.min, max: top });
-      return { state: { ...state, combat: { ...c, stage: "hits", drawn: chits } }, events: [{ type: "CombatChitsDrawn", target: c.target, chits }] };
+      const drawn: GameEvent = { type: "CombatChitsDrawn", target: c.target, chits };
+      // D20, Q153: the additional chits declared, drawn from the cup at once (12.4).
+      const more = c.chitDraw ? chits - c.chitDraw.ids.length : 0;
+      if (more > 0) {
+        const p = pull(state, c, more, true);
+        return { state: { ...p.state, combat: { ...p.state.combat!, stage: "hits", drawn: chits } }, events: [...p.events, drawn] };
+      }
+      return { state: { ...state, combat: { ...c, stage: "hits", drawn: chits } }, events: [drawn] };
     }
     return {
       state: { ...state, combat: { ...c, stage: "hits" } },
@@ -1174,9 +1210,17 @@ export function createCombat(data: CombatData) {
   }
 
   function enterHits(state: GameState, german: number, soviet: number, commandValue?: number): Outcome {
-    const c = state.combat;
+    let c = state.combat;
     if (!c || c.stage !== "hits") return msg("reject.combat.notNow");
     if (![german, soviet].every((n) => Number.isInteger(n) && n >= -20 && n <= 40)) return msg("reject.combat.badHits");
+    // D20, Q154: the hits are those of the chits drawn from the cup, nothing else.
+    if (c.chitDraw) {
+      const r = chitResult(state, c, commandValue);
+      if ("key" in r) return r;
+      if (r.german !== german || r.soviet !== soviet) return msg("reject.combat.chitHitsFixed", { german: r.german, soviet: r.soviet });
+      c = { ...c, chitDraw: r.draw };
+      state = { ...state, combat: c };
+    }
     if (c.kind === "germanAttack") return enterAttackHits(state, c, german, soviet, commandValue);
     const hits = totals(state, c, german, soviet);
     const events: GameEvent[] = [{ type: "CombatHitsEntered", target: c.target, chitHits: { german, soviet }, hits }];
@@ -1700,8 +1744,11 @@ export function createCombat(data: CombatData) {
     };
   }
 
-  /** 12.41 in a German attack: what the combat chits look at. `drawn`: chits drawn in all. */
-  function germanFacts(state: GameState, c: Combat, drawn: number): ChitFacts {
+  /**
+   * 12.41 in a German attack: what the combat chits look at. `drawn`: chits drawn in all;
+   * `commandValue`: printed on your card, when you gave it (D20).
+   */
+  function germanFacts(state: GameState, c: Combat, drawn: number, commandValue?: number): ChitFacts {
     const soviet = (...ids: string[]) => c.tactics.some((x) => x.applies && ids.includes(x.tactic));
     const german = (id: GermanAttackTactic) => played(c, id);
     // Defender Adjacent: a Soviet unit next to the hex, supplied, undispersed, not attacked yet in this impulse; [GT 5+] both in support.
@@ -1722,7 +1769,7 @@ export function createCombat(data: CombatData) {
       flank: attacks.flanked(hexes, c.target), drawn, ipCrossfire: hasIp(state, c.target), oneHex: hexes.length === 1,
       armor: { attacker: attackersOn(state, c).some((id) => attacks.armored(state, id)) || played(c, "german-panzer-battalion"), defender: defs.some((id) => attacks.armored(state, id)) || applied(c, "soviet-tank-brigade") },
       // Soviet Intelligence: your command value is considered to be 1; otherwise the engine does not know your card.
-      commandValue: applied(c, "soviet-intelligence") ? 1 : null,
+      commandValue: applied(c, "soviet-intelligence") ? 1 : commandValue ?? null,
       nkvd: applied(c, "soviet-nkvd"),
       attackNotSupported: false, defenderNotSupported: !rules.inSovietSupport(state, c.target),
     };
@@ -1751,6 +1798,7 @@ export function createCombat(data: CombatData) {
     const n = chitCount(state, c);
     if (c.kind === "germanAttack") {
       const atk = c.strengths?.german ?? germanAttackStrength(state, c), def = c.strengths?.soviet ?? Math.max(defenseStrength(state, c), 0);
+      const draw = readDraw(state, c, { commandValue: opts.commandValue, drawn: c.stage === "chits" ? opts.chits : undefined });
       return {
         soviet: def, german: atk, attack: atk, defense: def, odds: roundOdds(atk, def), terrain: terrainOf(c.target), vp: board.hex(c.target).vp,
         chits: n, situations: c.stage === "tactics" || c.stage === "activation" ? [] : chitSituations(germanFacts(state, c, opts.chits ?? c.drawn ?? n.min)),
@@ -1759,11 +1807,13 @@ export function createCombat(data: CombatData) {
         assault: c.stage === "tactics" ? assaultUnits(state, c) : [],
         replacementUnits: [], adjustments: c.stage === "hits" ? adjustments(state, c, opts.commandValue) : null,
         lossOptions: lossOptions(state), owed: owedNow(state, c),
-        needsCommandValue: applied(c, "soviet-intelligence"),
+        needsCommandValue: applied(c, "soviet-intelligence") || !!draw?.needsCommandValue,
         noAdvance: c.stage === "advance" ? whyNoAdvance(state, c) ?? (advanceHexes(state).length ? null : msg("advance.german.none")) : null,
+        ...(draw ? { chitDraw: draw } : {}),
       };
     }
     const hits = c.stage === "hits" ? adjustments(state, c) : null;
+    const draw = readDraw(state, c);
     // Once the hits are in, the strengths of the combat as fought (the German units may have left).
     const soviet = c.strengths?.soviet ?? sovietStrength(state, c), german = c.strengths?.german ?? Math.max(defenseStrength(state, c), 0);
     return {
@@ -1777,12 +1827,87 @@ export function createCombat(data: CombatData) {
       lossOptions: lossOptions(state),
       owed: owedNow(state, c),
       needsCommandValue: false, noAdvance: null,
+      ...(draw ? { chitDraw: draw } : {}),
     };
+  }
+
+  // ---------------------------------------------------------------- the chit cup (D20)
+
+  /** Chits drawn from the cup into the combat (12.4); a dark one returns the chits set aside (12.42). */
+  function pull(state: GameState, c: Combat, count: number, extra: boolean): StepResult {
+    const d = drawChits(state.chitCup!, count);
+    const before = c.chitDraw;
+    const chitDraw: ChitDraw = { ids: [...(before?.ids ?? []), ...d.chits], required: before?.required ?? d.chits.length };
+    if (before?.replenished || d.replenished.length) chitDraw.replenished = true;
+    const drawn: Extract<GameEvent, { type: "ChitsDrawnFromCup" }> = { type: "ChitsDrawnFromCup", target: c.target, chits: d.chits };
+    if (extra) drawn.extra = true;
+    return {
+      state: { ...state, chitCup: d.cup, combat: { ...c, chitDraw } },
+      events: [drawn, ...d.replenished.map((x): GameEvent => ({ type: "ChitCupReplenished", chit: x.chit, returned: x.returned }))],
+    };
+  }
+
+  /**
+   * After each command, with the cup: the chits of a combat that ended set aside, or back in the
+   * cup after a dark chit (12.42); step 4 opened: the chits drawn, all of them in a Soviet attack,
+   * the required ones in a German attack (12.4, Q153).
+   */
+  function chitCupStep(before: GameState, r: StepResult): StepResult {
+    if (!r.state.chitCup || r.state === before) return r;
+    let { state } = r;
+    const events = [...r.events];
+    const old = before.combat?.chitDraw;
+    if (old && events.some((e) => e.type === "CombatEnded")) state = { ...state, chitCup: setAside(state.chitCup!, old.ids, !!old.replenished) };
+    const c = state.combat;
+    if (c && c.stage === "chits" && !c.chitDraw && c.kind !== "nkvdOperations") {
+      const n = chitCount(state, c);
+      const p = pull(state, c, c.kind === "germanAttack" ? n.min : n.draw, false);
+      state = p.state;
+      events.push(...p.events);
+    }
+    return state === r.state ? r : { state, events };
+  }
+
+  /**
+   * The chits drawn, read for this combat (12.41): once the hits are in, the faces kept then.
+   * German attack: `drawn`, the chits declared in all (Large Attack); `commandValue`, your card's.
+   */
+  function readDraw(state: GameState, c: Combat, opts: { commandValue?: number; drawn?: number } = {}): ChitDrawView | null {
+    const d = c.chitDraw;
+    if (!d) return null;
+    const ga = c.kind === "germanAttack";
+    const facts = (cv?: number) => (ga ? germanFacts(state, c, opts.drawn ?? c.drawn ?? d.ids.length, cv) : sovietFacts(state, c));
+    const read = (cv?: number) => {
+      const f = facts(cv);
+      // The engine knows the Soviet card's Command Value: a face it cannot read never applies.
+      return d.ids.map((id) => { const k = readChit(chitById(id)!, f).kept; return !ga && k === "unknown" ? "none" : k; });
+    };
+    const needsCommandValue = ga && !d.kept && read().includes("unknown");
+    const kept = d.kept ?? (needsCommandValue ? read(opts.commandValue) : read());
+    const chits = d.ids.map((id, i): ChitView => {
+      const chit = chitById(id)!, k = kept[i];
+      const face = k === "front" ? chit.front : k === "back" ? chit.back : null;
+      return { id, dark: chit.dark, kept: k, ...(face ? chitHits(face.hits, ga) : { german: 0, soviet: 0 }), extra: i >= d.required };
+    });
+    return {
+      chits, german: chits.reduce((n, x) => n + x.german, 0), soviet: chits.reduce((n, x) => n + x.soviet, 0),
+      cup: state.chitCup?.cup.length ?? 0, aside: state.chitCup?.aside.length ?? 0, needsCommandValue,
+    };
+  }
+
+  /** Step 5 with the cup: the faces kept and their hits (12.41, 12.5); a chit naming a Command Value needs yours. */
+  function chitResult(state: GameState, c: Combat, commandValue?: number): { german: number; soviet: number; draw: ChitDraw } | Message {
+    const v = readDraw(state, c, { commandValue })!;
+    const valid = commandValue !== undefined && Number.isInteger(commandValue) && commandValue >= 1 && commandValue <= 5;
+    if (v.needsCommandValue && !valid) return msg("reject.combat.chitCommandValue");
+    const draw: ChitDraw = { ...c.chitDraw!, kept: v.chits.map((x) => (x.kept === "unknown" ? "none" : x.kept)) };
+    if (v.needsCommandValue) draw.commandValue = commandValue;
+    return { german: v.german, soviet: v.soviet, draw };
   }
 
   return {
     startAttack, startNkvd, chooseTarget, playTactics, chitsDrawn, enterHits, chooseLosses, hitsApplied, finish,
     playerMove, playerRemoveStep, whyNotRemoveStep, retreatHexes, view, preview, whyNotAttack, startGermanAttack, cancelAttack,
-    nameActivation, finishGermanAttack, advanceHexes,
+    nameActivation, finishGermanAttack, advanceHexes, chitCupStep,
   };
 }

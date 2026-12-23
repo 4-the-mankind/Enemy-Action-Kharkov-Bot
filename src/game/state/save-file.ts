@@ -31,15 +31,18 @@ export interface SaveFile {
   booklet?: string;
   /** D19: the German cards chosen during the set-up, before Start (after it, StartGame carries them). */
   germanCards?: true;
+  /** D20: the combat chit cup chosen during the set-up, before Start (after it, StartGame carries it). */
+  combatChits?: true;
 }
 
 /** One step of the replayed game: the state before it, the command, its events. */
 export interface ReplayStep { state: GameState; command: Command; events: GameEvent[] }
 
-export function makeSave(app: AppVersion, start: GameState, commands: Command[], state: GameState, booklet?: string, germanCards = false): SaveFile {
+export function makeSave(app: AppVersion, start: GameState, commands: Command[], state: GameState, booklet?: string, germanCards = false, combatChits = false): SaveFile {
   return {
     format: SAVE_FORMAT, app, savedAt: new Date().toISOString(), start, commands, state,
     ...(booklet ? { booklet } : {}), ...(germanCards && !state.started ? { germanCards: true as const } : {}),
+    ...(combatChits && !state.started ? { combatChits: true as const } : {}),
   };
 }
 

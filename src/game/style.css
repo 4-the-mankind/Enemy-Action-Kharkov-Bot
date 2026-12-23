@@ -1215,6 +1215,20 @@ body:not(.menu-open) .main-menu { display: none; }
 .combat-sheet details.more { margin-top: 6px; font-size: 0.82rem; }
 .combat-sheet details.more summary { cursor: pointer; color: var(--slip-dim); }
 .combat-sheet details.more .situ { margin-top: 5px; }
+/* D20: the chits drawn from the cup: the face kept, its hits beneath; set aside: greyed. */
+.combat-sheet .chits { list-style: none; margin: 4px 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.combat-sheet .chit { position: relative; width: 60px; display: grid; justify-items: center; gap: 2px; }
+.combat-sheet .chit img { width: 56px; height: 56px; border-radius: 6px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); }
+.combat-sheet .chit small { font-size: 0.72rem; font-weight: 600; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums; }
+.combat-sheet .chit.front img, .combat-sheet .chit.back img { outline: 2px solid var(--hem); outline-offset: 1px; }
+.combat-sheet .chit.none img { filter: grayscale(1); opacity: 0.4; box-shadow: none; }
+.combat-sheet .chit.none small { font-weight: 400; color: var(--slip-dim); }
+.combat-sheet .chit.unknown img { outline: 2px dashed var(--slip-dim); outline-offset: 1px; }
+.combat-sheet .chit.unknown small { font-weight: 400; color: var(--slip-dim); }
+.combat-sheet .chit.dark::after { content: ""; position: absolute; top: -3px; right: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--slip-ink); border: 2px solid var(--slip); }
+.combat-sheet .chit.extra:not(.extra + .extra) { margin-left: 10px; }
+.combat-sheet .chit.extra:not(.extra + .extra)::before { content: ""; position: absolute; left: -10px; top: 6px; bottom: 22px; border-left: 1.5px dashed rgb(38 46 41 / 0.4); }
+.combat-sheet .extra-chits { margin: 4px 0 10px; }
 
 .combat-sheet .hits { display: grid; gap: 8px; margin-bottom: 10px; }
 .combat-sheet .hit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
@@ -1505,7 +1519,28 @@ body.combat-shown .bot-options { display: none; }
 .german-ask .german-ask-actions .btn { display: inline-block; margin: 12px 0 0; }
 .german-ask .btn.quiet { color: var(--slip-ink); background: transparent; }
 .german-ask a { color: var(--slip-ink); font-weight: 600; }
-.german-ask .german-ask-help { margin-top: 8px; }
+/* D19, D20: the secret options, a switch each, its help page beneath. */
+.secret-options { width: min(420px, calc(100% - 32px)); }
+.secret-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.secret-list li { padding: 8px 0; border-top: 1px solid rgb(38 46 41 / 0.15); }
+.secret-list a { display: inline-block; margin: 4px 0 0 50px; font-size: 0.85rem; }
+.secret-switch { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.secret-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.secret-switch .track {
+  flex: none; position: relative; width: 38px; height: 22px; margin-top: 1px; border-radius: 11px;
+  background: rgb(38 46 41 / 0.25); transition: background 0.15s;
+}
+.secret-switch .track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--slip); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); transition: transform 0.15s;
+}
+.secret-switch input:checked + .track { background: var(--feldgrau); }
+.secret-switch input:checked + .track::after { transform: translateX(16px); }
+.secret-switch input:focus-visible + .track { outline: 2px solid var(--slip-ink); outline-offset: 2px; }
+.secret-switch:has(input:disabled) { cursor: not-allowed; }
+.secret-switch .s-label b { display: block; font-size: 0.95rem; }
+.secret-switch .s-label small { display: block; font-size: 0.82rem; color: var(--slip-dim); }
+@media (prefers-reduced-motion: reduce) { .secret-switch .track, .secret-switch .track::after { transition: none; } }
 /* Q152: the cards to give back after Soviet Intelligence. */
 .german-intel { width: min(440px, calc(100% - 32px)); border-left-color: var(--stab-red); }
 .german-intel p + p { margin-top: 6px; }

@@ -286,6 +286,8 @@ export interface GameState {
   sovietCards?: SovietCardPiles;
   /** The virtual German deck, only when the player chose it before Start (D19). */
   germanCards?: GermanCardPiles;
+  /** The combat chit cup, only when the player chose it before Start (D20): the app draws the chits. */
+  chitCup?: ChitCup;
   /** Things the player has to do or keep in mind, set by the bot (events, specials). */
   reminders?: Reminder[];
   /** Soviet impulses played this turn (each may hold a second impulse, 8.1). */
@@ -324,7 +326,8 @@ export type Command =
   /** Ends the set-up: the game starts with the first German impulse of turn 1 (p48). */
   /** `seed`: starts the shuffling of the Soviet draw pile (random in the UI, fixed in tests). */
   /** `germanCards`: the virtual German deck (D19), built from the same seed. */
-  | { type: "StartGame"; seed?: number; germanCards?: boolean }
+  /** `combatChits`: the combat chit cup (D20), its seed drawn from the same seed. */
+  | { type: "StartGame"; seed?: number; germanCards?: boolean; combatChits?: boolean }
   /** D19: a German card leaves the hand for its discard box; no rule checks what it does (Q144). */
   | { type: "PlayGermanCard"; card: string }
   /** D19, Q147: the hand brought up to the hand size, when no Soviet impulse ends the German one. */
@@ -377,7 +380,10 @@ export type Command =
    * or one hit less.
    */
   | { type: "CombatTactics"; tactics: string[]; replacement?: { unit: string } | "hit" }
-  /** Step 4: the player has drawn the combat chits; in a German attack, how many in all (12.4). */
+  /**
+   * Step 4: the player has drawn the combat chits; in a German attack, how many in all (12.4).
+   * D20: the app draws the additional chits declared (German attack) from the cup.
+   */
   | { type: "CombatChitsDrawn"; chits?: number }
   /**
    * Step 5: hits on the chits kept, each side, as printed (the sums may be negative, Q44).
@@ -636,6 +642,12 @@ type GameEventBody =
   /** The player's combat tactics: step 3 of a Soviet attack, step 2 of a German attack (with the units joining). */
   | { type: "GermanTacticsPlayed"; target: string; tactics: string[]; replacement?: Combat["replacement"]; joined?: string[]; skipped?: Message }
   | { type: "CombatChitsDrawn"; target: string; chits: number }
+  /** D20: the cup at Start, every chit in it. */
+  | { type: "ChitCupReady"; chits: number }
+  /** D20: chits drawn from the cup (12.4): when step 4 opens, then (`extra`) the additional chits declared in a German attack. */
+  | { type: "ChitsDrawnFromCup"; target: string; chits: number[]; extra?: boolean }
+  /** D20: chits back in the cup: a dark chit drawn (`chit`, 12.42), or the end of the turn (4.0 V). */
+  | { type: "ChitCupReplenished"; chit?: number; returned: number }
   /** Step 5: the hits entered and the totals after the adjustments (12.51). */
   | { type: "CombatHitsEntered"; target: string; chitHits: { german: number; soviet: number }; hits: CombatHits }
   /** How the German units take their hits; `disperse`: the attackers all dispersed (German attack). */
@@ -812,6 +824,29 @@ export interface AdvanceCheck {
   steps?: DecisionStep[];
 }
 
+/** D20: the combat chit cup (2.22, 12.42). */
+export interface ChitCup {
+  /** Chits in the cup (ids of data/combat-chits.json), in id order. */
+  cup: number[];
+  /** Chits drawn in earlier combats, out of the cup until a dark chit or the end of the turn (12.42). */
+  aside: number[];
+  /** The cup's own seed, apart from the Soviet generator. */
+  seed: number;
+}
+
+/** D20: the chits drawn for one combat (12.4, 12.41). */
+export interface ChitDraw {
+  /** In the order drawn: the first `required` when step 4 opened, then the additional ones (German attack). */
+  ids: number[];
+  required: number;
+  /** A dark chit was drawn: the combat's chits go back to the cup once it is over (12.42). */
+  replenished?: boolean;
+  /** Step 5: the face kept on each chit, read once the draw is over ("none": set aside, 12.41). */
+  kept?: ("front" | "back" | "none")[];
+  /** Step 5: the Command Value of the German card, given for a chit that names one (12.41). */
+  commandValue?: number;
+}
+
 /** Step 9: a Soviet card used in the combat. */
 export interface CardFate { card: string; fate: "discarded" | "reused" | "removed" | "keptInDiscard" }
 
@@ -871,6 +906,8 @@ export interface Combat {
   awaitsActivation?: boolean;
   /** Step 4: chits drawn in all (12.4: the required ones and the declared ones). */
   drawn?: number;
+  /** D20: the chits the app drew from the cup for this combat. */
+  chitDraw?: ChitDraw;
   /** Step 5: Command Value printed on the German card (Soviet Intelligence). */
   germanCommandValue?: number;
   /** Step 6: the Soviet hits (12.53). */

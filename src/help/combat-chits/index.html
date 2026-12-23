@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Combat chits — EA Kharkov</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/ui/theme.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- D20: how the combat chits work, opened from the secret options only. -->
+    <header class="bar">
+      <h1 data-i18n="combatHelp.title"></h1>
+      <p class="lead" data-i18n-html="combatHelp.intro"></p>
+    </header>
+    <main id="help" class="help"></main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -6,8 +6,10 @@
 // hits (12.53), your losses, your advance; "Cancel attack" until the hits are entered. Everything
 // it shows comes from the game state and the engine (engine.combat.view): the page computes
 // nothing (D12). Each button sends one command, so Undo (the sheet's own button, or Ctrl+Z)
-// takes back one step.
-import { GERMAN_ATTACK_TACTICS, GERMAN_DEFENSE_TACTICS, type GermanAttackTactic, type GermanDefenseTactic } from "../../engine/combat";
+// takes back one step. D20 (the combat chit cup, a secret option): the chits the app drew show
+// as their scans at step 4, and step 5 counts their hits, no entry (Q154); a chit drawn is never
+// taken back (Q156): no Undo before it, no "Cancel attack".
+import { GERMAN_ATTACK_TACTICS, GERMAN_DEFENSE_TACTICS, type ChitDrawView, type ChitView, type GermanAttackTactic, type GermanDefenseTactic } from "../../engine/combat";
 import { armyName } from "../../engine/names";
 import { hexName } from "../../engine/objectives";
 import type { AdvanceCheck, Combat, CombatTactic, DecisionStep, GameState, HitAdjustment, SovietHit } from "../../engine/types";
@@ -71,6 +73,28 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
   const sumList = (rows: { text: Message; value: number; bare?: boolean }[], total: number, label: MessageKey) =>
     `<dl class="sum">${rows.map((r) => `<dt>${tx(r.text)}</dt><dd class="${r.value < 0 ? "neg" : ""}">${r.bare || r.value < 0 ? r.value : `+${r.value}`}</dd>`).join("")}` +
     `<dt class="total">${t(label)}</dt><dd class="total">${total}</dd></dl>`;
+  /** D20: a chit drawn from the cup, the scan of the face kept (its front, greyed, when set aside), and its hits. */
+  const chitTile = (x: ChitView) => {
+    const side = x.kept === "back" ? "bck" : "frt";
+    const what = x.kept === "front" || x.kept === "back" ? t("combatSheet.chit.hits", { german: x.german, soviet: x.soviet })
+      : t(x.kept === "none" ? "combatSheet.chit.aside" : "combatSheet.chit.unknown");
+    const title = [t("combatSheet.chit.alt", { id: x.id }), ...(x.dark ? [t("combatSheet.chit.dark")] : []), ...(x.extra ? [t("combatSheet.chit.extra")] : [])].join(" · ");
+    return `<li class="chit ${x.kept}${x.dark ? " dark" : ""}${x.extra ? " extra" : ""}" title="${esc(title)}">` +
+      `<img src="${staticUrl(`assets/chits/comchit_${x.id}${side}.png`)}" alt="${esc(t("combatSheet.chit.alt", { id: x.id }))}"><small>${esc(what)}</small></li>`;
+  };
+  /** D20: the chits of the combat, then the cup (12.42). */
+  const chitTiles = (d: ChitDrawView) => `<ul class="chits">${d.chits.map(chitTile).join("")}</ul>` +
+    (d.chits.some((x) => x.dark) ? `<p class="note">${t("combatSheet.chit.darkDrawn")}</p>` : "") +
+    `<p class="note">${esc(t("combatSheet.chit.cup", { count: d.cup, aside: d.aside }))}</p>`;
+  /** The situations of the combat (12.41), folded once the chits are drawn (D20). */
+  const situationLists = (situations: { text: Message; applies: boolean }[], folded: boolean) => {
+    const holds = situations.filter((s) => s.applies), others = situations.filter((s) => !s.applies);
+    const yes = `<ul class="situ yes">${holds.map((s) => `<li>${tx(s.text)}</li>`).join("")}</ul>`;
+    const no = `<details class="more"><summary>${esc(t("combatSheet.chits.others", { count: others.length }))}</summary>` +
+      `<ul class="situ no">${others.map((s) => `<li>${tx(s.text)}</li>`).join("")}</ul></details>`;
+    return folded ? `<details class="more"><summary>${esc(t("combatSheet.chit.situations", { count: holds.length }))}</summary>${yes}${no}</details>`
+      : `<h4>${t("combatSheet.chits.keep")}</h4>${yes}${no}`;
+  };
   const d10 = (roll: number, ok: boolean) => `<span class="d10${ok ? " hold" : ""}" title="${esc(t("combatSheet.die", { roll }))}">${roll}</span>`;
 
   // ---------------------------------------------------------------- step bodies
@@ -123,14 +147,11 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
 
   function chits(c: Combat, state: GameState, current: boolean): string {
     const v = engine.combat.view(state)!;
-    if (!current) return `<p>${esc(t("combatSheet.sum.chits", { count: v.chits.draw }))}</p>`;
-    const holds = v.situations.filter((s) => s.applies), others = v.situations.filter((s) => !s.applies);
-    return `<div class="draw"><span class="big">${v.chits.draw}</span><div><b>${t("combatSheet.chits.draw")}</b>` +
+    if (!current) return `<p>${esc(t("combatSheet.sum.chits", { count: v.chits.draw }))}</p>${v.chitDraw ? chitTiles(v.chitDraw) : ""}`;
+    return `<div class="draw"><span class="big">${v.chits.draw}</span><div><b>${t(v.chitDraw ? "combatSheet.chit.drawn" : "combatSheet.chits.draw")}</b>` +
       `<small>${esc(t("combatSheet.chits.note", { min: v.chits.min }))}</small></div></div>` +
-      sumList(v.chits.rows, v.chits.max, "combatSheet.chits.total") +
-      `<h4>${t("combatSheet.chits.keep")}</h4><ul class="situ yes">${holds.map((s) => `<li>${tx(s.text)}</li>`).join("")}</ul>` +
-      `<details class="more"><summary>${esc(t("combatSheet.chits.others", { count: others.length }))}</summary>` +
-      `<ul class="situ no">${others.map((s) => `<li>${tx(s.text)}</li>`).join("")}</ul></details>`;
+      (v.chitDraw ? chitTiles(v.chitDraw) : "") +
+      sumList(v.chits.rows, v.chits.max, "combatSheet.chits.total") + situationLists(v.situations, !!v.chitDraw);
   }
 
   const ledger = (adj: HitAdjustment[], start: number, total: number) =>
@@ -144,21 +165,47 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         `<div><h4>${t("combatSheet.hits.theirs")}</h4>${ledger(c.hits.sovietAdjustments, c.chitHits?.soviet ?? 0, c.hits.soviet)}</div></div>`;
     }
     const ga = c.kind === "germanAttack";
+    if (c.chitDraw) return chitHits(c, state);
     const p = engine.combat.preview(state, local.german, local.soviet, local.commandValue ?? undefined)!;
     const stepper = (key: "german" | "soviet", label: MessageKey, sub: MessageKey, min: number) =>
       `<div class="hit-row"><div><b>${t(label)}</b><small>${t(sub)}</small></div>` +
       `<div class="stepper" role="group" aria-label="${t(label)}"><button type="button" data-dec="${key}" aria-label="${t("combatSheet.hits.less")}"${local[key] <= min ? " disabled" : ""}>−</button>` +
       `<output aria-live="polite">${local[key]}</output><button type="button" data-inc="${key}" aria-label="${t("combatSheet.hits.more")}">+</button></div></div>`;
     // Soviet Intelligence in defense: the command value printed on the German card (1 or 2: one Soviet hit less).
-    const cv = ga && engine.combat.view(state)!.needsCommandValue
-      ? `<div class="hit-row cv"><div><b>${t("combatSheet.attack.commandValue")}</b><small>${t("combatSheet.attack.commandValueSub")}</small></div>` +
-        `<span class="seg" role="group" aria-label="${t("combatSheet.attack.commandValue")}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-cv="${n}" aria-pressed="${local.commandValue === n}">${n}</button>`).join("")}</span></div>` : "";
+    const cv = ga && engine.combat.view(state)!.needsCommandValue ? commandValueRow(false) : "";
     return `<p>${esc(t(ga ? "combatSheet.attack.hitsHint" : "combatSheet.hits.hint"))}</p><div class="hits">` +
       stepper("german", "combatSheet.hits.german", ga ? "combatSheet.attack.germanSub" : "combatSheet.hits.germanSub", -9) +
       stepper("soviet", "combatSheet.hits.soviet", ga ? "combatSheet.attack.sovietSub" : "combatSheet.hits.sovietSub", -9) + cv + `</div>` +
       `<div class="ledger"><div><h4>${t("combatSheet.hits.yours")}</h4>${ledger(p.germanAdjustments, local.german, p.german)}</div>` +
       `<div><h4>${t("combatSheet.hits.theirs")}</h4>${ledger(p.sovietAdjustments, local.soviet, p.soviet)}</div></div>` +
       `<p class="note">${t("combatSheet.hits.floor")}</p>`;
+  }
+
+  /** The Command Value of your card (1-5): asked under Soviet Intelligence, or (D20) for a chit that names one. */
+  const commandValueRow = (forChits: boolean) =>
+    `<div class="hit-row cv"><div><b>${t("combatSheet.attack.commandValue")}</b><small>${t(forChits ? "combatSheet.chit.commandValueSub" : "combatSheet.attack.commandValueSub")}</small></div>` +
+    `<span class="seg" role="group" aria-label="${t("combatSheet.attack.commandValue")}">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-cv="${n}" aria-pressed="${local.commandValue === n}">${n}</button>`).join("")}</span></div>`;
+
+  /** D20, step 5 with the cup: the hits of the chits drawn, counted by the app (Q154), and the bot's adjustments. */
+  function chitHits(c: Combat, state: GameState): string {
+    const cv = local.commandValue ?? undefined;
+    const v = engine.combat.view(state, { commandValue: cv })!, d = v.chitDraw!;
+    const p = engine.combat.preview(state, d.german, d.soviet, cv)!;
+    const kept = d.chits.filter((x) => x.kept !== "none");
+    return `<p>${esc(t("combatSheet.chit.hitsHint"))}</p>` +
+      (kept.length ? `<ul class="chits">${kept.map(chitTile).join("")}</ul>` : `<p class="note">${t("combatSheet.chit.noneKept")}</p>`) +
+      (v.needsCommandValue ? `<div class="hits">${commandValueRow(d.needsCommandValue)}</div>` : "") +
+      `<div class="ledger"><div><h4>${t("combatSheet.hits.yours")}</h4>${ledger(p.germanAdjustments, d.german, p.german)}</div>` +
+      `<div><h4>${t("combatSheet.hits.theirs")}</h4>${ledger(p.sovietAdjustments, d.soviet, p.soviet)}</div></div>` +
+      `<p class="note">${t("combatSheet.hits.floor")}</p>`;
+  }
+
+  /** The hits sent at step 5: those of the chits drawn when the app drew them (D20). */
+  function hitsCommand(c: Combat): Parameters<GameSession["dispatch"]>[0] {
+    const cv = local.commandValue ?? undefined;
+    const d = c.chitDraw ? engine.combat.view(session.state, { commandValue: cv })!.chitDraw! : null;
+    const hits = d ? { german: d.german, soviet: d.soviet } : { german: local.german, soviet: local.soviet };
+    return cv === undefined ? { type: "CombatHits", ...hits } : { type: "CombatHits", ...hits, commandValue: cv };
   }
 
   const lossLabel = (o: { retreat: number; steps: number; eliminated: boolean }) => {
@@ -334,9 +381,13 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
   }
 
   function attackChits(c: Combat, state: GameState, current: boolean): string {
-    if (!current) return `<p>${esc(t("combatSheet.sum.chits", { count: c.drawn ?? 0 }))}</p>`;
+    if (!current) {
+      const d = engine.combat.view(state)!.chitDraw;
+      return `<p>${esc(t("combatSheet.sum.chits", { count: c.drawn ?? 0 }))}</p>${d ? chitTiles(d) : ""}`;
+    }
     const v = engine.combat.view(state, { chits: local.chits })!;
     const top = Math.max(v.chits.min, v.chits.max);
+    if (v.chitDraw) return attackChitDraw(v as typeof v & { chitDraw: ChitDrawView }, top);
     const holds = v.situations.filter((s) => s.applies), others = v.situations.filter((s) => !s.applies);
     const stepper = top > v.chits.min
       ? `<div class="stepper" role="group" aria-label="${t("combatSheet.attack.chitsDrawn")}"><button type="button" data-chits="-1" aria-label="${t("combatSheet.attack.chitLess")}"${local.chits <= v.chits.min ? " disabled" : ""}>−</button>` +
@@ -347,6 +398,21 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
       `<h4>${t("combatSheet.chits.keep")}</h4><ul class="situ yes">${holds.map((s) => `<li>${tx(s.text)}</li>`).join("")}</ul>` +
       `<details class="more"><summary>${esc(t("combatSheet.chits.others", { count: others.length }))}</summary>` +
       `<ul class="situ no">${others.map((s) => `<li>${tx(s.text)}</li>`).join("")}</ul></details>`;
+  }
+
+  /**
+   * D20, step 4 with the cup (Q153): the required chits drawn; then the additional chits declared
+   * all at once, 0 to the maximum less the required ones (12.4).
+   */
+  function attackChitDraw(v: ReturnType<typeof engine.combat.view> & { chitDraw: ChitDrawView }, top: number): string {
+    const min = v.chits.min, extra = local.chits - min;
+    const stepper = top > min
+      ? `<div class="hit-row extra-chits"><div><b>${t("combatSheet.chit.additional")}</b><small>${esc(t("combatSheet.chit.additionalSub", { max: top - min, total: local.chits }))}</small></div>` +
+        `<div class="stepper" role="group" aria-label="${t("combatSheet.chit.additional")}"><button type="button" data-chits="-1" aria-label="${t("combatSheet.attack.chitLess")}"${extra <= 0 ? " disabled" : ""}>−</button>` +
+        `<output aria-live="polite">${extra}</output><button type="button" data-chits="1" aria-label="${t("combatSheet.attack.chitMore")}"${local.chits >= top ? " disabled" : ""}>+</button></div></div>` : "";
+    return `<div class="draw"><span class="big">${min}</span><div><b>${t("combatSheet.chit.required")}</b>` +
+      `<small>${esc(top > min ? t("combatSheet.attack.chitsNote", { min, max: top }) : t("combatSheet.attack.chitsExact", { min }))}</small></div></div>` +
+      chitTiles(v.chitDraw) + stepper + sumList(v.chits.rows, v.chits.max, "combatSheet.attack.maximum") + situationLists(v.situations, true);
   }
 
   function hitLine(h: SovietHit, state: GameState): string {
@@ -410,7 +476,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         return used.length ? esc(used.join(t("list.comma"))) : t("combatSheet.sum.none");
       }
       case "yourTactics": return c.tacticsSkipped ? esc(t("combatSheet.yourTactics.skipped", { why: c.tacticsSkipped })) : c.germanTactics.length ? esc(c.germanTactics.map((x) => t(`names.tactic.${x as GermanDefenseTactic}`)).join(t("list.comma"))) : t("combatSheet.sum.none");
-      case "chits": return esc(t("combatSheet.sum.chits", { count: c.drawn ?? Math.max(c.chits.min, c.chits.max) }));
+      case "chits": return esc(t("combatSheet.sum.chits", { count: c.chitDraw?.ids.length ?? c.drawn ?? Math.max(c.chits.min, c.chits.max) }));
       case "hits": return c.hits ? esc(t("combatSheet.sum.hits", { german: c.hits.german, soviet: c.hits.soviet })) : "";
       case "yourLosses": {
         const L = c.losses;
@@ -481,7 +547,11 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
     switch (c.stage) {
       case "tactics": return { label: local.attackTactics.size ? t("combatSheet.yourTactics.play", { count: local.attackTactics.size }) : t("combatSheet.yourTactics.none"), ready: true };
       case "activation": return { label: t("combatSheet.activation.done"), ready: !!local.formation && (local.formation !== "KG" || !!local.kgHex) };
-      case "chits": return { label: t("combatSheet.chits.done"), ready: true };
+      case "chits": {
+        // D20: the additional chits declared are drawn by the button.
+        const extra = c.chitDraw ? local.chits - c.chitDraw.ids.length : 0;
+        return { label: extra > 0 ? t("combatSheet.chit.drawMore", { count: extra }) : t("combatSheet.chits.done"), ready: true };
+      }
       case "hits": return { label: t("combatSheet.hits.resolve"), ready: !engine.combat.view(state)!.needsCommandValue || local.commandValue !== null };
       case "losses": {
         const L = c.losses!, v = engine.combat.view(state)!;
@@ -559,7 +629,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         `<button type="button" class="undo" data-undo aria-keyshortcuts="Control+Z" title="${esc(t("page.undoHint"))}"${session.canUndo() ? "" : " disabled"}>${t("page.undo")}</button>` +
         `<button type="button" class="undo" data-redo aria-keyshortcuts="Control+Y Control+Shift+Z" title="${esc(t("page.redoHint"))}"${session.canRedo() ? "" : " disabled"}>${t("page.redo")}</button>` +
         (a ? `<button type="button" class="act" data-act${a.ready ? "" : " disabled"}>${esc(a.label)}</button>` : "") + `</div>` +
-        (german && ["tactics", "activation", "chits", "hits"].includes(c.stage) ? `<button type="button" class="cancel-attack" data-cancel-attack>${t("combatSheet.germanAttack.cancel")}</button>` : "") +
+        (german && !c.chitDraw && ["tactics", "activation", "chits", "hits"].includes(c.stage) ? `<button type="button" class="cancel-attack" data-cancel-attack>${t("combatSheet.germanAttack.cancel")}</button>` : "") +
         `<p class="combat-reason" role="status">${reason ? tx(reason) : ""}</p></footer>
     </div>`;
   }
@@ -617,7 +687,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         break;
       }
       case "chits": send({ type: "CombatChitsDrawn" }); break;
-      case "hits": send({ type: "CombatHits", german: local.german, soviet: local.soviet }); break;
+      case "hits": send(hitsCommand(c)); break;
       case "losses": send({ type: "CombatHitsApplied" }); break;
       case "done": send({ type: "ContinueBotImpulse" }); break;
     }
@@ -633,8 +703,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         else if (local.formation && local.formation !== "KG") send({ type: "NameActivation", activation: { corps: local.formation } });
         break;
       case "chits": send({ type: "CombatChitsDrawn", chits: local.chits }); break;
-      case "hits": send(local.commandValue === null ? { type: "CombatHits", german: local.german, soviet: local.soviet }
-        : { type: "CombatHits", german: local.german, soviet: local.soviet, commandValue: local.commandValue }); break;
+      case "hits": send(hitsCommand(c)); break;
       case "losses": send({ type: "CombatHitsApplied" }); break;
       case "advance": send({ type: "FinishCombat" }); break;
       default: break;

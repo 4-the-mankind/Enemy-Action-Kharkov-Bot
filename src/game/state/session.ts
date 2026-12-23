@@ -29,6 +29,9 @@ export class GameSession {
    */
   private germanPending = false;
   private germanSaved = false;
+  /** D20: the combat chit cup chosen during the set-up, like the German cards. */
+  private chitsPending = false;
+  private chitsSaved = false;
   private readonly restored: (() => void)[] = [];
 
   constructor(readonly engine: Engine) {}
@@ -53,9 +56,9 @@ export class GameSession {
   }
 
   /** The game changed since it was last saved or loaded (Q94: warnings before it is lost). */
-  get dirty(): boolean { return this.current !== this.saved || this.germanPending !== this.germanSaved; }
+  get dirty(): boolean { return this.current !== this.saved || this.germanPending !== this.germanSaved || this.chitsPending !== this.chitsSaved; }
 
-  markSaved() { this.saved = this.current; this.germanSaved = this.germanPending; }
+  markSaved() { this.saved = this.current; this.germanSaved = this.germanPending; this.chitsSaved = this.chitsPending; }
 
   /** D19: the virtual German deck is (or will be, at Start) in this game. */
   get germanCards(): boolean { return !!this.current.germanCards || this.germanPending; }
@@ -70,10 +73,39 @@ export class GameSession {
     this.emit([], false);
   }
 
+  /** Q159: the choice taken back, before Start only (the secret window locks it once closed). */
+  withdrawGermanCards() {
+    if (this.current.started || !this.germanPending) return;
+    this.germanPending = false;
+    this.emit([], false);
+  }
+
+  /** D20: the app draws the combat chits (or will, from Start on). */
+  get combatChits(): boolean { return !!this.current.chitCup || this.chitsPending; }
+
+  /** D20: chosen during the set-up, before Start (kept in a save of the set-up). */
+  get combatChitsChosen(): boolean { return this.chitsPending && !this.current.started; }
+
+  /** D20: the secret option, only before Start; it stays for the whole game. */
+  chooseCombatChits() {
+    if (this.current.started || this.chitsPending) return;
+    this.chitsPending = true;
+    this.emit([], false);
+  }
+
+  /** Q159: the choice taken back, before Start only (the secret window locks it once closed). */
+  withdrawCombatChits() {
+    if (this.current.started || !this.chitsPending) return;
+    this.chitsPending = false;
+    this.emit([], false);
+  }
+
   /** Runs one command; a refused command leaves the state (and the undo history) unchanged. */
   dispatch(command: Command): GameEvent[] {
     // D19: Start deals the German cards chosen during the set-up.
     if (command.type === "StartGame" && this.germanPending && !command.germanCards) command = { ...command, germanCards: true };
+    // D20: and the combat chit cup.
+    if (command.type === "StartGame" && this.chitsPending && !command.combatChits) command = { ...command, combatChits: true };
     const { state, events } = this.engine.step(this.current, command);
     if (state !== this.current) {
       this.history.push({ state: this.current, command, events });
@@ -88,8 +120,9 @@ export class GameSession {
    * Replaces the game with a loaded one (task 5.2): its start position, the steps replayed and
    * the state reached. The views redraw from the state; `onRestore` listeners rebuild from the steps.
    */
-  restore(start: GameState, steps: ReplayStep[], state: GameState, germanCards = false) {
+  restore(start: GameState, steps: ReplayStep[], state: GameState, germanCards = false, combatChits = false) {
     this.germanPending = this.germanSaved = germanCards && !state.started;
+    this.chitsPending = this.chitsSaved = combatChits && !state.started;
     this.first = start;
     this.history.splice(0, this.history.length, ...steps);
     this.undone.length = 0;
@@ -101,12 +134,14 @@ export class GameSession {
 
   /**
    * Number of steps Undo never takes back (Q115-Q116): up to the last Start, Next turn, Run bot
-   * impulse or Continue. The Next turn that ended the game is not one: "Undo the last turn" stays.
+   * impulse or Continue, or (D20, Q156) the last step that drew chits from the cup. The Next turn
+   * that ended the game is not one: "Undo the last turn" stays.
    */
   get undoFloor(): number {
     for (let i = this.history.length - 1; i >= 0; i--) {
       const after = this.history[i + 1]?.state ?? this.current;
-      if (UNDO_FLOOR.has(this.history[i].command.type) && !after.result) return i + 1;
+      const floor = UNDO_FLOOR.has(this.history[i].command.type) || this.history[i].events.some((e) => e.type === "ChitsDrawnFromCup");
+      if (floor && !after.result) return i + 1;
     }
     return 0;
   }

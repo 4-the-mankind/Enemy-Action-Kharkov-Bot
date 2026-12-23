@@ -9,6 +9,7 @@ import type { Unit } from "../core/units";
 import { msg, type Message } from "../i18n/message";
 import type { Board } from "./board";
 import { createAdvance } from "./advance";
+import { newCup, refillCup } from "./chit-cup";
 import { createCombat, type Combats } from "./combat";
 import { createGarrisons } from "./garrisons";
 import { createGermanEvents } from "./german-events";
@@ -502,19 +503,26 @@ export function createEngine(data: EngineData): Engine {
     return { state: next, events: [applied, ...events] };
   }
 
-  function startGame(state: GameState, seed = 1, withGermanCards = false): StepResult {
+  function startGame(state: GameState, seed = 1, withGermanCards = false, withCombatChits = false): StepResult {
     if (!state.setUp) return reject(state, "StartGame", msg("reject.setUpFirst"));
     if (state.started) return reject(state, "StartGame", msg("reject.alreadyStarted"));
     if (!state.adjustment) return reject(state, "StartGame", msg("reject.chooseAdjustment"));
     // §3: the initial Soviet cards left after the set-up adjustment, shuffled into the draw pile.
-    const next = sovietCards ? sovietCards.startPiles(state, seed) : state;
+    let next: GameState = { ...(sovietCards ? sovietCards.startPiles(state, seed) : state), started: true };
+    const events: GameEvent[] = [{ type: "GameStarted" }];
     // D19: the virtual German deck, when chosen before Start.
     if (withGermanCards) {
       if (!data.germanCards?.length) return reject(state, "StartGame", msg("reject.germanCards.notLoaded"));
-      const g = germanCards.start({ ...next, started: true }, seed);
-      return { state: g.state, events: [{ type: "GameStarted" }, ...g.events] };
+      const g = germanCards.start(next, seed);
+      next = g.state;
+      events.push(...g.events);
     }
-    return { state: { ...next, started: true }, events: [{ type: "GameStarted" }] };
+    // D20: the combat chit cup, when chosen before Start.
+    if (withCombatChits) {
+      next = { ...next, chitCup: newCup(seed) };
+      events.push({ type: "ChitCupReady", chits: next.chitCup!.cup.length });
+    }
+    return { state: next, events };
   }
 
   function runBotImpulse(state: GameState): StepResult {
@@ -549,6 +557,12 @@ export function createEngine(data: EngineData): Engine {
     const units = { ...state.units };
     for (const [id, u] of Object.entries(units)) if (u.dispersed) { const { dispersed: _, ...rest } = u; units[id] = rest; }
     let next: GameState = { ...state, units, forwardSupport: [] };
+    // V: every combat chit back in the cup (D20).
+    if (next.chitCup) {
+      const r = refillCup(next.chitCup);
+      next = { ...next, chitCup: r.cup };
+      if (r.returned) events.push({ type: "ChitCupReplenished", returned: r.returned });
+    }
     if (state.turn >= 4) {
       const g = garrisons.endOfTurn(next);
       next = g.state;
@@ -892,7 +906,8 @@ export function createEngine(data: EngineData): Engine {
 
   /** A step, its events marked with the state tags that weighed on them (task 4.6b, Q88). */
   function step(state: GameState, command: Command, actor: Actor = "player"): StepResult {
-    const r = play(state, command, actor);
+    // D20: the chit cup follows the combats (12.4, 12.42).
+    const r = combat.chitCupStep(state, play(state, command, actor));
     return { ...r, events: tagEvents(r.events) };
   }
 
@@ -936,7 +951,7 @@ export function createEngine(data: EngineData): Engine {
       case "ApplySetUpAdjustment":
         return applySetUpAdjustment(state, command.id, command.roll);
       case "StartGame":
-        return startGame(state, command.seed, !!command.germanCards);
+        return startGame(state, command.seed, !!command.germanCards, !!command.combatChits);
       case "PlayGermanCard": {
         const r = germanCards.play(state, command.card);
         return "key" in r ? reject(state, command.type, r) : r;

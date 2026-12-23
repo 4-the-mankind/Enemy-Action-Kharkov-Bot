@@ -200,6 +200,16 @@ function describe(e: GameEvent, engine: Engine): { html: string; refused?: boole
       return e.replacement ? null : line(esc(t("log.attack.restored", { unit: name(e.unit) })));
     case "CombatChitsDrawn":
       return line(t("log.attack.chits", { count: e.chits }));
+    // The combat chit cup (D20): the chits drawn and what goes back in the cup.
+    case "ChitCupReady":
+      return line(t("log.chits.ready", { count: e.chits }));
+    case "ChitsDrawnFromCup": {
+      const chits = e.chits.map((id) => msg("log.chits.chit", { id }));
+      return line(t(e.extra ? "log.chits.extra" : "log.chits.drawn", { count: e.chits.length, chits, hex: e.target }));
+    }
+    case "ChitCupReplenished":
+      if (e.chit === undefined) return line(t("log.chits.endOfTurn", { count: e.returned }));
+      return line(t(e.returned ? "log.chits.dark" : "log.chits.darkNone", { count: e.returned, chit: msg("log.chits.chit", { id: e.chit }) }));
     case "CombatHitsEntered":
       return line(t("log.attack.hits", { german: e.hits.german, soviet: e.hits.soviet, chitsGerman: e.chitHits.german, chitsSoviet: e.chitHits.soviet }));
     case "GermanLossesChosen":

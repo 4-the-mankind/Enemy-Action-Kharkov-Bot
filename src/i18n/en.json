@@ -197,7 +197,9 @@
       "unknownCorps": "Unknown corps: {{corps}}.",
       "badKampfgruppe": "A Kampfgruppe needs the hex of its marker and a range of 2 or 3 hexes.",
       "chitCount": "Enter the chits drawn in all: {{min}} to {{max}}.",
-      "commandValue": "Soviet Intelligence: enter the command value printed on your card, 1 to 5."
+      "commandValue": "Soviet Intelligence: enter the command value printed on your card, 1 to 5.",
+      "chitHitsFixed": "The hits come from the chits drawn: {{german}} German, {{soviet}} Soviet.",
+      "chitCommandValue": "A chit names the command value of your card: enter it, 1 to 5."
     },
     "move": {
       "enemyHex": "{{hex}} is held by enemy units (10.1).",
@@ -222,7 +224,8 @@
       "noneSupplied": "Out of Supply units attack only alongside a supplied unit (12.1).",
       "noneToCancel": "No German attack to cancel.",
       "alreadyAttacked": "{{units}} already defended against an attack in this impulse: a unit is attacked once (12.1).",
-      "tooLate": "The hits are entered: the attack can no longer be cancelled. Undo the steps instead."
+      "tooLate": "The hits are entered: the attack can no longer be cancelled. Undo the steps instead.",
+      "chitsDrawn": "The chits are drawn: the attack can no longer be cancelled (a chit drawn is never put back)."
     },
     "gameOver": "The game is over. Undo to take back the last turn.",
     "garrison": {
@@ -1066,6 +1069,19 @@
       "drawn": "Hand brought up to {{size}} cards (4.0 IV.2): {{cards}}; {{pile}} cards left in the draw pile.",
       "filled": "Hand filled up to {{size}} cards (4.0 IV.3): {{cards}}; {{pile}} cards left in the draw pile.",
       "returned": "Back in your hand, Soviet Intelligence having cancelled your tactics: {{cards}}."
+    },
+    "chits": {
+      "ready": "<b>Combat chits</b>: the app draws them from a cup of {{count}} chits (2.22).",
+      "drawn_one": "Chit drawn from the cup for {{hex}}: {{chits}}.",
+      "drawn_other": "{{count}} chits drawn from the cup for {{hex}}: {{chits}}.",
+      "extra_one": "Additional chit drawn: {{chits}}.",
+      "extra_other": "{{count}} additional chits drawn: {{chits}}.",
+      "dark_one": "Dark chit {{chit}} drawn: {{count}} chit of earlier combats back in the cup (12.42).",
+      "dark_other": "Dark chit {{chit}} drawn: {{count}} chits of earlier combats back in the cup (12.42).",
+      "endOfTurn_one": "End of turn: {{count}} combat chit back in the cup (4.0 V).",
+      "endOfTurn_other": "End of turn: {{count}} combat chits back in the cup (4.0 V).",
+      "chit": "#{{id}}",
+      "darkNone": "Dark chit {{chit}} drawn: no chit was set aside yet; the chits of this combat go back to the cup once it is over (12.42)."
     }
   },
   "units": {
@@ -1884,6 +1900,28 @@
       "done": "Let the bot choose",
       "units": "Units",
       "anyUnits": "any corps"
+    },
+    "chit": {
+      "alt": "Combat chit {{id}}",
+      "hits": "G {{german}} · S {{soviet}}",
+      "aside": "set aside",
+      "unknown": "your card decides",
+      "dark": "dark chit: the cup is replenished (12.42)",
+      "extra": "additional chit",
+      "darkDrawn": "A dark chit was drawn: the chits of earlier combats went back to the cup, and those of this combat follow once it is over (12.42).",
+      "cup_one": "{{count}} chit left in the cup, {{aside}} set aside after earlier combats (12.42).",
+      "cup_other": "{{count}} chits left in the cup, {{aside}} set aside after earlier combats (12.42).",
+      "situations_one": "{{count}} situation holds in this combat (12.41)",
+      "situations_other": "{{count}} situations hold in this combat (12.41)",
+      "drawn": "chits drawn from the cup",
+      "required": "required chits drawn from the cup",
+      "additional": "Additional chits",
+      "additionalSub": "Declared before drawing: 0 to {{max}}, all drawn at once (12.4). Total: {{total}}.",
+      "drawMore_one": "Draw {{count}} more chit",
+      "drawMore_other": "Draw {{count}} more chits",
+      "hitsHint": "The hits printed on the chits kept (12.5), counted by the app; the bot adds the hits due to the situation (12.51).",
+      "noneKept": "No chit kept: the chits give no hits.",
+      "commandValueSub": "A chit names the command value of your card (12.41)."
     }
   },
   "defense": {
@@ -2266,13 +2304,6 @@
     "fillWhy": "This button appears so that you draw up to your hand size ({{size}} cards) once your command is over (4.0 IV.2): the Soviet draw pile is empty, so you play your impulses in a row (4.0 IV.3) and no \"Run bot impulse\" ends them any more.",
     "cardAlt": "German card {{card}}: {{title}}",
     "hint": "Hold a card, then swipe it left or right to play it.",
-    "ask": {
-      "title": "German cards",
-      "text": "Play with the German cards in the game? The app deals and draws your command cards P23-P45 by the rules. They can only be turned on during the set-up, before Start; once chosen, they stay for the whole game.",
-      "yes": "Play with them",
-      "no": "Cancel",
-      "help": "How to play the German cards?"
-    },
     "intel": {
       "title": "Soviet Intelligence: your tactics are cancelled",
       "text": "The Soviet card drawn for this combat brings Intelligence. Your combat tactics are cancelled, and the cards you played as tactics go back to your hand (EVENTS & TACTICS player aid).",
@@ -2345,6 +2376,71 @@
       "read": "Hover a card to lift it and read it. Click a card, or the white bar above the cards, to show or hide them all; on a touch screen, swipe a card up or down.",
       "play": "Hold a card, then swipe it left or right to play it. Its place offers <b>Undo</b> until your next action; the Undo button of the turn bar works too.",
       "rise": "Your cards rise by themselves when your impulse begins and when a combat asks for your tactics."
+    }
+  },
+  "secretOptions": {
+    "title": "Secret options",
+    "text": "These options can only be turned on during the set-up, before Start. Once you close this window, an option turned on stays for the whole game.",
+    "germanCards": {
+      "label": "German cards",
+      "text": "The app deals and draws your command cards P23-P45 by the rules.",
+      "help": "How to play the German cards?"
+    },
+    "combatChits": {
+      "label": "Combat chits",
+      "text": "The app draws the combat chits from the cup and reads them for each combat: the hits are counted for you.",
+      "help": "How do combat chits work?"
+    },
+    "close": "Close"
+  },
+  "combatHelp": {
+    "title": "How do combat chits work?",
+    "intro": "With the <b>Combat chits</b> option, the app holds the cup of sixty combat chits: it draws them at random for each combat, reads them and counts their hits. Numbers in parentheses are the sections of the German Solo rule book.",
+    "chits": {
+      "title": "The chits (2.22)",
+      "sides": "Each chit has two sides. Each side shows a <b>combat situation</b>, the <b>attacker hits</b> (A) and the <b>defender hits</b> (D). Some show German (G) or Soviet (S) hits instead: they apply to that nationality, whether it attacks or defends. A negative number takes hits away.",
+      "priority": "Most of the time the two sides cannot both apply. When they do, the side with the priority symbol <b>P</b> is kept.",
+      "dark": "Three chits are darker ({{chits}}): they work like the others and also replenish the cup (12.42)."
+    },
+    "example": {
+      "front": "Chit {{id}}, front",
+      "back": "Chit {{id}}, back",
+      "caption": "Chit {{id}}: front ≥5:1, D2, with P; back ≥3:1, A1 D2. At 4:1 only the back applies: A1 D2. At 6:1 both apply, and the front, with P, is kept: D2. At 2:1 neither applies: the chit is set aside."
+    },
+    "count": {
+      "title": "How many chits (12.4)",
+      "min": "<b>Minimum</b>: the steps of the defending units, whatever the tactics.",
+      "max": "<b>Maximum</b>: +1 for each attacking unit of one or two steps, +2 for each attacking unit of three steps, +1 for each combat tactic applied by the attacker, +1 if the defender is out of supply, +2 if it is isolated, −2 for the Screen tactic of a German defender. In light mud, six at most (18.34).",
+      "mandatory": "When the maximum is not above the minimum, draw the minimum. Never fewer."
+    },
+    "draw": {
+      "title": "Who draws how many (12.4)",
+      "soviet": "<b>Soviet attack</b>: always the maximum.",
+      "german": "<b>Your attack</b>: first the minimum. Then stop, or declare a number of additional chits, up to the maximum less the chits already drawn, before drawing any of them; then draw exactly that number."
+    },
+    "read": {
+      "title": "Reading the chits (12.41)",
+      "each": "As each chit is drawn, check both sides. If one side applies to the combat, keep the chit with that side up; if both apply, the side with P. If neither applies, set the chit aside: it counts as a draw and does not go back to the cup.",
+      "situations": "The situations: combat ratios (the Dniepr and marsh halve strengths), terrain, airpower, artillery, Combat Engineers, Defender Adjacent, Dispersed or Unsupplied, Flank Attack, Large Attack (seven chits in a Soviet attack, six in yours), IP Crossfire, One-Hex Attack, Only Attacker or Defender Armor, Command Value, NKVD and, from game-turn 5, Not Supported. The combat sheet lists them and tells which hold."
+    },
+    "hits": {
+      "title": "Hits (12.5, 12.51)",
+      "sum": "Add the hits of the chits kept, for each side. The bot then adds the adjustments of 12.51 and of the tactics; a total below zero counts as zero."
+    },
+    "cup": {
+      "title": "The cup (12.42)",
+      "out": "A chit drawn stays out of the cup. Once its combat is over, it joins the chits set aside after earlier combats.",
+      "dark": "A dark chit drawn brings the chits set aside back to the cup at once, and the drawing goes on. The chits of that combat go back too, once it is over.",
+      "turn": "At the end of each turn, every chit goes back to the cup (4.0 V)."
+    },
+    "app": {
+      "title": "In the app",
+      "on": "Turn the option on during the set-up, before Start: ten clicks on hex 0101, then the <b>Combat chits</b> switch, and close the window. It then stays on for the whole game and is kept in save files.",
+      "soviet": "In a Soviet attack, the app draws the maximum as soon as step 4 opens.",
+      "german": "In your attack, the app draws the minimum as soon as step 4 opens. Choose the additional chits, if any, then press the button: they are drawn all at once.",
+      "sheet": "Each chit shows only the side kept, with its hits (G: your units, S: the Soviet units): the other side is not shown. A chit set aside shows its front, greyed. Step 5 counts the hits for you: there is nothing to enter.",
+      "commandValue": "In your attack, a chit may name the command value of your card: give it at step 5.",
+      "final": "A chit drawn is never put back: Undo stops after each draw, and an attack can no longer be cancelled once its chits are drawn. The log lists the chits drawn and every return to the cup."
     }
   }
 }
