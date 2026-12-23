@@ -553,6 +553,42 @@ describe("Method 11: Move Closest to Front Objective (▲) and the tiebreakers (
   });
 });
 
+describe("9.25 shift to another hex next to the same German unit (Q17)", () => {
+  // The German unit in 0505 has 0404 and 0504 among its neighbors; the Soviet unit of another
+  // army in 0304 is next to 0404, not to 0504 (9.25 d). Objective in 0408: 3T units are
+  // spearheads skipping methods 4-9 on GT 1.
+  const objective = { at: "0408", face: "west" as const };
+  const units = (mv: number) => [sov("s", { movementValue: mv }), sov("u", { armyOrCorps: "69" }), ger("g")];
+
+  it("method 11: 9.25 overrides the method's preference among the hexes closer to the objective", () => {
+    // From 0402 (6 hexes away), 0404 (4) is the closest; 0504 (5) is closer too and preferred by 9.25 d.
+    const { state, events } = setup({ units: units(2), at: { s: "0402", u: "0304", g: "0505" }, objective }).activate();
+    const t = traceOf(events, "s");
+    expect(t.steps.find((st) => st.rule === "9.21 method 11 a")).toMatchObject({ kept: ["0404"] });
+    expect(t.steps.find((st) => st.rule === "9.25")).toMatchObject({ kept: ["0504"], dropped: ["0404"] });
+    expect(rules(t)).toContain("9.25 d");
+    expect(state.units.s.at).toBe("0504");
+  });
+
+  it("method 11: no shift to a hex that is not closer to the objective (p17, unit 04 not in 1202)", () => {
+    // From 0403 (5 hexes away), 0504 is 5 hexes away: not a method 11 destination.
+    const { state, events } = setup({ units: units(1), at: { s: "0403", u: "0304", g: "0505" }, objective }).activate();
+    expect(rules(traceOf(events, "s"))).not.toContain("9.25");
+    expect(state.units.s.at).toBe("0404");
+  });
+
+  it("method 10 (Example 1): the move may leave the arrows for a hex 9.25 prefers", () => {
+    const { state, events } = setup({
+      units: units(2), at: { s: "0402", u: "0304", g: "0505" }, objective, sides: [arrow("0402", "0403"), arrow("0403", "0404")],
+    }).activate();
+    const t = traceOf(events, "s");
+    expect(t.method).toBe("9.21 method 10");
+    expect(t.steps.find((st) => st.rule === "9.25")).toMatchObject({ kept: ["0504"], dropped: ["0404"] });
+    expect(state.units.s.at).toBe("0504");
+    expect([t.path![0], t.path!.length, t.path!.at(-1)]).toEqual(["0402", 3, "0504"]);
+  });
+});
+
 describe("Method 12: Strengthen Potential Attack (▲)", () => {
   it("moves next to a German unit another active unit is adjacent to", () => {
     // Corridor: the German unit in 0404 has two neighbors, 0403 (held by a) and 0405 (out of

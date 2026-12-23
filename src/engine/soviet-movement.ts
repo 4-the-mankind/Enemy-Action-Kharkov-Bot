@@ -5,11 +5,13 @@
 // kept and set aside, tiebreakers.
 //
 // Order of a decision (Q17): requirements of the method → 9.23 → preferences of the method →
-// 9.25 (if a destination is adjacent to a German unit) → 9.24. 9.25 picks among the method's
-// destinations only: shifting a move to another hex next to the same German unit (9.25
-// Examples 1-2) would send unit 04 of the p17 example to 1202 instead of 1103 (D8: the
-// booklet examples rule). The shift is kept for a unit a method tells not to move (9.25,
-// second bullet and Example 3).
+// 9.25 (if a destination is adjacent to a German unit) → 9.24 → 9.25 shift. The shift (9.25
+// "This means that…", Examples 1-3) always applies: if the hex chosen is next to German units,
+// another hex next to the same German units that 9.25 prefers takes its place. That hex must
+// still meet the method's requirement for the end hex (method 11: closer to the objective, so
+// unit 04 of the p17 example stays in 1103 and does not go to 1202), but not its preferences,
+// its tiebreakers nor the way it moves (method 10: arrows, every MP spent, Example 1). For a
+// unit a method tells not to move (9.25, second bullet and Example 3), any legal end hex.
 //
 // A "does not move" clause lets 9.25 shift the unit only where the method says "except as
 // directed by 9.25" (9.21 methods 2, 6, 7, 8; 9.22 methods 5, 8): a unit told to hold a VP
@@ -114,8 +116,12 @@ const KHARKOV = "0912";
 type Found =
   /** The method does not apply to the unit. */
   | { kind: "none"; reason: Message }
-  /** Candidate destinations, with the method's preferences in letter order; `none`: why when there is none. */
-  | { kind: "options"; options: Option[]; prefs: Pref[]; none?: Message; intro?: DecisionStep };
+  /**
+   * Candidate destinations, with the method's preferences in letter order; `none`: why when
+   * there is none. `anywhere`: the method's requirement is the path (follow movement arrows,
+   * spend every MP), so 9.25 may shift the move to any of these hexes (Example 1, Q17).
+   */
+  | { kind: "options"; options: Option[]; prefs: Pref[]; none?: Message; intro?: DecisionStep; anywhere?: () => Option[] };
 
 interface Method {
   /** Number in 9.21 or 9.22. */
@@ -443,16 +449,20 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
 
   const adjacentToGerman = (state: GameState, hex: string) => adjacentHexesWith(state, hex, "german").length > 0;
 
+  /** Reachable end hexes that break neither 10.4 nor a 9.23 restriction. */
+  const legalDestinations = (ctx: Ctx, id: string, options = destinations(ctx, id)) =>
+    options.filter((o) => !o.refused && !restriction(ctx, id, o.hex));
+
   /**
-   * 9.25 for a unit a method tells not to move (second bullet, Example 3): if its hex is
-   * adjacent to German units, another legal end hex adjacent to the same German units that
-   * 9.25 prefers takes its place.
+   * 9.25, "This means that…" and Examples 1-3 (Q17): the hex chosen is adjacent to German
+   * units; another hex of `pool` adjacent to the same German units that 9.25 prefers takes its
+   * place. The chosen hex stays if 9.25 does not set it aside. `pool`: the hexes meeting the
+   * method's requirement for the end hex (Q17), already checked against 10.4 and 9.23.
    */
-  function shift(ctx: Ctx, id: string, chosen: Option, steps: DecisionStep[]): Option {
+  function shift(ctx: Ctx, id: string, chosen: Option, pool: Option[], steps: DecisionStep[]): Option {
     const germanHexes = adjacentHexesWith(ctx.state, chosen.hex, "german");
     if (!germanHexes.length) return chosen;
-    const alternatives = destinations(ctx, id).filter((o) =>
-      o.hex !== chosen.hex && !o.refused && germanHexes.some((g) => board.areAdjacent(o.hex, g)) && !restriction(ctx, id, o.hex));
+    const alternatives = pool.filter((o) => o.hex !== chosen.hex && !o.stay && germanHexes.some((g) => board.areAdjacent(o.hex, g)));
     if (!alternatives.length) return chosen;
     const sub: DecisionStep[] = [];
     let best = narrow([chosen, ...alternatives], tactical(ctx, id), sub);
@@ -834,6 +844,7 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
         const start = hexOf(ctx.state, id), base = without(ctx.state, id);
         return {
           kind: "options", options: paths, none: msg("move.none.noMoveAlongArrowsSpendsEntire"),
+          anywhere: () => destinations(ctx, id), // 9.25 Example 1 (Q17)
           prefs: [
             prefer("9.21 method 10 a", msg("move.pref.moveEndsUnoccupiedHex"), (o) => isUnoccupied(base, o.hex)),
             highest("9.21 method 10 b", msg("move.pref.moveEndsFarthestHexesStart"), (o) => board.distance(start, o.hex)),
@@ -1013,6 +1024,8 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
         // secondary direction is left.
         return {
           kind: "options", options: paths, none: msg("move.none.noMoveAlongArrowsSpendsEntire"),
+          // 9.25 Example 1 (Q17); the operational limit applies to the end hex all the same.
+          anywhere: () => destinations(ctx, id).filter((o) => !beyond(ctx, o.hex)),
           prefs: [
             prefer("9.22 method 10 a", msg("move.pref.moveEndsUnoccupiedHex"), (o) => isUnoccupied(base, o.hex)),
             highest("9.22 method 10 b", msg("move.pref.moveEndsFarthestHexesStart"), (o) => board.distance(start, o.hex)),
@@ -1267,20 +1280,27 @@ export function createSovietMovement({ board, movement, unit, rules, objectives,
       function decide(id: string, by: By, found: Extract<Found, { kind: "options" }>, steps: DecisionStep[]): boolean {
         let options = restrict(ctx, id, found.options, steps);
         if (!options.length) return false;
+        // Every hex meeting the method's requirement (and 10.4, 9.23), before its preferences.
+        const admissible = options;
         options = narrow(options, found.prefs, steps);
         const stay = options.find((o) => o.stay);
         done.add(id);
         if (stay) {
           if (stay.why) steps.push({ rule: by.method, text: stay.why, kept: [stay.hex], dropped: [] });
           // "Does not move by this or any subsequent method (except as directed by 9.25)".
-          const shifted = stay.hold ? stay : shift(ctx, id, stay, steps);
+          const shifted = stay.hold ? stay : shift(ctx, id, stay, legalDestinations(ctx, id), steps);
           if (shifted === stay) trace(id, "frozen", by, stay.hex, [stay.hex], steps);
           else moveTo(id, by, shifted, steps);
           return true;
         }
         if (options.some((o) => adjacentToGerman(ctx.state, o.hex))) options = narrow(options, tactical(ctx, id), steps);
         options = narrow(options, tiebreakers(ctx, id), steps);
-        moveTo(id, by, options[0], steps);
+        // 9.25 shift (Q17): to another hex next to the same German units, among those meeting the
+        // method's requirement for the end hex (same paragraph), or any for a method whose
+        // requirement is the path (`anywhere`, 9.25 Example 1).
+        const chosen = options[0];
+        const pool = found.anywhere ? legalDestinations(ctx, id, found.anywhere()) : admissible.filter((o) => o.clause === chosen.clause);
+        moveTo(id, by, shift(ctx, id, chosen, pool, steps), steps);
         return true;
       }
 
