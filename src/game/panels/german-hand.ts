@@ -301,6 +301,7 @@ export function mountGermanAsk(root: HTMLElement, session: GameSession) {
   root.innerHTML = `
     <h2>${esc(t("germanHand.ask.title"))}</h2>
     <p>${esc(t("germanHand.ask.text"))}</p>
+    <p class="german-ask-help"><a href="src/help/german-cards/" target="_blank" rel="noopener">${esc(t("germanHand.ask.help"))}</a></p>
     <div class="german-ask-actions">
       <button type="button" class="btn" data-answer="yes">${esc(t("germanHand.ask.yes"))}</button>
       <button type="button" class="btn quiet" data-answer="no">${esc(t("germanHand.ask.no"))}</button>

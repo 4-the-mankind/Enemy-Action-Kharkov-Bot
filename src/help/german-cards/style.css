@@ -1,0 +1,16 @@
+/* How to play the German cards (D19, Q151): a plain reading page on the feldgrau theme. */
+body { padding: 24px 32px 64px; }
+.bar h1 { margin: 0 0 6px; font-size: 1.7rem; font-weight: 600; }
+.bar .lead { margin: 0; max-width: 78ch; color: var(--paper-dim); }
+
+.help { display: grid; gap: 8px; max-width: 78ch; margin-top: 20px; }
+.help section { padding: 14px 0 10px; border-top: 1px solid var(--feldgrau); }
+.help h2 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 600; }
+.help p { margin: 0 0 8px; line-height: 1.45; }
+.help .rule { color: var(--paper-dim); white-space: nowrap; }
+
+.turns { margin: 10px 0 6px; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.turns th, .turns td { padding: 4px 12px 4px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--feldgrau); }
+.turns thead th { color: var(--paper-dim); font-weight: 500; }
+.turns .primary { color: var(--paper-dim); font-size: 0.85em; }
+.error { color: #ff8a80; }

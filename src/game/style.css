@@ -1504,6 +1504,8 @@ body.combat-shown .bot-options { display: none; }
 .german-ask-actions { display: flex; justify-content: center; gap: 10px; }
 .german-ask .german-ask-actions .btn { display: inline-block; margin: 12px 0 0; }
 .german-ask .btn.quiet { color: var(--slip-ink); background: transparent; }
+.german-ask a { color: var(--slip-ink); font-weight: 600; }
+.german-ask .german-ask-help { margin-top: 8px; }
 /* Q152: the cards to give back after Soviet Intelligence. */
 .german-intel { width: min(440px, calc(100% - 32px)); border-left-color: var(--stab-red); }
 .german-intel p + p { margin-top: 6px; }

@@ -48,6 +48,8 @@ export default defineConfig(({ command, isPreview }) => ({
         game: page("index.html"),
         unitsIndex: page("src/tools/units-index/index.html"),
         sovietCards: page("src/tools/soviet-cards/index.html"),
+        // D19, Q151: how to play the German cards, opened from the secret question.
+        germanCardsHelp: page("src/help/german-cards/index.html"),
       },
     },
   },

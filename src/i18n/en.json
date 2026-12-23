@@ -2270,7 +2270,8 @@
       "title": "German cards",
       "text": "Play with the German cards in the game? The app deals and draws your command cards P23-P45 by the rules. They can only be turned on during the set-up, before Start; once chosen, they stay for the whole game.",
       "yes": "Play with them",
-      "no": "Cancel"
+      "no": "Cancel",
+      "help": "How to play the German cards?"
     },
     "intel": {
       "title": "Soviet Intelligence: your tactics are cancelled",
@@ -2278,6 +2279,72 @@
       "todo": "The app does not know which cards you played as tactics: tick them below, then give them back to your hand. Cards you played for your command stay discarded.",
       "return": "Return to my hand",
       "close": "Close"
+    }
+  },
+  "germanHelp": {
+    "title": "How to play the German cards",
+    "intro": "The app keeps your German command cards P23-P45: it deals them, draws them and keeps your draw pile and discards out of sight. It never checks what you do with a card: you carry it out on the board by the rules below. Numbers in brackets are the sections of the German Solo rule book.",
+    "deck": {
+      "title": "Your cards each game-turn <span class=\"rule\">(4.0 II, 5)</span>",
+      "primary": "Your <b>Primary</b> cards are in your draw pile every game-turn. <b>Supplemental</b> cards are dealt at random from those available, except the supplemental cards that were in your draw pile the previous game-turn: they are available again the turn after.",
+      "entry": "Cards come into play on the game-turn printed on the card (top right) and on the card display. Your draw pile is shuffled and you draw your hand; the table gives the hand size, the supplemental cards dealt and the cards entering play each game-turn.",
+      "turn1": "Game-turn 1: LVII Panzer Corps KG (P41) starts in your hand, with three cards drawn <span class=\"rule\">(p10)</span>.",
+      "mud": "Light mud: four supplemental cards instead of seven. Heavy mud: no cards are played that game-turn <span class=\"rule\">(18.34)</span>."
+    },
+    "table": {
+      "turn": "Turn",
+      "hand": "Hand size",
+      "supplemental": "Supplemental dealt",
+      "entering": "Cards entering play",
+      "primary": "Primary",
+      "inHand": "in hand"
+    },
+    "impulse": {
+      "title": "Your impulse <span class=\"rule\">(4.0 IV.2, 5.1-5.5)</span>",
+      "play": "Play one card from your hand and carry out <b>one</b> command listed on it.",
+      "commands": "Activate the formation on the card <span class=\"rule\">(5.2, 6.0)</span>; activate a <b>Kampfgruppe</b>: its eligible units within two hexes of a hex you choose <span class=\"rule\">(6.2)</span>; once per game-turn, activate <b>any one unit</b> able to trace supply with any card, a unit that may not attack <span class=\"rule\">(6.1)</span>; deploy the formation's reserves <span class=\"rule\">(5.3, 7.1)</span>; from game-turn 3, assign replacement steps with a corps card <span class=\"rule\">(5.5)</span>; or play the card's event <span class=\"rule\">(5.4)</span>.",
+      "higher": "An <b>Army</b> card activates one corps of that army, or a Kampfgruppe of its units, and deploys the reserves of one of its corps. <b>Army Group South</b> activates any one corps, or a Kampfgruppe of all German units within three hexes, and deploys the reserves of any two corps. <b>Von Manstein</b> activates any one corps, or a Kampfgruppe within two hexes.",
+      "pass": "You may pass only when your draw pile is empty and you hold just one card; you must pass when you hold none <span class=\"rule\">(5.1)</span>."
+    },
+    "draw": {
+      "title": "Drawing cards <span class=\"rule\">(4.0 IV.2)</span>",
+      "refill": "A card you play is not replaced at once. When your command is over, draw from your draw pile until your hand is back to the hand size of the game-turn. Cards played as tactics during a Soviet impulse are replaced after your next command.",
+      "app": "In the app, your hand is filled when you click <b>Run bot impulse</b>, which ends your impulse. Once the Soviet draw pile is empty you play your impulses in a row <span class=\"rule\">(4.0 IV.3)</span>: click <b>Fill hand</b> after each command.",
+      "end": "The game-turn ends once the Soviet draw pile, your hand and your draw pile are all used up."
+    },
+    "consecutive": {
+      "title": "Consecutive activations <span class=\"rule\">(6.3)</span>",
+      "rule": "You may not activate a unit, a corps, or a Kampfgruppe holding units activated in your previous impulse, nor a corps of which units were activated then. <b>Von Manstein</b> ignores this restriction. It does not carry over to the next game-turn.",
+      "not": "Deploying reserves, assigning replacements, Reinforce Battle and Assault Coordination are not activations."
+    },
+    "tactics": {
+      "title": "Combat tactics <span class=\"rule\">(12.3, 12.4)</span>",
+      "when": "<b>When</b>: in step 3 of a Soviet attack and in step 2 of your attack, provided at least one of your units in the combat is in supply and not dispersed.",
+      "howMany": "<b>How many</b>: as many cards as you like on one attack. Each card brings the tactic or tactics of its Combat Tactics section, for that attack only.",
+      "benefit": "When you attack, each tactic must bring a real benefit besides a chit draw: no second Artillery, no Reinforce Battle without a unit able to join, no tactic that only helps the defense.",
+      "chits": "Each tactic applied by the attacker adds one chit to the maximum draw.",
+      "cards": "A card with two tactics gives both. <b>Any Tactic</b> (1st Panzer Army, 4th Panzer Army, Army Group South): choose any German tactic. <b>Von Manstein</b>: a bonus tactic of your choice for every attack of its activation. Mind the game-turn badges (P26: Pull Out on turns 1-5, Reinforce Battle from turn 6) and \"only when defending\" (P35).",
+      "intelligence": "<b>Soviet Intelligence</b>: on a Soviet attack you may not play tactics for your defense; on your attack it cancels your tactics and the cards go back to your hand. The app then opens a window to give them back."
+    },
+    "commandValue": {
+      "title": "Command value <span class=\"rule\">(2.31, 12.41)</span>",
+      "what": "The number in the top left corner of the card (c1 to c5). It counts in combat: a chit marked <b>Command Value</b> applies when the attacking units were activated by a card of that value.",
+      "intelligence": "Against Soviet Intelligence in defense your command value counts as 1, and with a printed value of 1 or 2 the Soviets suffer one hit less (EVENTS & TACTICS player aid)."
+    },
+    "events": {
+      "title": "Events and game-turn badges <span class=\"rule\">(5.4)</span>",
+      "badges": "A red badge before a command limits it to those game-turns: <b>3+</b> from turn 3, <b>4</b> on turn 4 only, <b>5,6</b> on turns 5 and 6, <b>5+</b> from turn 5. A card whose event is not valid this game-turn may not be played for it. Events are described on the EVENTS player aid.",
+      "any": "<b>Army</b>, <b>Army Group South</b> and <b>von Manstein</b> cards may be played as any command event valid this game-turn, but never as a special event."
+    },
+    "discards": {
+      "title": "Discards <span class=\"rule\">(5.6)</span>",
+      "rule": "A card played for any purpose is discarded once its effect is over, Primary and supplemental cards apart; they come back in the next Card Preparation Phase. In the app the discards stay hidden: the log lists every card played, drawn and dealt."
+    },
+    "app": {
+      "title": "In the app",
+      "read": "Hover a card to lift it and read it. Click a card, or the white bar above the cards, to show or hide them all; on a touch screen, swipe a card up or down.",
+      "play": "Hold a card, then swipe it left or right to play it. Its place offers <b>Undo</b> until your next action; the Undo button of the turn bar works too.",
+      "rise": "Your cards rise by themselves when your impulse begins and when a combat asks for your tactics."
     }
   }
 }
