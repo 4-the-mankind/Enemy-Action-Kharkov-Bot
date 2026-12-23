@@ -8,6 +8,7 @@
 - **Soviet moves next to your units:** a Soviet unit ending its move next to a German unit now shifts to the hex its tactical preferences favour around that unit (to surround it, for instance), among all the hexes its movement method allows, even off the movement arrows. The log shows the shift.
 - **Soviet moves to a German unit in a logistics hex:** the Soviet unit now picks the easternmost hex it can reach next to the weakest German stack.
 - **Combat strength:** a mechanized unit attacking across the Dniepr from or into a marsh hex is halved once, not divided by four.
+- **Soviet retreats:** Soviet units now also avoid the hexes next to a secondary forward arrow.
 
 ### Improvements
 

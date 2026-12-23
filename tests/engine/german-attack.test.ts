@@ -397,6 +397,20 @@ describe("Soviet retreats (12.7 preferences a-f, 12.73, 12.75) and priorities 3-
     expect(leg.steps.filter((s) => s.dropped.length).map((s) => [s.rule, s.kept, s.dropped])).toEqual([["12.7 b", ["0404", "0504"], ["0604"]], ["12.7 c", ["0404"], ["0504"]]]);
   });
 
+  it("c) the secondary forward direction counts too (Q61)", () => {
+    const engine = world({
+      units: [ger("g1", 3), sov("s1", "10")],
+      sides: { "0505-0604": { arrow: { type: "secondary", from: "0505", to: "0604", front: "both" } } },
+    });
+    const r = run(engine, game({ at: { g1: "0506", s1: "0505" } }), [
+      { type: "DeclareAttack", target: "0505", attackers: ["g1"] }, { type: "CombatTactics", tactics: [] },
+      { type: "CombatChitsDrawn", chits: 2 }, { type: "CombatHits", german: 0, soviet: 2 },
+    ]);
+    const leg = r.state.combat!.sovietDefense!.taken[0].retreats![0];
+    expect(leg.to).toBe("0404");
+    expect(leg.steps.filter((s) => s.dropped.length).map((s) => [s.rule, s.kept, s.dropped])).toEqual([["12.7 b", ["0404", "0504"], ["0604"]], ["12.7 c", ["0404"], ["0504"]]]);
+  });
+
   it("12.75: an over-stacked first hex, the next hit the second hex; dispersed", () => {
     const full = (h: string, k: string) => ({ [`${k}a`]: h, [`${k}b`]: h, [`${k}c`]: h });
     const fill = ["a", "b", "c"].flatMap((k) => [`x${k}a`, `x${k}b`, `x${k}c`]);

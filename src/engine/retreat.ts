@@ -6,7 +6,7 @@
 // among the hexes left (task 4.5a, Q45: no other drop accepted). Soviet units (task 4.5b): the
 // first hex may be over the stacking limits when a hit is left for a second hex (12.75), then
 // the preferences a-f choose (Q61: b) any forward arrow, primary or secondary; c) the hexes next
-// to the one the primary arrow points to; arrows marked V or S only for their front).
+// to one a forward arrow points to, primary or secondary; arrows marked V or S only for their front).
 import type { Unit } from "../core/units";
 import { msg } from "../i18n/message";
 import type { Board } from "./board";
@@ -194,16 +194,15 @@ export function createRetreat({ board, movement, unit, rules }: RetreatData) {
     return [...out.values()];
   }
 
-  /** Hexes the printed arrows of `from` point to, for units of these fronts (2.1: V or S arrows for that front only). */
-  function arrowTargets(from: string, fronts: Set<string>): { primary: string[]; any: string[] } {
-    const primary: string[] = [], any: string[] = [];
+  /** Hexes the printed arrows of `from` point to, primary or secondary, for units of these fronts (2.1: V or S arrows for that front only). */
+  function arrowTargets(from: string, fronts: Set<string>): string[] {
+    const out: string[] = [];
     for (const n of board.neighbors(from)) {
       const a = board.side(from, n.hex)?.arrow;
       if (!a || a.from !== from || a.to !== n.hex || (a.front !== "both" && !fronts.has(a.front))) continue;
-      any.push(n.hex);
-      if (a.type === "primary") primary.push(n.hex);
+      out.push(n.hex);
     }
-    return { primary, any };
+    return out;
   }
 
   /**
@@ -214,11 +213,12 @@ export function createRetreat({ board, movement, unit, rules }: RetreatData) {
   function sovietChoice(state: GameState, units: string[], from: string, hexes: string[], steps: DecisionStep[]): string {
     const fronts = new Set(units.map((u) => known(u).front ?? ""));
     const arrows = arrowTargets(from, fronts);
-    const beside = new Set(arrows.primary.flatMap((p) => board.neighbors(p).map((n) => n.hex)));
+    // c) Both kinds of forward direction, primary and secondary (Q61).
+    const beside = new Set(arrows.flatMap((p) => board.neighbors(p).map((n) => n.hex)));
     const sovietVp = (h: string) => board.hex(h).vp !== null && movement.townOwner(state, h) !== "german";
     return narrowHexes(hexes, [
       { rule: "12.7 a", text: msg("retreat.pref.sovietVp"), test: sovietVp },
-      { rule: "12.7 b", text: msg("retreat.pref.notArrow"), test: (h) => !arrows.any.includes(h) },
+      { rule: "12.7 b", text: msg("retreat.pref.notArrow"), test: (h) => !arrows.includes(h) },
       { rule: "12.7 c", text: msg("retreat.pref.notBeside"), test: (h) => !beside.has(h) },
       { rule: "12.7 d", text: msg("retreat.pref.woods"), test: (h) => board.hex(h).terrain === "woods" },
       { rule: "12.7 e", text: msg("retreat.pref.easternmost"), score: (h) => board.compass(h).west },
