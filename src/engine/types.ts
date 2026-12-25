@@ -208,6 +208,12 @@ export interface GermanImpulse {
   activation?: GermanActivation;
   /** German units moved by the player in this impulse (movement checked, Q59): active. */
   moved: string[];
+  /**
+   * German units known to have begun an activation in this impulse, with the hex where it began
+   * (Q74): a checked move (its starting hex), an attack declared without moving (its hex). Not the
+   * units brought into a combat by Reinforce Battle or Assault Coordination (6.3: no activation).
+   */
+  activated?: Record<string, string>;
   /** German units that attacked in this impulse (12.1; Assault Coordination leaves them out). */
   attackers: string[];
   /** 12.74: Soviet units whose retreat ended with other Soviet units in this impulse. */

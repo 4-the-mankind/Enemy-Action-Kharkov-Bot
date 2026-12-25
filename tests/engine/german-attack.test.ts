@@ -112,7 +112,8 @@ describe("A weak attack, 12.53 B then a hold check, the advance (12.39, 12.4, 12
     expectMessage(engine.whyNotDrop(s, ["g1"], "0405"), "advance.german.oneHex");
     const end = run(engine, s, [{ type: "FinishCombat" }]);
     expect(end.state.combat).toBeUndefined();
-    expect(end.state.germanImpulse).toEqual({ moved: [], attackers: ["g1"], retreated: [] });
+    // g1 attacked without moving: its activation began in 0506 (Q74).
+    expect(end.state.germanImpulse).toEqual({ moved: [], attackers: ["g1"], retreated: [], activated: { g1: "0506" } });
     expect(end.state.attackedThisImpulse).toEqual(["s1"]);
     expect(of(end.events, "CombatEnded")).toEqual([{ type: "CombatEnded", target: "0505" }]);
     // 12.1: s1 is attacked once in the impulse.
@@ -365,6 +366,15 @@ describe("Soviet Reinforce Battle in defense and the activation it needs (Q62)",
     const xl = run(engine, start().state, [{ type: "NameActivation", activation: { hex: "0201", range: 2, corps: "XL" } }]);
     expect(xl.state.combat!.tactics[0]).toMatchObject({ from: "0303", units: ["r2"] });
     expectMessage(rejected(engine.step(start().state, { type: "NameActivation", activation: { hex: "0201", range: 2, corps: "LVII" } })), "reject.combat.unknownCorps", { corps: "LVII" });
+  });
+
+  it("the activation named removes the garrisons next to the units it activated (6.0 step 1, 15.3, Q74)", () => {
+    // A garrison in 0202, next to "near" (III, 0203) only.
+    const withGarrison = () => start({ garrisons: ["0202"] }).state;
+    const corps = run(engine, withGarrison(), [{ type: "NameActivation", activation: { corps: "III" } }]);
+    expect(corps.state.garrisons).toEqual([]);
+    expectMessage(of(corps.events, "GarrisonSet")[0].reason, "garrison.removed.activationNamed", { unit: "near" });
+    expect(run(engine, withGarrison(), [{ type: "NameActivation", activation: { corps: "XL" } }]).state.garrisons).toEqual(["0202"]);
   });
 
   it("asked once in the impulse: a moved German unit counts as active without asking", () => {

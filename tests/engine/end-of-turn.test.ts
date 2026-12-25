@@ -93,12 +93,40 @@ describe("Garrisons in play (15.2, 15.22, 15.3, Q74)", () => {
     expectMessage(of(r.events, "GarrisonSet")[0].reason, "garrison.removed.activation", { unit: "g" });
   });
 
-  it("an attack declared by a unit next to the garrison does not remove it (Q74)", () => {
-    const s = base({ g: "0405", s: "0404" });
-    const r = engine.step(s, { type: "DeclareAttack", target: "0404", attackers: ["g"] });
+  it("an attack declared without moving begins the attacker's activation: the garrison next to it goes; Cancel attack puts it back (Q74)", () => {
+    const r = engine.step(base({ g: "0405", s: "0404" }), { type: "DeclareAttack", target: "0404", attackers: ["g"] });
+    expect(r.state.combat).toBeDefined();
+    expect(r.state.garrisons).toEqual([]);
+    expectMessage(of(r.events, "GarrisonSet")[0].reason, "garrison.removed.activation", { unit: "g" });
+    expect(engine.step(r.state, { type: "CancelAttack" }).state.garrisons).toEqual(["0505"]);
+  });
+
+  it("a unit that moved, then attacks: no garrison goes next to the hex it attacks from (Q74)", () => {
+    const moved = engine.step(base({ g: "0407", s: "0404" }), { type: "MoveUnits", units: ["g"], to: "0405" });
+    expect(moved.state.units.g.at).toBe("0405");
+    const r = engine.step(moved.state, { type: "DeclareAttack", target: "0404", attackers: ["g"] });
     expect(r.state.combat).toBeDefined();
     expect(r.state.garrisons).toEqual(["0505"]);
     expect(of(r.events, "GarrisonSet")).toEqual([]);
+  });
+
+  it("a corps activated as a whole: two of its units that moved began more than 6 hexes apart (no Kampfgruppe reaches that far, Q74)", () => {
+    // g3 (XL) stands next to the garrison and does not move; h is of another corps.
+    const e = world({ units: [ger("g1"), ger("g2"), ger("g3"), ger("h", 3, { armyOrCorps: "III" })], hexes: { "0505": village() } });
+    const play = (at: Record<string, string>, moves: [string, string][]) =>
+      moves.reduce((r, [u, to]) => {
+        const next = e.step(r.state, { type: "MoveUnits", units: [u], to });
+        return { state: next.state, events: [...r.events, ...next.events] };
+      }, { state: position({ at, turn: 4, extra: { garrisons: ["0505"] } }), events: [] as GameEvent[] });
+    // 0110 and 0910: 8 hexes apart, the whole XL is active.
+    const far = play({ g1: "0110", g2: "0910", g3: "0506" }, [["g1", "0109"], ["g2", "0909"]]);
+    expect(far.state.garrisons).toEqual([]);
+    expectMessage(of(far.events, "GarrisonSet")[0].reason, "garrison.removed.corpsActivated", { unit: "g3", corps: "XL" });
+    // 0110 and 0510: 4 hexes apart, maybe a Kampfgruppe; units of two corps: nothing is deduced.
+    const near = play({ g1: "0110", g2: "0510", g3: "0506" }, [["g1", "0109"], ["g2", "0509"]]).state;
+    expect([near.units.g2.at, near.garrisons]).toEqual(["0509", ["0505"]]);
+    const mixed = play({ g1: "0110", h: "0910", g3: "0506" }, [["g1", "0109"], ["h", "0909"]]).state;
+    expect([mixed.units.h.at, mixed.garrisons]).toEqual(["0909", ["0505"]]);
   });
 
   it("a Soviet unit ending its move in the hex removes it; so does the player by hand", () => {

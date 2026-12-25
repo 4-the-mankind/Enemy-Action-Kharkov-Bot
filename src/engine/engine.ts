@@ -297,18 +297,34 @@ export function createEngine(data: EngineData): Engine {
     const leaving = ids.filter((id) => state.units[id].at !== to);
     const start = free ? { state, events: [] } : garrisons.activationRemovals(state, leaving);
     const moved = moveUnits(start.state, ids, to, "player");
-    if (!free) return { state: germanMoved(moved.state, leaving, to), events: [...start.events, ...moved.events] };
+    if (!free) {
+      // A unit coming from a box (reserve deployed, 7.3) begins no activation (6.3).
+      const from = Object.fromEntries(leaving.filter((id) => isHex(state.units[id].at)).map((id) => [id, state.units[id].at as string]));
+      const g = newActivations(state, germanMoved(moved.state, leaving, to, from));
+      return { state: g.state, events: [...start.events, ...moved.events, ...g.events] };
+    }
     return { state: moved.state, events: moved.events.map((e) => (e.type === "UnitsMoved" ? { ...e, free: true } : e)) };
   }
 
   /**
    * German units moved by the player in his impulse (checked moves, Q59): active (Q62, the
-   * Soviet Reinforce Battle in defense), and not to reinforce an attack (Reinforce Battle).
+   * Soviet Reinforce Battle in defense), and not to reinforce an attack (Reinforce Battle). The
+   * first move gives the hex where the unit's activation began (`from`, Q74).
    */
-  function germanMoved(state: GameState, ids: string[], to: Location): GameState {
+  function germanMoved(state: GameState, ids: string[], to: Location, from: Record<string, string>): GameState {
     if (!ids.length || state.botImpulse || !isHex(to) || !ids.every((id) => byId.get(id)?.side === "german")) return state;
     const imp = state.germanImpulse ?? { moved: [], attackers: [], retreated: [] };
-    return { ...state, germanImpulse: { ...imp, moved: [...new Set([...imp.moved, ...ids])] } };
+    return { ...state, germanImpulse: { ...imp, moved: [...new Set([...imp.moved, ...ids])], activated: { ...from, ...imp.activated } } };
+  }
+
+  /**
+   * 15.3, 6.0 step 1 (Q74): the garrisons next to the German units newly known to be active
+   * after a command (garrisons.knownActivations) go. Only the newly known ones: a garrison the
+   * player put back by hand stays.
+   */
+  function newActivations(before: GameState, after: GameState): StepResult {
+    const known = new Set(garrisons.knownActivations(before).map((a) => a.id));
+    return garrisons.activationRemovals(after, garrisons.knownActivations(after).filter((a) => !known.has(a.id)));
   }
 
   /**
@@ -893,12 +909,26 @@ export function createEngine(data: EngineData): Engine {
   }
 
   /**
-   * German combat sequence, step 1 (12.1). The attack declared removes no garrison (Q74): for a
-   * unit that attacks without moving, the player removes it by hand ("Remove garrison").
+   * German combat sequence, step 1 (12.1). An attacker that has not moved in the impulse begins
+   * its activation where it stands: the garrisons next to it go (15.3, Q74); one that moved
+   * removed those of its starting hex then, and none next to the hex it attacks from.
+   * CancelAttack puts them back (the state at the declaration).
    */
   function declareAttack(state: GameState, attackers: string[], target: string): StepResult {
     const r = combat.startGermanAttack(state, attackers, target);
-    return "key" in r ? reject(state, "DeclareAttack", r) : r;
+    if ("key" in r) return reject(state, "DeclareAttack", r);
+    const imp = r.state.germanImpulse ?? { moved: [], attackers: [], retreated: [] };
+    const began = Object.fromEntries(attackers.filter((id) => isHex(r.state.units[id]?.at ?? "")).map((id) => [id, r.state.units[id].at as string]));
+    const recorded: GameState = { ...r.state, germanImpulse: { ...imp, activated: { ...began, ...imp.activated } } };
+    const g = newActivations(state, recorded);
+    return { state: g.state, events: [...r.events, ...g.events] };
+  }
+
+  /** Q74: the activation named for Reinforce Battle (Q62) removes the garrisons next to its units. */
+  function withNewActivations(before: GameState, r: StepResult): StepResult {
+    if (r.state === before) return r;
+    const g = newActivations(before, r.state);
+    return { state: g.state, events: [...r.events, ...g.events] };
   }
 
   /** A combat command: refused with its reason, or played. */
@@ -1007,7 +1037,7 @@ export function createEngine(data: EngineData): Engine {
       case "CombatHitsApplied":
         return combatStep(state, command.type, combat.hitsApplied(state));
       case "NameActivation":
-        return combatStep(state, command.type, combat.nameActivation(state, command.activation));
+        return withNewActivations(state, combatStep(state, command.type, combat.nameActivation(state, command.activation)));
       case "FinishCombat":
         return combatStep(state, command.type, combat.finishGermanAttack(state));
     }

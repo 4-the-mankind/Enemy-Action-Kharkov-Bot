@@ -1,8 +1,10 @@
 // Soviet garrisons (15, task 4.6). Markers in village and Soviet VP hexes, kept in the game
 // state (state.garrisons). Placement process (15.1): Supply Phase step 1 from Game-turn 4, and
 // the Garrison Front event (15.11); removal in the End of Turn Phase (15.3, Q79) and when a
-// German unit begins its activation next to one (15.3, 10.1: its first checked move, Q74; not
-// the attack declared). The removals when a unit ends in the hex are the engine's (MoveUnits).
+// German unit begins its activation next to one (15.3, 6.0 step 1, Q74: activations deduced from
+// checked moves, attacks declared without moving, the activation named for Reinforce Battle and
+// a corps activated as a whole: knownActivations). The removals when a unit ends in the hex are
+// the engine's (MoveUnits).
 //
 // Every hex the process checks is traced (GarrisonsPlaced): placed, or the requirement that
 // failed, as in the booklet example p44.
@@ -27,6 +29,12 @@ export interface Placement { state: GameState; events: GameEvent[]; placed: stri
 type VillageCheck = { ok: true; soviet: "unit" | "support"; german: "unit" | "supply" } | { ok: false; reason: Message };
 
 export type Garrisons = ReturnType<typeof createGarrisons>;
+
+/** A German unit known to begin its activation in `from` (Q74), and why, for the log. */
+export interface Activated { id: string; from: string; reason: Message }
+
+/** 6.2: a Kampfgruppe takes the units within two or three hexes of its marker. */
+const KG_MAX_RANGE = 3;
 
 export function createGarrisons({ board, movement, unit, rules }: GarrisonsData) {
   const sideOf = (id: string) => unit(id)?.side;
@@ -184,22 +192,60 @@ export function createGarrisons({ board, movement, unit, rules }: GarrisonsData)
   }
 
   /**
-   * 15.3, 10.1 (Q74): garrisons next to supplied undispersed German units beginning their
-   * activation (the player's checked move; not an attack declared) are removed.
+   * 15.3, 6.0 step 1, 10.1 (Q74): garrisons next to supplied undispersed German units beginning
+   * their activation are removed, next to the hex where it began (`from`, by default where the
+   * unit stands); `reason` for the log.
    */
-  function activationRemovals(state: GameState, ids: string[]): { state: GameState; events: GameEvent[] } {
+  function activationRemovals(state: GameState, units: (string | Activated)[]): { state: GameState; events: GameEvent[] } {
     const events: GameEvent[] = [];
     let left = list(state);
-    for (const id of ids) {
+    for (const u of units) {
+      const id = typeof u === "string" ? u : u.id;
       const s = state.units[id];
       if (sideOf(id) !== "german" || !s || !isHex(s.at) || s.dispersed || rules.supplyStatus(state, id) !== "supplied") continue;
-      for (const n of board.neighbors(s.at)) {
+      const from = typeof u === "string" ? s.at : u.from;
+      const reason = typeof u === "string" ? msg("garrison.removed.activation", { unit: unit(id)!.designation }) : u.reason;
+      for (const n of board.neighbors(from)) {
         if (!left.includes(n.hex)) continue;
         left = left.filter((g) => g !== n.hex);
-        events.push({ type: "GarrisonSet", hex: n.hex, placed: false, rule: "15.3", reason: msg("garrison.removed.activation", { unit: unit(id)!.designation }) });
+        events.push({ type: "GarrisonSet", hex: n.hex, placed: false, rule: "15.3", reason });
       }
     }
     return { state: events.length ? withList(state, left) : state, events };
+  }
+
+  /**
+   * German units known to be active in this impulse, with the hex where their activation began
+   * (Q74; D14: activations are not entered, they are deduced):
+   * - those recorded: a checked move (from its starting hex), an attack declared without moving;
+   * - those of the activation named for Reinforce Battle (Q62): a corps, or a Kampfgruppe (the
+   *   units starting in range of its marker, of its corps if named);
+   * - every unit of a corps, when all the recorded units are of that corps and two of them began
+   *   more than 6 hexes apart: no Kampfgruppe reaches that far (6.2: 3 hexes at most around its
+   *   marker), so the card activated the whole corps.
+   */
+  function knownActivations(state: GameState): Activated[] {
+    const imp = state.germanImpulse;
+    if (!imp) return [];
+    const began = imp.activated ?? {};
+    const name = (id: string) => unit(id)!.designation;
+    const corpsOf = (id: string) => unit(id)!.armyOrCorps;
+    const fromOf = (id: string) => began[id] ?? state.units[id].at;
+    const out = new Map<string, Activated>();
+    for (const [id, from] of Object.entries(began)) out.set(id, { id, from, reason: msg("garrison.removed.activation", { unit: name(id) }) });
+    const germans = Object.keys(state.units).filter((id) => sideOf(id) === "german" && isHex(state.units[id].at));
+    const add = (id: string, reason: Message) => { if (!out.has(id)) out.set(id, { id, from: fromOf(id), reason }); };
+    const a = imp.activation;
+    if (a) for (const id of germans) {
+      const ofCorps = a.corps === undefined || corpsOf(id) === a.corps;
+      if (ofCorps && (!("hex" in a) || board.hexCount(fromOf(id), a.hex) <= a.range)) add(id, msg("garrison.removed.activationNamed", { unit: name(id) }));
+    }
+    const ids = Object.keys(began);
+    const corps = [...new Set(ids.map(corpsOf))];
+    const apart = ids.some((x) => ids.some((y) => board.hexCount(began[x], began[y]) > 2 * KG_MAX_RANGE));
+    if (corps.length === 1 && apart)
+      for (const id of germans) if (corpsOf(id) === corps[0]) add(id, msg("garrison.removed.corpsActivated", { unit: name(id), corps: corps[0] }));
+    return [...out.values()];
   }
 
   /** Why a garrison marker may not be placed there by hand (15: village and VP hexes, no unit), or null. */
@@ -209,5 +255,5 @@ export function createGarrisons({ board, movement, unit, rules }: GarrisonsData)
     return null;
   }
 
-  return { place, endOfTurn, activationRemovals, whyNotPlace, list };
+  return { place, endOfTurn, activationRemovals, knownActivations, whyNotPlace, list };
 }

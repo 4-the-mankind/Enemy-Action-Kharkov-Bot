@@ -2,6 +2,10 @@
 
 ## 0.5.0-SNAPSHOT
 
+### Fixes
+
+- **Garrisons:** a Soviet garrison now goes by itself when one of your units next to it attacks without moving, when you name your card's activation for a Soviet Reinforce Battle, or when the app can tell that a whole corps is active (two of its units that moved or attacked started more than 6 hexes apart). A unit that moves next to a garrison and then attacks does not remove it. Remove a garrison by hand only for a unit activated next to it that neither moves nor attacks.
+
 ## 0.4.0
 
 ### Fixes

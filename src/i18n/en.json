@@ -1181,7 +1181,7 @@
     "garrison": "Soviet garrison",
     "garrisonNote": "Not a unit: German units stop next to it and do not enter (15.22).",
     "removeGarrison": "Remove the garrison",
-    "garrisonHint": "It goes by itself when a German unit next to it moves. Remove it here for a unit activated next to it that does not move, even if it attacks (15.3)."
+    "garrisonHint": "It goes by itself when a German unit next to it moves, or attacks without moving, or when its whole corps is known to be active. Remove it here for a unit activated next to it that does neither (15.3)."
   },
   "supplyNote": {
     "cannot": "<b>Cannot trace supply.</b> {{why}}",
@@ -1972,6 +1972,8 @@
     },
     "removed": {
       "activation": "{{unit}} begins its activation next to it",
+      "activationNamed": "{{unit}} begins its activation next to it (the activation you named)",
+      "corpsActivated": "{{unit}} begins its activation next to it: all of {{corps}} is active, as two of its units began more than 6 hexes apart",
       "sovietUnit": "{{unit}} ends its move in the hex",
       "germanRetreat": "{{unit}} retreats into the hex",
       "noSovietSupply": "Soviet supply cannot be traced to it",

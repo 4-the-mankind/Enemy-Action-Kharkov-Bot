@@ -18,7 +18,7 @@ const MARKER_TAG = { outOfSupply: ["stack.oos", "stack.oosTitle"], isolated: ["s
 
 /**
  * A garrisoned hex (15) holds no unit: the marker instead of the stack, and on a pinned hex
- * "Remove garrison" for a German unit activated next to it that does not move (Q74).
+ * "Remove garrison" for a German unit activated next to it that neither moves nor attacks (Q74).
  */
 function garrisonBox(session: GameSession, hexId: string, pinned: boolean): HTMLElement {
   const why = session.engine.whyNotGarrison(session.state, hexId, false);
