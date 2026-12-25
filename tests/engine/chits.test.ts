@@ -153,4 +153,18 @@ describe("Texts", () => {
     };
     for (const c of chitConditions()) expect(template(explained(c)), explained(c)).toBeDefined();
   });
+
+  it("Soviet Intelligence: the value it sets is named as such, the card's own value beside it (issue #2)", () => {
+    const cv: ChitCondition = { type: "commandValue", values: [5] };
+    const values = { list: [5], separator: "comma" };
+    const soviet = (card: string | null) => situationText(cv, facts({ kind: "sovietAttack", commandValue: 5, intelligence: { printed: 3, card } }));
+    expect(soviet("e14")).toEqual({ key: "combat.situation.commandValueIntelligence", params: { values, value: 5, card: "E14", printed: 3 } });
+    expect(soviet(null)).toEqual({ key: "combat.situation.commandValueIntelligenceNoCard", params: { values, value: 5, printed: 3 } });
+    const yours = situationText(cv, facts({ commandValue: 1, intelligence: { printed: null, card: null } }));
+    expect(yours).toEqual({ key: "combat.situation.commandValueIntelligenceYours", params: { values, value: 1 } });
+    // Without Intelligence: the card's value, as before.
+    expect(situationText(cv, facts())).toEqual({ key: "combat.situation.commandValue", params: { values, value: 3 } });
+    for (const m of [soviet("e14"), soviet(null), yours])
+      for (const p of placeholders(template(m.key)!)) expect(m.params, `${m.key} {{${p}}}`).toHaveProperty(p);
+  });
 });

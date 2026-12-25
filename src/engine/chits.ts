@@ -28,6 +28,12 @@ export interface ChitFacts {
   armor: { attacker: boolean; defender: boolean };
   /** Command value of the attacker's card; null when the engine does not know it (your card). */
   commandValue: number | null;
+  /**
+   * Soviet Intelligence applies: `commandValue` is the value it sets (5 for the Soviets, 1 for
+   * you), not the card's; `printed`, the Soviet activating card's own value, and `card`, that
+   * card when known (issue #2: the 5 was taken for the card's value).
+   */
+  intelligence?: { printed: number | null; card: string | null };
   nkvd: boolean;
   /** [GT 5+] All attacking and defending units outside Soviet support (Soviet attack). */
   attackNotSupported: boolean;
@@ -136,7 +142,14 @@ export function situationText(c: ChitCondition, f: ChitFacts): Message {
     case "onlyArmor": return msg(dynamicKey(`combat.situation.onlyArmor.${c.side}`));
     case "defenderAdjacent": return f.defenderAdjacent.length ? msg("combat.situation.defenderAdjacent", { units: f.defenderAdjacent }) : msg("combat.situation.defenderAdjacentNo");
     case "large": return msg("combat.situation.large", { chits: largeAttackChits(f) });
-    case "commandValue": return msg("combat.situation.commandValue", { values: { list: c.values, separator: "comma" }, value: f.commandValue ?? "?" });
+    case "commandValue": {
+      const values = { list: c.values, separator: "comma" as const }, value = f.commandValue ?? "?", i = f.intelligence;
+      // Soviet Intelligence: the value it sets is named as such, the card's own value beside it.
+      if (!i) return msg("combat.situation.commandValue", { values, value });
+      if (f.kind === "germanAttack") return msg("combat.situation.commandValueIntelligenceYours", { values, value });
+      return i.card ? msg("combat.situation.commandValueIntelligence", { values, value, card: i.card.toUpperCase(), printed: i.printed ?? "?" })
+        : msg("combat.situation.commandValueIntelligenceNoCard", { values, value, printed: i.printed ?? "?" });
+    }
     case "notSupported": return msg(dynamicKey(`combat.situation.notSupported.${c.what}`));
     case "unknown": return msg("combat.situation.unknown");
     default: return msg(dynamicKey(`combat.situation.${c.type}`));

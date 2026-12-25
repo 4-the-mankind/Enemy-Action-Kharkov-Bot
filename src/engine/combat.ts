@@ -1737,6 +1737,8 @@ export function createCombat(data: CombatData) {
       flank: attacks.flanked(hexes, c.target), drawn: chitCount(state, c).draw, ipCrossfire: hasIp(state, c.target), oneHex: hexes.length === 1,
       armor: { attacker: attackersOn(state, c).some((id) => attacks.armored(state, id)) || applied(c, "soviet-tank-brigade"), defender: defs.some((id) => attacks.armored(state, id)) || played(c, "german-panzer-battalion") },
       commandValue: applied(c, "soviet-intelligence") ? 5 : c.commandValue,
+      // The sheet names Intelligence's 5 as such, beside the activating card's own value.
+      ...(applied(c, "soviet-intelligence") ? { intelligence: { printed: c.commandValue, card: state.botImpulse?.card ?? null } } : {}),
       nkvd: applied(c, "soviet-nkvd"),
       attackNotSupported: !attacks.supported(state, hexes, c.target), defenderNotSupported: false,
     };
@@ -1768,6 +1770,7 @@ export function createCombat(data: CombatData) {
       armor: { attacker: attackersOn(state, c).some((id) => attacks.armored(state, id)) || played(c, "german-panzer-battalion"), defender: defs.some((id) => attacks.armored(state, id)) || applied(c, "soviet-tank-brigade") },
       // Soviet Intelligence: your command value is considered to be 1; otherwise the engine does not know your card.
       commandValue: applied(c, "soviet-intelligence") ? 1 : commandValue ?? null,
+      ...(applied(c, "soviet-intelligence") ? { intelligence: { printed: commandValue ?? null, card: null } } : {}),
       nkvd: applied(c, "soviet-nkvd"),
       attackNotSupported: false, defenderNotSupported: !rules.inSovietSupport(state, c.target),
     };

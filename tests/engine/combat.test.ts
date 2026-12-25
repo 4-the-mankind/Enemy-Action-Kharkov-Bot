@@ -374,6 +374,9 @@ describe("No German tactic possible: step 3 skipped (12.3, Soviet Intelligence)"
     expect(r.state.combat!.card).toEqual({ id: "e04", fromDiscard: false });
     expect(r.state.combat!.stage).toBe("chits");
     expectMessage(r.state.combat!.tacticsSkipped, "combat.german.no.intelligence");
+    // The sheet names Intelligence's 5, beside the activation's own value (issue #2).
+    const line = engine.combat.view(r.state)!.situations.find((x) => x.text.key.startsWith("combat.situation.commandValue") && x.applies)!;
+    expectMessage(line.text, "combat.situation.commandValueIntelligenceNoCard", { value: 5, printed: r.state.combat!.commandValue });
   });
 });
 

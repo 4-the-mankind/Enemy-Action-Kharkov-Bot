@@ -1634,6 +1634,9 @@
         "defender": "only defender armor"
       },
       "commandValue": "attacker command {{values}} (card: {{value}})",
+      "commandValueIntelligence": "attacker command {{values}} (Soviet Intelligence: {{value}}; card {{card}}: {{printed}})",
+      "commandValueIntelligenceNoCard": "attacker command {{values}} (Soviet Intelligence: {{value}}; card: {{printed}})",
+      "commandValueIntelligenceYours": "attacker command {{values}} (Soviet Intelligence: your command value counts as {{value}})",
       "yourCommandValue": "attacker command: the command value of your card",
       "nkvd": "NKVD",
       "notSupported": {

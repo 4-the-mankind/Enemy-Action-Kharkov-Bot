@@ -294,8 +294,9 @@ describe("The Soviet card for the defense (12.3, the aid)", () => {
     expect(r.state.improvedPositions).toEqual(["0505"]);
     // One attacker: one chit, no tactic chit.
     expect(c.chits.max).toBe(1);
-    // Your command value is considered to be 1: Attacker Command 1 holds, the others do not.
-    const command = engine.combat.view(r.state, { chits: 2 })!.situations.filter((x) => x.text.key === "combat.situation.commandValue");
+    // Your command value is considered to be 1: Attacker Command 1 holds, the others do not; the
+    // sheet says Soviet Intelligence sets it (issue #2).
+    const command = engine.combat.view(r.state, { chits: 2 })!.situations.filter((x) => x.text.key === "combat.situation.commandValueIntelligenceYours");
     expect(command.map((x) => [x.text.params, x.applies])).toEqual([
       [{ values: { list: [1], separator: "comma" }, value: 1 }, true], [{ values: { list: [5], separator: "comma" }, value: 1 }, false],
       [{ values: { list: [4, 5], separator: "comma" }, value: 1 }, false], [{ values: { list: [3, 4, 5], separator: "comma" }, value: 1 }, false],
