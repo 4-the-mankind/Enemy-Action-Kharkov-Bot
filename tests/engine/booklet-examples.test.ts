@@ -1,12 +1,16 @@
 // Booklet examples as reference tests (task 4.8): each position is the booklet diagram, built
 // here on the real map. Off the diagram nothing exists, but the VP hexes out of view are held
-// (heldVpHexes) or taken as Soviet (p18, Q102) so that the bot sees what the booklet sees.
+// (heldVpHexes) or taken as Soviet (p18, Q102) so that the bot sees what the booklet sees. p44 is
+// played on a map cut to the diagram's frame (frameEngine, Q161).
 import { describe, expect, it } from "vitest";
+import { hexId } from "../../src/core/geometry";
+import { parseMapHexes } from "../../src/core/map-hexes";
 import { parseUnits } from "../../src/core/units";
+import { createBoard } from "../../src/engine/board";
 import { createEngine } from "../../src/engine/engine";
 import { emptyState, type GameEvent, type GameState, type SovietActivation, type UnitState } from "../../src/engine/types";
 import { msg } from "../../src/i18n/message";
-import { board, json, realMap } from "./real-map";
+import { board, grid, json, realMap, sideData, terrain } from "./real-map";
 import { settleCombat } from "./combat-helpers";
 import { activation } from "./synthetic-world";
 
@@ -41,6 +45,24 @@ function heldVpHexes(inView: string[], taken: string[], inactive: "voronezh" | "
     at[spare.splice(i, 1)[0].id] = hex;
   }
   return { at, towns: vp };
+}
+
+/**
+ * A diagram read as a map of its own (Q161, dev): the hexes out of its frame do not exist, so
+ * nothing out of view traces supply, is proximate or blocks a trace. The booklet takes Soviet
+ * supply for granted (none of its refusals names it): every hex of the frame but the real
+ * German map edge counts as a Soviet map-edge hex (13.1 Friendly Map Edges).
+ */
+function frameEngine(cols: [number, number], rows: [number, number]) {
+  const raw = json("data/map-hexes.json");
+  const inFrame = (col: number, row: number) => col >= cols[0] && col <= cols[1] && row >= rows[0] && row <= rows[1];
+  const hexes: Record<string, object> = {};
+  for (let col = 1; col <= grid.cols; col++)
+    for (let row = 1; row <= grid.rows; row++) {
+      const id = hexId(col, row), h = raw.hexes[id] ?? {};
+      hexes[id] = !inFrame(col, row) ? { ...h, playable: false } : h.mapEdge === "german" ? h : { ...h, mapEdge: "soviet" };
+    }
+  return createEngine({ units, board: createBoard({ grid, hexData: parseMapHexes({ ...raw, hexes }), sideData }), terrain });
 }
 
 /** The units of a diagram, on their front face unless `faces` says otherwise, and the state around them. */
@@ -430,10 +452,9 @@ describe("Booklet example p32: Soviet reserve placement in a Soviet attack on Ga
 });
 
 describe("Booklet example p44: placing Soviet garrisons on Game-turn 5 (15.1, reference test)", () => {
-  // Garrison placement only: the VP hexes out of view are not held (their holders would be
-  // proximate to 0921 and 0815), but they are Soviet (Q110, dev): German towns and cities would cut
-  // the Soviet supply roads (13.1) to every village.
-  const outOfView = vpHexesOutOf(["1116", "1421", "1615", "2120"]);
+  // On the diagram's frame alone, 0813 to 2122 (Q161): no VP hex out of view to hold (Q110),
+  // no German trace from the west map edge to 0815 and 0915 (Q109), no German road out of view
+  // to 2014 (13.1 Supply Heads: 1923 > 2022 > 2122 > 2221 > 2220 > 2219 > 2319).
   const start = position({
     "sov_180-69th_infantry": "0917", "sov_A12-3rdT_mech": "1217", "sov_48G-3rdT_infantry": "1118", "sov_111-3rdT_infantry": "1317",
     "sov_6GC-3rdT_armor": "1416", "sov_106-6th_infantry": "1517", "sov_3-Popov_armor": "1717",
@@ -441,15 +462,13 @@ describe("Booklet example p44: placing Soviet garrisons on Game-turn 5 (15.1, re
     "germ_2-lah-IISS_arm": "2120", "germ_587-320-Raus_infantry": "1120", "germ_387-IIICorps_inf": "1421",
   }, {
     // Valky (1116) and 2117 are garrisoned already; Krasnograd (1615) is Soviet and empty.
-    turn: 5, garrisons: ["1116", "2117"], sovietTowns: [...new Set([...emptyState().sovietTowns, "1116", "1615", ...outOfView])],
+    turn: 5, garrisons: ["1116", "2117"], sovietTowns: [...new Set([...emptyState().sovietTowns, "1116", "1615"])],
   });
-  const r = engine.step(start, { type: "SupplyPhase" });
+  const r = frameEngine([8, 21], [13, 22]).step(start, { type: "SupplyPhase" });
   const placement = r.events.find((e): e is Extract<GameEvent, { type: "GarrisonsPlaced" }> => e.type === "GarrisonsPlaced")!;
   const check = (hex: string) => placement.checks.find((c) => c.hex === hex)!;
-  // Q109: 0815 and 0915, on the west edge of the diagram, depend on what lies out of view (German
-  // supply traced from the west map edge): not checked.
   const inView = ["2119", "2014", "1920", "1815", "1813", "1721", "1619", "1617", "1613", "1521", "1419", "1315", "1221",
-    "1218", "1117", "1115", "1113", "1013", "0921", "0918", "0817"];
+    "1218", "1117", "1115", "1113", "1013", "0921", "0918", "0915", "0817", "0815"];
 
   it("first places a garrison in the empty Soviet VP hex of Krasnograd", () => {
     expect(check("1615")).toMatchObject({ step: 1, placed: true });
@@ -461,9 +480,9 @@ describe("Booklet example p44: placing Soviet garrisons on Game-turn 5 (15.1, re
     expect(r.state.garrisons).toEqual(expect.arrayContaining(["1116", "1615", "2117"]));
   });
 
-  it("checks the villages in descending hex number order", () => {
-    const order = placement.checks.filter((c) => c.step === 2 && inView.includes(c.hex)).map((c) => c.hex);
-    expect(order).toEqual([...order].sort().reverse());
+  it("checks the villages of the diagram, in descending hex number order", () => {
+    expect(placement.checks.filter((c) => c.step === 2).map((c) => c.hex)).toEqual(inView);
+    expect(inView).toEqual([...inView].sort().reverse());
   });
 
   it("1815 blocks German supply and proximity to 2014: the garrison placed there is removed", () => {
@@ -477,6 +496,8 @@ describe("Booklet example p44: placing Soviet garrisons on Game-turn 5 (15.1, re
     for (const hex of ["1920", "0921"]) expect(check(hex).reason).toEqual(msg("garrison.no.sovietProximity"));
     // 1813: German proximity and supply trace are blocked by other garrisons.
     expect(check("1813").reason).toEqual(msg("garrison.no.germanThreat"));
-    for (const hex of ["1617", "1613", "1315", "1221", "1117", "1115", "1113", "1013"]) expect(check(hex).placed).toBe(false);
+    // All remaining villages: German proximity and supply are blocked.
+    for (const hex of ["1315", "1117", "1115", "1113", "1013", "0915", "0815"]) expect(check(hex).reason).toEqual(msg("garrison.no.germanThreat"));
+    for (const hex of ["1617", "1613", "1221"]) expect(check(hex).placed).toBe(false);
   });
 });

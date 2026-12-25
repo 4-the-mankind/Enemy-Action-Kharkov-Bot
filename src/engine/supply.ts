@@ -150,20 +150,26 @@ export function createSupply({ board, unit, garrisonAt }: SupplyData): SupplyRul
     };
 
     // Supply heads (13.1): friendly map-edge hexes, and road hexes linked by roads of any
-    // length to a friendly map-edge hex where a road leaves the map.
+    // length to a friendly map-edge hex where a road leaves the map. The road may run through
+    // other map-edge hexes, already heads, before it turns inland (exit 1301 > 1201 > 1202):
+    // the hexes walked along the road are kept apart from the heads.
     const next = new Map<string, string | null>();
     const heads: string[] = [];
     for (const h of board.hexes) if (board.hex(h).mapEdge === side && enterable(h)) heads.push(h);
     const roadQueue = heads.filter((h) => board.hex(h).edgeRoad);
     const isHead = new Set(heads);
+    const walked = new Set(roadQueue);
     const road = new Map<string, string | null>(roadQueue.map((h) => [h, null]));
     for (let i = 0; i < roadQueue.length; i++)
       for (const n of board.neighbors(roadQueue[i])) {
-        if (isHead.has(n.hex) || !board.side(roadQueue[i], n.hex)?.road || crossing(roadQueue[i], n.hex).blocked || !enterable(n.hex)) continue;
-        isHead.add(n.hex);
-        heads.push(n.hex);
+        if (walked.has(n.hex) || !board.side(roadQueue[i], n.hex)?.road || crossing(roadQueue[i], n.hex).blocked || !enterable(n.hex)) continue;
+        walked.add(n.hex);
         roadQueue.push(n.hex);
         road.set(n.hex, roadQueue[i]);
+        if (!isHead.has(n.hex)) {
+          isHead.add(n.hex);
+          heads.push(n.hex);
+        }
       }
     for (const h of heads) next.set(h, null);
 
@@ -289,8 +295,11 @@ export function createSupply({ board, unit, garrisonAt }: SupplyData): SupplyRul
       const map = supplyMap(hypothetical(state, side, hex), side);
       const path = pathIn(map, hex);
       if (!path) return null;
+      // A map-edge head needs no route, even on the road to an exit (1201 next to 1301).
+      const head = path[path.length - 1];
       const route: string[] = [];
-      for (let h = map.road.get(path[path.length - 1]) ?? null; h !== null; h = map.road.get(h) ?? null) route.push(h);
+      if (board.hex(head).mapEdge !== side)
+        for (let h = map.road.get(head) ?? null; h !== null; h = map.road.get(h) ?? null) route.push(h);
       return { path, route };
     },
     whyNoSupply,

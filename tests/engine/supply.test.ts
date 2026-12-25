@@ -7,7 +7,7 @@ import { createBoard } from "../../src/engine/board";
 import { createEngine } from "../../src/engine/engine";
 import { createSupply } from "../../src/engine/supply";
 import { emptyState, type GameEvent, type GameState, type SupplyMarker } from "../../src/engine/types";
-import { terrain } from "./real-map";
+import { board as realBoard, terrain } from "./real-map";
 import { msg } from "../../src/i18n/message";
 import { expectMessage } from "../i18n/expect-message";
 
@@ -147,6 +147,26 @@ describe("13.1 Tracing supply", () => {
     // The road path does not enter an enemy ZOC (Soviet unit in 0505) without a friendly unit.
     const cut = setup({ units: [ger("g"), sov("s")], at: { g: "0410", s: "0505" }, open: ["0505"], hexes: exit, sides: roads });
     expect(cut.supply.canTraceSupply(cut.state, "g")).toBe(false);
+  });
+
+  it("supply heads: the road may run through other friendly map-edge hexes before it turns inland (issue #2)", () => {
+    // As exit 1301 > 1201 > 1202 on the map: the road leaves the map at 0401 and runs through
+    // 0402, a map-edge hex without a road exit, before going on.
+    const roads: [string, string, Partial<SideData>][] = [];
+    for (let r = 1; r < 9; r++) roads.push([`040${r}`, `040${r + 1}`, { road: true }]);
+    const hexes = { "0401": { mapEdge: "soviet" as const, edgeRoad: true }, "0402": { mapEdge: "soviet" as const } };
+    const { supply, state } = setup({ units: [sov("s")], at: { s: "0410" }, hexes, sides: roads });
+    expect(supply.canTraceSupply(state, "s")).toBe(true);
+    expect(supply.supplyLine(state, "soviet", "0410")).toEqual({
+      path: ["0410", "0409"], route: ["0408", "0407", "0406", "0405", "0404", "0403", "0402", "0401"],
+    });
+    // The map-edge hex is a head of its own: no route.
+    expect(supply.supplyLine(state, "soviet", "0402")).toEqual({ path: ["0402"], route: [] });
+  });
+
+  it("supply heads on the map: the road leaving at 1301 goes on through 1201 to 1202 (issue #2)", () => {
+    const supply = createSupply({ board: realBoard, unit: () => undefined, garrisonAt: () => false });
+    expect(supply.supplyLine({ ...emptyState(), turn: 4 }, "soviet", "1202")).toEqual({ path: ["1202"], route: ["1201", "1301"] });
   });
 
   it("supply to an enemy-occupied hex: a friendly unit imagined there instead, its ZOC gone", () => {

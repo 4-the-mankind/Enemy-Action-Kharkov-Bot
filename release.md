@@ -5,6 +5,7 @@
 ### Fixes
 
 - **Garrisons:** a Soviet garrison now goes by itself when one of your units next to it attacks without moving, when you name your card's activation for a Soviet Reinforce Battle, or when the app can tell that a whole corps is active (two of its units that moved or attacked started more than 6 hexes apart). A unit that moves next to a garrison and then attacks does not remove it. Remove a garrison by hand only for a unit activated next to it that neither moves nor attacks.
+- **Supply along a map edge:** a road that runs along a friendly map edge before turning inland now carries supply all the way, as from the exit at 1301 through 1201 and 1202, or from 1923 through 2022 and 2122. Before, supply stopped at the first map-edge hex: units along such a road could be marked Out of Supply, and Soviet garrisons that needed that supply were not placed.
 - **Soviet Forward Support:** the second Forward Support marker is now placed next to the Soviet support line, like the first one, and no longer up to six hexes beyond it.
 - **Combat sheet, Attacker Command chits:** when Soviet Intelligence applies, the line now says that Intelligence sets the command value (5 for a Soviet attack, 1 for yours) and shows the Soviet card's own value beside it, instead of presenting the 5 as the card's value.
 
