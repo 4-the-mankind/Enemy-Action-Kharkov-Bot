@@ -47,6 +47,11 @@ export interface SupplyRules {
   whyNoSupply(state: GameState, side: Side, hex: string): Message | null;
   /** 13.51, 13.53: the hex is in Soviet support. */
   inSovietSupport(state: GameState, hex: string): boolean;
+  /**
+   * 13.51: the hex is in the Soviet support zone, east of the support line in use (every hex
+   * before GT 5); the hexes a Forward Support marker puts in support are not part of it (Q160).
+   */
+  inSupportZone(state: GameState, hex: string): boolean;
   /** 13.51: the Soviet support line in use, or null when every hex is in support (GT 1-4). */
   supportLine(state: GameState): SupportLine | null;
   /** 9.8: the line in use, or null when the entire map is within the limit (GT 1-5). */
@@ -251,7 +256,12 @@ export function createSupply({ board, unit, garrisonAt }: SupplyData): SupplyRul
     if (state.turn < 5) return true; // 13.5: prior to GT 5, all hexes are in support
     // 13.53: within five hexes of a Forward Support marker, through any terrain and units.
     if (state.forwardSupport?.some((m) => board.hexCount(m, hex) <= FORWARD_SUPPORT_RANGE)) return true;
-    return board.lineSide(supportLine(state) === "west" ? "lineWest" : "lineArtillery", hex) === "east";
+    return inSupportZone(state, hex);
+  }
+
+  function inSupportZone(state: GameState, hex: string): boolean {
+    const line = supportLine(state);
+    return !line || board.lineSide(line === "west" ? "lineWest" : "lineArtillery", hex) === "east";
   }
 
   function supportLine(state: GameState): SupportLine | null {
@@ -285,6 +295,7 @@ export function createSupply({ board, unit, garrisonAt }: SupplyData): SupplyRul
     },
     whyNoSupply,
     inSovietSupport,
+    inSupportZone,
     supportLine,
     operationalLimit,
     beyondOperationalLimit(state, front, hex) {

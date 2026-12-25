@@ -279,14 +279,19 @@ export function createSovietCards({ cards, board, movement, unit, rules, activat
     };
   }
 
-  /** Forward Support (13.53): outside of but adjacent to the support zone, putting the most supplied unsupported units in support. */
+  /**
+   * Forward Support (13.53): outside of but adjacent to the support zone, putting the most
+   * supplied unsupported units in support. The zone is the line's (13.51, Q160): a marker
+   * already placed widens the units' support, not the zone the next one must touch.
+   */
   function forwardSupport(state: GameState): Outcome {
     const markers = state.forwardSupport ?? [];
     if (markers.length >= MAX_FORWARD_SUPPORT) return msg("cards.forwardSupport.both");
     if (!piles(state).drawPile.length) return msg("cards.pileEmpty");
+    const zone = new Set(board.hexes.filter((h) => rules.inSupportZone(state, h)));
     const support = new Set(board.hexes.filter((h) => rules.inSovietSupport(state, h)));
     const units = sovietIds(state).filter((id) => onMap(state, id) && supplied(state, id) && !support.has(state.units[id].at));
-    const options = board.hexes.filter((h) => !support.has(h) && board.neighbors(h).some((n) => support.has(n.hex)))
+    const options = board.hexes.filter((h) => !zone.has(h) && board.neighbors(h).some((n) => zone.has(n.hex)))
       .map((hex) => ({ hex, units: units.filter((id) => board.hexCount(hex, state.units[id].at) <= 5) }));
     const south = (h: string) => board.compass(h).south, west = (h: string) => board.compass(h).west;
     // a) most supplied unsupported units put in support; b) southernmost; c) westernmost.

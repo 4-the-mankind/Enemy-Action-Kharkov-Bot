@@ -232,6 +232,24 @@ describe("Events (8.11)", () => {
     expectMessage(checked(impulse(withPile(["e13", "e01", "e02", "e03"], 5)).events)[0].reason, "cards.forwardSupport.fewer");
   });
 
+  it("Forward Support: the second marker touches the support line too, not the hexes the first one supports (13.51, Q160, issue #2)", () => {
+    const pile = ["e13", "e01", "e02", "e03"];
+    const first = impulse(move(withPile(pile, 5), ["sov_A12-3rdT_mech", "sov_B12-3rdT_armor"], "1017")).state;
+    expect(first.forwardSupport).toEqual(["1515"]);
+    const units = ["sov_48G-3rdT_infantry", "sov_25G-3rdT_infantry"];
+    // In 1521, next to the hexes 1515 puts in support but six hexes from any hex touching the line: no second marker.
+    const deep = impulse(withPile(pile, 5, move(first, units, "1521")));
+    expectMessage(checked(deep.events).find((c) => c.card === "e13")!.reason, "cards.forwardSupport.fewer", { count: 0 });
+    expect(deep.state.forwardSupport).toEqual(["1515"]);
+    // In 0617, two hexes from the line: the second marker goes next to the line, within five hexes of them.
+    const near = impulse(withPile(pile, 5, move(first, units, "0617")));
+    const second = near.state.forwardSupport![1];
+    const zone = (h: string) => engine.rules.inSupportZone(near.state, h);
+    expect(zone(second)).toBe(false);
+    expect(board.neighbors(second).some((n) => zone(n.hex))).toBe(true);
+    expect(board.hexCount(second, "0617")).toBeLessThanOrEqual(5);
+  });
+
   it("Hitler Distracts: a reminder for the player, dismissed when done", () => {
     const { state } = impulse(withPile(["e18"], 6));
     const r = state.reminders![0];
