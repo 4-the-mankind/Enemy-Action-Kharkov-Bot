@@ -23,11 +23,21 @@ Argument : le numéro de page de l'exemple (ex. `/golden-test p41`). Suivre `CLA
 
 ## 3. Hors de l'image (décisions du dev, 2026-10-19)
 
-Ce qui n'est pas sur l'image **n'existe pas**. Une carte réduite à la zone du schéma est pire (ravitaillement, distances) : garder la vraie carte. Mais le bot cherche sur toute la carte, d'où :
+Ce qui n'est pas sur l'image **n'existe pas**. **D'abord la vraie carte**, avec les conventions ci-dessous ; la carte réduite au schéma n'est qu'un secours (§3 bis). Le bot cherche sur toute la carte, d'où :
 
 - **Exemples où le bot décide** (mouvement, attaques, réserves, retraits) : toute case VP hors vue est soviétique et tenue par des unités du **front inactif**, 2 steps (3 à Kharkov 0912) — `heldVpHexes(inView, taken, inactive)`.
 - **Sinon** (mouvement allemand, garnisons) : pas d'unités qui tiendraient ces cases (elles seraient proximate). Les rendre soviétiques sans unité si le ravitaillement soviétique en dépend (13.1 : une town/city allemande coupe les routes) — `vpHexesOutOf(inView)` dans `sovietTowns` (Q110), ou les laisser telles quelles.
 - Une case en bord d'image dont le résultat dépend du hors-vue : ne pas la vérifier, avec un commentaire (Q109). Ne jamais inventer un pion sans l'accord du dev.
+
+## 3 bis. Secours : la mini-carte (Q161, Q162, 2026-12-25)
+
+Seulement si l'exemple **ne colle pas avec le livret sur la vraie carte** (§3 appliqué) :
+
+- Rejouer l'exemple sur la carte réduite au cadre du schéma : `frameEngine(colonnes, rangées)`, cadre = cases dont le numéro est visible, même en partie. Hors du cadre, rien n'existe : ni unités, ni cases VP, ni routes, ni bords. Donc ni `heldVpHexes` ni `vpHexesOutOf`.
+- Le livret suppose le ravitaillement soviétique : `frameEngine` compte chaque case du cadre (sauf le vrai bord allemand) comme bord de carte soviétique **pour les règles de ravitaillement seulement** ; le mouvement lit le vrai bord (9.3 Nearly Surrounded, 9.22 méthode 6 b).
+- Limite : un repère que le texte place hors du schéma (« not shown » : l'objectif en Pavlograd en p18) ou une zone imprimée hors du cadre (le Soviet support en p19) n'existe pas sur la mini-carte. Le secours ne convient pas : poser la question.
+- Si la mini-carte ne colle pas non plus : question au dev (§5).
+- Cas d'usage : p44, après la correction des supply heads (une route allemande hors vue ravitaillait 2014).
 
 ## 4. Lancer le moteur
 
@@ -46,13 +56,13 @@ Pour reprendre une activation après ses attaques : toutes les cases allemandes 
 - Pour chaque écart avec le livret, trouver la cause avant de proposer quoi que ce soit :
   1. **erreur de lecture** de l'image → corriger et revérifier ;
   2. **erreur de carte** (`data/map-hexes.json`, `map-hexsides.json`) → question au dev, qui corrige souvent lui-même dans le Map painter ;
-  3. **effet du hors-vue** → appliquer §3 ou poser la question ;
+  3. **effet du hors-vue** → appliquer §3, puis le secours §3 bis, ou poser la question ;
   4. **livret approximatif** (explication contredite par une règle explicite, résultat identique) → question au dev ; jusqu'ici il a toujours gardé le moteur (Q103-Q105).
 - Un vrai bug du moteur se corrige dans une tâche à part, avec le go du dev.
 
 ## 6. Écrire le test
 
-- Un `describe("Booklet example pN: … (règle, reference test)")` dans `tests/engine/booklet-examples.test.ts`, avec les aides `position`, `heldVpHexes`, `vpHexesOutOf`, `traceOf`.
+- Un `describe("Booklet example pN: … (règle, reference test)")` dans `tests/engine/booklet-examples.test.ts`, avec les aides `position`, `heldVpHexes`, `vpHexesOutOf`, `traceOf` (et `frameEngine` pour le secours §3 bis).
 - Vérifier le résultat **et** sa justification : destinations et ordre, méthode, préférence ou départage qui tranche (`steps.at(-1)`), raisons des refus avec `msg(clé)` (jamais la formulation).
 - Chaque hypothèse ou écart accepté : commentaire citant la question (`// Q105: …`).
 - Lancer toute la suite et `npx tsc --noEmit -p .` (préfixe `source ~/.nvm/nvm.sh &&`).

@@ -1,13 +1,15 @@
 // Booklet examples as reference tests (task 4.8): each position is the booklet diagram, built
 // here on the real map. Off the diagram nothing exists, but the VP hexes out of view are held
-// (heldVpHexes) or taken as Soviet (p18, Q102) so that the bot sees what the booklet sees. p44 is
-// played on a map cut to the diagram's frame (frameEngine, Q161).
+// (heldVpHexes) or taken as Soviet (p18, Q102) so that the bot sees what the booklet sees. The real
+// map comes first; a map cut to the diagram's frame (frameEngine) is the fallback for an example
+// that does not match on it (Q162): p44 (Q161).
 import { describe, expect, it } from "vitest";
 import { hexId } from "../../src/core/geometry";
 import { parseMapHexes } from "../../src/core/map-hexes";
 import { parseUnits } from "../../src/core/units";
 import { createBoard } from "../../src/engine/board";
 import { createEngine } from "../../src/engine/engine";
+import { provisionalRules } from "../../src/engine/pending";
 import { emptyState, type GameEvent, type GameState, type SovietActivation, type UnitState } from "../../src/engine/types";
 import { msg } from "../../src/i18n/message";
 import { board, grid, json, realMap, sideData, terrain } from "./real-map";
@@ -48,21 +50,25 @@ function heldVpHexes(inView: string[], taken: string[], inactive: "voronezh" | "
 }
 
 /**
- * A diagram read as a map of its own (Q161, dev): the hexes out of its frame do not exist, so
- * nothing out of view traces supply, is proximate or blocks a trace. The booklet takes Soviet
- * supply for granted (none of its refusals names it): every hex of the frame but the real
- * German map edge counts as a Soviet map-edge hex (13.1 Friendly Map Edges).
+ * A diagram read as a map of its own (Q161, dev), the fallback of Q162: the hexes out of its frame
+ * do not exist, so nothing out of view traces supply, is proximate or blocks a trace. The booklet
+ * takes Soviet supply for granted (none of its refusals names it): for the supply rules only,
+ * every hex of the frame but the real German map edge counts as a Soviet map-edge hex (13.1
+ * Friendly Map Edges). Movement reads the real map edge (9.3 Nearly Surrounded, 9.22 method 6 b).
  */
 function frameEngine(cols: [number, number], rows: [number, number]) {
   const raw = json("data/map-hexes.json");
   const inFrame = (col: number, row: number) => col >= cols[0] && col <= cols[1] && row >= rows[0] && row <= rows[1];
-  const hexes: Record<string, object> = {};
+  const plain: Record<string, object> = {}, supplied: Record<string, object> = {};
   for (let col = 1; col <= grid.cols; col++)
     for (let row = 1; row <= grid.rows; row++) {
       const id = hexId(col, row), h = raw.hexes[id] ?? {};
-      hexes[id] = !inFrame(col, row) ? { ...h, playable: false } : h.mapEdge === "german" ? h : { ...h, mapEdge: "soviet" };
+      plain[id] = inFrame(col, row) ? h : { ...h, playable: false };
+      supplied[id] = !inFrame(col, row) ? { ...h, playable: false } : h.mapEdge === "german" ? h : { ...h, mapEdge: "soviet" };
     }
-  return createEngine({ units, board: createBoard({ grid, hexData: parseMapHexes({ ...raw, hexes }), sideData }), terrain });
+  const frame = (hexes: Record<string, object>) => createBoard({ grid, hexData: parseMapHexes({ ...raw, hexes }), sideData });
+  const byId = new Map(units.map((u) => [u.id, u]));
+  return createEngine({ units, board: frame(plain), terrain, rules: provisionalRules(frame(supplied), (id) => byId.get(id)) });
 }
 
 /** The units of a diagram, on their front face unless `faces` says otherwise, and the state around them. */
