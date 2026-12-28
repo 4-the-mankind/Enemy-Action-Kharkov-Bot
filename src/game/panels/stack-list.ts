@@ -4,7 +4,7 @@
 // the arrows of a row move that counter one level up or down the stack.
 import { faceImage } from "../data/game-data";
 import { holdToDrag, type DragController } from "../drag";
-import { HOLD_MS } from "../map/map-view";
+import { DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS } from "../map/map-view";
 import type { GameSession } from "../state/session";
 import type { Selection } from "../state/selection";
 import type { CounterMenu } from "./counter-menu";
@@ -33,6 +33,18 @@ function garrisonBox(session: GameSession, hexId: string, pinned: boolean): HTML
 }
 
 export function stackRenderer(session: GameSession, selection: Selection, drag: DragController, menu: CounterMenu): StackRenderer {
+  /** Touch screens (Q163): the last finger tap on a row (the rows are drawn again after it), for a double tap. */
+  let lastTap: { id: string; time: number; clientX: number; clientY: number } | null = null;
+  /** A row tapped: its counter in or out of the selection; a finger's second tap toggles it back and opens its menu. */
+  const tapRow = (id: string, e: PointerEvent) => {
+    selection.toggle(id);
+    if (e.pointerType !== "touch") { lastTap = null; return; }
+    if (lastTap?.id === id && e.timeStamp - lastTap.time <= DOUBLE_TAP_MS &&
+      Math.hypot(e.clientX - lastTap.clientX, e.clientY - lastTap.clientY) <= DOUBLE_TAP_PX) {
+      lastTap = null;
+      menu.open(id, e);
+    } else lastTap = { id, time: e.timeStamp, clientX: e.clientX, clientY: e.clientY };
+  };
   return (hexId, pinned) => {
     const state = session.state, engine = session.engine;
     const ids = state.order.filter((id) => state.units[id].at === hexId).reverse();
@@ -67,7 +79,7 @@ export function stackRenderer(session: GameSession, selection: Selection, drag: 
         li.setAttribute("role", "checkbox");
         li.setAttribute("aria-checked", String(selected));
         // A drag carries the selected counters of this hex only (the selection may span hexes, task 5.1b).
-        holdToDrag(li, HOLD_MS, (at) => drag.begin(selection.has(id) ? selection.list().filter((x) => ids.includes(x)) : [id], at), () => selection.toggle(id));
+        holdToDrag(li, HOLD_MS, (at) => drag.begin(selection.has(id) ? selection.list().filter((x) => ids.includes(x)) : [id], at), (e) => tapRow(id, e));
       }
       li.querySelectorAll<HTMLButtonElement>("[data-restack]").forEach((b) => {
         // Not a press on the row: no selection toggle, no drag.

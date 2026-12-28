@@ -1,4 +1,4 @@
-// Counter context menu (L, §3bis), on a right-click on a counter of the map or a row of the
+// Counter context menu (L, §3bis), on a right-click (a double tap on a touch screen, Q163) on a counter of the map or a row of the
 // inspector stack: Remove step (the counter flips), Eliminate (last step only), Dispersed
 // marker on or off, Improved Position of its hex (14.2; greyed where 14.22 forbids one), supply marker (13.2: Air Resupply
 // 13.4, corrections; task 4.3b). Outside combat it is a manual correction; it also records

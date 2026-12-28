@@ -24,9 +24,14 @@ const CLICK_SLOP = 4;
 const WHEEL_ZOOM = 0.0015, PINCH_WHEEL_ZOOM = 0.0075;
 /** Press time (ms) on a counter before it is lifted for a drag (D17): a shorter press is a click. */
 export const HOLD_MS = 250;
+/** Touch screens (Q163): two taps at most this far apart in time (ms) and space (px) are a double tap. */
+export const DOUBLE_TAP_MS = 300, DOUBLE_TAP_PX = 20;
 
-/** What a click landed on besides the hex: a counter (data-unit), whether Ctrl/Cmd was held, and Shift. */
-export interface ClickInfo { unit: string | null; toggle: boolean; shift: boolean }
+/**
+ * What a click landed on besides the hex: a counter (data-unit), whether Ctrl/Cmd was held, Shift,
+ * and whether it was a finger tap (touch screen), not the mouse.
+ */
+export interface ClickInfo { unit: string | null; toggle: boolean; shift: boolean; touch: boolean }
 
 export interface MapViewEvents {
   hover?: (target: PointerTarget | null) => void;
@@ -35,6 +40,11 @@ export interface MapViewEvents {
   lift?: (unit: string, at: { clientX: number; clientY: number }) => void;
   /** Right-click without panning, on a counter or beside: the context menu (L) of the counter, and of the hex (task 5.1b). */
   menu?: (unit: string | null, at: { clientX: number; clientY: number }, hex: string | null) => void;
+  /**
+   * Touch screens only (Q163): the second tap of a double tap, the first one already sent as a click.
+   * True if it was taken (the context menu instead of the right-click); false sends it as a click too.
+   */
+  doubleTap?: (unit: string | null, at: { clientX: number; clientY: number }, hex: string) => boolean;
 }
 
 export class MapView {
@@ -160,10 +170,13 @@ export class MapView {
 
   /**
    * Wheel = zoom; drag (any button) = pan; a press without travel = click; a counter held still = lift;
-   * two fingers = pinch zoom around their midpoint, panning with it.
+   * two fingers = pinch zoom around their midpoint, panning with it; a finger's double tap = the
+   * right-click (Q163, the mouse never makes one).
    */
   private wireNavigation() {
     const vp = this.viewport;
+    /** The last finger tap sent as a click, waiting for a second one to make a double tap. */
+    let lastTap: { time: number; clientX: number; clientY: number } | null = null;
     vp.addEventListener("wheel", (e) => {
       e.preventDefault();
       this.zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? PINCH_WHEEL_ZOOM : WHEEL_ZOOM)), e);
@@ -192,6 +205,7 @@ export class MapView {
         try { vp.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
         const ids = [...pointers.keys()] as [number, number];
         pinch = { ids, ...spread(ids[0], ids[1]) };
+        lastTap = null;
         this.userMoved = true;
         vp.classList.add("panning");
         return;
@@ -232,6 +246,7 @@ export class MapView {
         if (!drag.moved && Math.abs(dx) + Math.abs(dy) > CLICK_SLOP) {
           drag.moved = true;
           clearTimeout(drag.hold);
+          lastTap = null;
           this.userMoved = true;
           vp.classList.add("panning");
         }
@@ -267,7 +282,18 @@ export class MapView {
       if (drag) clearTimeout(drag.hold);
       if (drag && !drag.moved && e.button === 0) {
         const t = this.targetAt(e.clientX, e.clientY);
-        if (t) this.events.click?.(t, { unit: drag.unit, toggle: e.ctrlKey || e.metaKey, shift: e.shiftKey });
+        const touch = e.pointerType === "touch";
+        if (t && touch && lastTap && e.timeStamp - lastTap.time <= DOUBLE_TAP_MS &&
+          Math.hypot(e.clientX - lastTap.clientX, e.clientY - lastTap.clientY) <= DOUBLE_TAP_PX) {
+          // A third tap starts afresh.
+          lastTap = null;
+          if (this.events.doubleTap?.(drag.unit, e, t.hex.id)) {
+            drag = null;
+            vp.classList.remove("panning");
+            return;
+          }
+        } else lastTap = t && touch ? { time: e.timeStamp, clientX: e.clientX, clientY: e.clientY } : null;
+        if (t) this.events.click?.(t, { unit: drag.unit, toggle: e.ctrlKey || e.metaKey, shift: e.shiftKey, touch });
       }
       if (drag && !drag.moved && e.button === 2) {
         const t = this.targetAt(e.clientX, e.clientY);

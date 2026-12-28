@@ -59,7 +59,7 @@ async function init() {
 
   let inspector: ReturnType<typeof mountInspector> | null = null;
   // Map clicks and lifts need the session, created once the data is loaded.
-  let onClick: Pick<MapViewEvents, "click" | "lift" | "menu"> = {};
+  let onClick: Pick<MapViewEvents, "click" | "lift" | "menu" | "doubleTap"> = {};
   // The supply line of the hovered hex (or the pinned one) comes forward (4.3b).
   let hovered: string | null = null, focusSupply = () => {};
   const view = new MapView($("viewport"), {
@@ -67,6 +67,7 @@ async function init() {
     click: (t, info) => onClick.click?.(t, info),
     lift: (unit, at) => onClick.lift?.(unit, at),
     menu: (unit, at, hex) => onClick.menu?.(unit, at, hex),
+    doubleTap: (unit, at, hex) => onClick.doubleTap?.(unit, at, hex) ?? false,
   });
 
   let loaded, game;
@@ -188,11 +189,14 @@ async function init() {
   // counter, Shift+click its whole stack, on any hex (the attackers of an attack, task 5.1b);
   // elsewhere, the inspector pins or releases the target as before.
   const stackOf = (hex: string) => session.state.order.filter((id) => session.state.units[id]?.at === hex);
+  /** Touch screens (Q163): the selection before the last finger tap, put back if a second tap makes it a double tap. */
+  let beforeTap: string[] | null = null;
   onClick = {
     click: (t, info) => {
+      beforeTap = info.touch ? selection.list() : null;
       secretOptions.tap(t.hex.id);
       // The combat sheet asks for the hex of a Kampfgruppe marker (Q62).
-      if (combatPanel.mapClick(t.hex.id)) return;
+      if (combatPanel.mapClick(t.hex.id)) { beforeTap = null; return; }
       const locked = !!session.engine.locked(session.state);
       // Shift+click on a hex, on a counter or beside: its whole stack in or out of the selection.
       const stack = stackOf(t.hex.id);
@@ -218,6 +222,17 @@ async function init() {
       drag.begin(here.length ? here : [unit], at);
     },
     menu: (unit, at, hex) => menu.open(unit, at, hex),
+    // A finger's double tap = the right-click (Q163): the first tap is undone (selection put back,
+    // hex pinned), then the counter menu opens. Before Start the taps stay taps (ten on 0101 open
+    // the secret options), and while the combat sheet waits for a hex.
+    doubleTap: (unit, at, hex) => {
+      if (!beforeTap || !session.state.started) return false;
+      selection.set(beforeTap);
+      beforeTap = null;
+      insp.pinHex(hex);
+      menu.open(unit, at, hex);
+      return true;
+    },
   };
   units.render(session.state);
   document.body.classList.toggle("game-locked", !!session.engine.locked(session.state));
