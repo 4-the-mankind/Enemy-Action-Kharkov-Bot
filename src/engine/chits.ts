@@ -23,6 +23,7 @@ export interface ChitFacts {
   flank: boolean;
   /** Chits drawn in all (Large Attack). */
   drawn: number;
+  /** The defender occupies an IP; the situation holds in a Soviet attack only (Q164). */
   ipCrossfire: boolean;
   oneHex: boolean;
   armor: { attacker: boolean; defender: boolean };
@@ -57,7 +58,7 @@ export function holds(c: ChitCondition, f: ChitFacts): boolean | null {
     case "dispersedOrUnsupplied": return f.dispersedOrUnsupplied;
     case "flank": return f.flank;
     case "large": return largeAttack(f);
-    case "ipCrossfire": return f.ipCrossfire;
+    case "ipCrossfire": return possible(c, f) && f.ipCrossfire;
     case "oneHex": return f.oneHex;
     case "onlyArmor": return f.armor[c.side] && !f.armor[c.side === "attacker" ? "defender" : "attacker"];
     case "commandValue": return f.commandValue === null ? null : c.values.includes(f.commandValue);
@@ -67,8 +68,12 @@ export function holds(c: ChitCondition, f: ChitFacts): boolean | null {
   }
 }
 
-/** Not Supported only exists from game-turn 5, Attack in a Soviet attack, Defender in a German one (12.41). */
+/**
+ * Not Supported only exists from game-turn 5, Attack in a Soviet attack, Defender in a German one (12.41).
+ * IP Crossfire only exists in a Soviet attack: German defenders in an IP (official corrections, 21 Aug 2022; Q164).
+ */
 function possible(c: ChitCondition, f: ChitFacts): boolean {
+  if (c.type === "ipCrossfire") return f.kind === "sovietAttack";
   if (c.type !== "notSupported") return true;
   return f.turn >= 5 && (c.what === "soviets" || (c.what === "attack") === (f.kind === "sovietAttack"));
 }
@@ -158,7 +163,8 @@ export function situationText(c: ChitCondition, f: ChitFacts): Message {
 
 /**
  * The sheet's list (12.41): each condition on the chits, and whether it holds. Conditions that
- * cannot hold in this combat (Not Supported before game-turn 5, or on the other side) are left
+ * cannot hold in this combat (Not Supported before game-turn 5, or on the other side; IP Crossfire
+ * in a German attack) are left
  * out; while the engine does not know your card, the command values make one line, to check.
  */
 export function situations(f: ChitFacts, chits: readonly CombatChit[] = COMBAT_CHITS): { text: Message; applies: boolean }[] {

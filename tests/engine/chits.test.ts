@@ -60,6 +60,18 @@ describe("Combat chit situations (12.41)", () => {
     expect(holds({ type: "notSupported", what: "defender" }, { ...g, turn: 4 })).toBe(false);
   });
 
+  it("IP Crossfire: German defenders in an IP only, in a Soviet attack (official corrections 21 Aug 2022, Q164)", () => {
+    // Chit 41: I.P. Crossfire or Attack not Supported G-1 S1 / Dispersed Unsupplied (P) A-1 D1.
+    const soviet = facts({ kind: "sovietAttack", ipCrossfire: true }), german = facts({ ipCrossfire: true });
+    expect(holds({ type: "ipCrossfire" }, soviet)).toBe(true);
+    expect(holds({ type: "ipCrossfire" }, german)).toBe(false);
+    expect(readChit(chit(41), soviet).kept).toBe("front");
+    expect(readChit(chit(41), german).kept).toBe("none");
+    // The back still applies both ways.
+    expect(readChit(chit(41), { ...german, dispersedOrUnsupplied: true }).kept).toBe("back");
+    expect(readChit(chit(41), facts({ kind: "sovietAttack", dispersedOrUnsupplied: true })).kept).toBe("back");
+  });
+
   it("command value: unknown while the engine does not know your card", () => {
     expect(holds({ type: "commandValue", values: [3, 4, 5] }, facts())).toBe(true);
     expect(holds({ type: "commandValue", values: [1] }, facts())).toBe(false);
@@ -127,6 +139,12 @@ describe("The combat sheet's list", () => {
     expect(keys(facts({ turn: 5 }))).toContain("combat.situation.notSupported.defender");
     expect(keys(facts({ turn: 5 }))).not.toContain("combat.situation.notSupported.attack");
     expect(keys(facts({ turn: 5 }))).toContain("combat.situation.notSupported.soviets");
+  });
+
+  it("IP Crossfire: listed in a Soviet attack only (Q164)", () => {
+    const keys = (f: ChitFacts) => situations(f).map((s) => s.text.key);
+    expect(keys(facts({ ipCrossfire: true }))).not.toContain("combat.situation.ipCrossfire");
+    expect(keys(facts({ kind: "sovietAttack" }))).toContain("combat.situation.ipCrossfire");
   });
 
   it("your card unknown: one line for the command values, to check", () => {

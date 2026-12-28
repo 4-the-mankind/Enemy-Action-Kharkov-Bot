@@ -6,6 +6,10 @@
 
 - **Touch screens:** double tap a counter, a hex or a row of the stack list to open its menu, as with a right-click (attack, remove a step, garrisons…). The first tap's selection is kept, so you can select your attackers, then double tap the Soviet hex to attack.
 
+### Fixes
+
+- **Combat chit 41, IP crossfire:** the front of chit 41 no longer applies when you attack Soviet units in an Improved Position. As the official corrections of 21 August 2022 say, IP crossfire only helps German units defending in an Improved Position against a Soviet attack.
+
 ## 0.5.0
 
 ### Fixes

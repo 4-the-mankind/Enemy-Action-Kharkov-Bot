@@ -1731,7 +1731,7 @@ When halving, total the strength of all affected units and then halve the total,
 
 **Large Attack** applies to a Soviet attack in which at least seven combat chits are drawn; and to a German attack in which at least six combat chits are drawn.
 
-**IP Crossfire** applies if the defender occupies an Improved Position.
+**IP Crossfire** applies if the defender occupies an Improved Position. **[Errata, official corrections 21 Aug 2022]** IP Crossfire applies only when the German defender occupies an improved position; it does not apply if a Soviet defender occupies an IP.
 
 **One-Hex Attack** applies if all the attacking units are in a single hex.
 
@@ -2768,3 +2768,9 @@ Official errata, also inserted inline as **[Errata]** at the end of the affected
 
 - **Soviet Activation Step 2, Method 3 Open Supply Line**: Applies on Game Turn 3 and after. (Rulebook 9.21 method 3 at L799 already reads [GT 3+].)
 - **Soviet Activation Step 3**, first bullet after chart should begin “Attack if ≥ 3:1 or ...” (Rulebook 9.4 at L1190 already reads “equal to or greater than 3:1”.)
+
+### Official corrections and clarifications (21 Aug 2022)
+
+Not on the errata sheet; given by the dev on 2026-12-28.
+
+- Page 35, **12.41 Combat Chit Situations, IP Crossfire**: applies only when the German defender occupies an improved position; it does not apply if a Soviet defender occupies an IP. (→ L1734)

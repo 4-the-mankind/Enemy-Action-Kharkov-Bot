@@ -2282,7 +2282,7 @@
       "dispersedOrUnsupplied": "all defending units are dispersed, out of supply or isolated",
       "flank": "the attackers occupy at least three hexes, or two hexes not adjacent to each other; never against a town or city",
       "large": "at least 7 chits drawn in a Soviet attack, 6 in a German attack",
-      "ipCrossfire": "the defender occupies an Improved Position",
+      "ipCrossfire": "a German defender occupies an Improved Position (Soviet attack only)",
       "oneHex": "all the attacking units are in a single hex",
       "onlyArmor": {
         "attacker": "only the attacker has armor (Tank Brigade and Panzer Battalion count)",
