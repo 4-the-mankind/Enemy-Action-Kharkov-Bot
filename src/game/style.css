@@ -127,6 +127,11 @@ kbd {
 .info-pop .tag-glyph.support .zone { fill: rgb(38 46 41 / 0.15); }
 .info-pop .tag-glyph.support .edge { stroke: var(--slip-ink); }
 [data-info][aria-expanded="true"] { outline: 2px solid var(--paper); outline-offset: 1px; }
+/* The printed text of a German combat tactic, beside the combat sheet (task 5.13, tactic-pop.ts):
+   a tooltip, except after a long press, when a touch on it closes it. */
+.tactic-pop { pointer-events: none; }
+.tactic-pop.held { pointer-events: auto; }
+.combat-sheet .tactics label[data-tactic-info] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 /* A tag cited by a log line or a "Why this move" step (Q88). */
 .tag-marks { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; vertical-align: middle; }
@@ -222,6 +227,13 @@ kbd {
 .map-svg .counter image { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55)); }
 body.game-locked .map-svg .counter { cursor: default; }
 .map-svg .counter.lifted { opacity: 0.25; }
+/* Status badges (task 5.14): round marker crops in the counter's top band; the white ring scales with the counter. */
+.map-svg .counter .badge { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)); }
+.map-svg .counter .badge image { filter: none; }
+.map-svg .counter .badge-ring { fill: none; stroke: #fff; stroke-width: 3.5; vector-effect: none; }
+/* The top counter's numbered badge: units under it that carry a marker. */
+.map-svg .counter .badge-count { fill: #26302a; stroke: #fff; stroke-width: 3.5; vector-effect: none; }
+.map-svg .counter .badge-count-text { fill: #fff; font: 800 24px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
 /* Selection: a ring on the very edge of the selected counter. */
 .map-svg .sel-ring { fill: none; stroke: none; }
 .map-svg .counter.selected .sel-ring { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9)); }
@@ -289,6 +301,15 @@ body.game-locked .inspector.pinned .stack li:hover { background: transparent; }
 .stack li.selected { background: rgb(38 46 41 / 0.14); }
 .stack li.lifted { opacity: 0.4; }
 .stack img { width: 64px; height: 64px; border-radius: 3px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); pointer-events: none; }
+/* A row's counter and its status badges (Q169): the map badges at the image's scale, placed by stack-list.ts. */
+.stack .face { position: relative; flex: none; }
+.stack .face img { display: block; }
+.stack .face .badge {
+  position: absolute; aspect-ratio: 1; box-sizing: border-box;
+  border: 1.5px solid #fff; border-radius: 50%;
+  background-repeat: no-repeat; background-origin: border-box;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
 .stack .tick {
   width: 15px; height: 15px;
   display: grid; place-items: center;
@@ -813,7 +834,6 @@ body:not(.menu-open) .main-menu { display: none; }
 /* The German attack declared from the menu (task 5.1b, Q66): first, in bold, ruled off from the counter's entries. */
 .counter-menu .menu-attack { font-weight: 600; }
 .counter-menu .menu-rule { margin: 4px 0; border-top: 1px solid rgb(38 46 41 / 0.15); }
-.stack .tag { font-size: 0.75rem; padding: 0 5px; border: 1px solid currentColor; border-radius: 3px; opacity: 0.8; }
 
 /* ---------- Bot tab: deck, activation, orders, "Why this move" ---------- */
 

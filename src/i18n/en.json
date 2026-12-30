@@ -1168,11 +1168,6 @@
     "clearSelection": "Unselect the stack",
     "unitOf": "{{army}}, {{side}}",
     "steps": "{{count}} steps",
-    "dispersed": "Dispersed",
-    "oos": "OOS",
-    "oosTitle": "Out of Supply marker (13.2)",
-    "isolated": "Isolated",
-    "isolatedTitle": "Isolated marker (13.2)",
     "up": "Move {{unit}} up the stack",
     "down": "Move {{unit}} down the stack",
     "upTitle": "Up the stack",
@@ -1327,6 +1322,8 @@
     "hideUnits": "Hide units",
     "showUnits": "Show units",
     "improvedPosition": "Improved Position",
+    "markersBelow_one": "{{count}} more unit in this stack has markers.",
+    "markersBelow_other": "{{count}} more units in this stack have markers.",
     "garrison": "Soviet garrison"
   },
   "layers": {

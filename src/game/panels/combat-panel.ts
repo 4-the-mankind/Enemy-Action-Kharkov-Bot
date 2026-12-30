@@ -19,6 +19,7 @@ import { faceImage } from "../data/game-data";
 import type { CombatPlane } from "../map/combat-plane";
 import type { GameSession } from "../state/session";
 import { cardImage } from "./card-zoom";
+import { mountTacticPop, refreshTacticPop, tacticInfoAttrs } from "./tactic-pop";
 import { staticUrl } from "../../ui/static-url";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -51,6 +52,8 @@ export interface CombatPanel {
 
 export function mountCombatPanel(root: HTMLElement, session: GameSession, plane: CombatPlane): CombatPanel {
   const engine = session.engine;
+  // Task 5.13: your tactics describe themselves (hover, keyboard focus, long press).
+  mountTacticPop();
   /** What the player is choosing before sending it: reset when the combat moves on. */
   const fresh = (key: string, open: Set<number>) => ({
     key, tactics: new Set<GermanDefenseTactic>(), attackTactics: new Set<GermanAttackTactic>(), replacement: "hit" as string,
@@ -134,7 +137,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
     const sorted = [...GERMAN_DEFENSE_TACTICS].sort((a, b) => Number(!!v.tactics[a]) - Number(!!v.tactics[b]));
     const items = sorted.map((id) => {
       const lock = v.tactics[id];
-      return `<li class="${lock ? "wide" : ""}"><label class="${lock ? "off" : ""}"><input type="checkbox" data-tactic="${id}"${local.tactics.has(id) ? " checked" : ""}${lock ? " disabled" : ""}>` +
+      return `<li class="${lock ? "wide" : ""}"><label class="${lock ? "off" : ""}"${tacticInfoAttrs(id, "defense")}><input type="checkbox" data-tactic="${id}"${local.tactics.has(id) ? " checked" : ""}${lock ? " disabled" : ""}>` +
         `<span class="box"></span><span class="t-name">${t(`names.tactic.${id}`)}${lock ? `<small>${tx(lock)}</small>` : ""}</span></label></li>`;
     }).join("");
     const replacement = local.tactics.has("german-battlefield-replacements")
@@ -313,7 +316,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
     const sorted = [...GERMAN_ATTACK_TACTICS].sort((a, b) => Number(!!locks[a]) - Number(!!locks[b]));
     const items = sorted.map((id) => {
       const lock = locks[id];
-      return `<li class="${lock ? "wide" : ""}"><label class="${lock ? "off" : ""}"><input type="checkbox" data-attack-tactic="${id}"${local.attackTactics.has(id) ? " checked" : ""}${lock ? " disabled" : ""}>` +
+      return `<li class="${lock ? "wide" : ""}"><label class="${lock ? "off" : ""}"${tacticInfoAttrs(id, "attack")}><input type="checkbox" data-attack-tactic="${id}"${local.attackTactics.has(id) ? " checked" : ""}${lock ? " disabled" : ""}>` +
         `<span class="box"></span><span class="t-name">${t(`names.tactic.${id}`)}${lock ? `<small>${tx(lock)}</small>` : ""}</span></label></li>`;
     }).join("");
     const notes: string[] = [];
@@ -572,7 +575,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
 
   function render(state: GameState) {
     const c = state.combat;
-    if (!c) { root.innerHTML = `<p class="hint">${t("page.combatNone")}</p>`; reason = null; plane.previewKampfgruppe(null, 3); return; }
+    if (!c) { root.innerHTML = `<p class="hint">${t("page.combatNone")}</p>`; reason = null; plane.previewKampfgruppe(null, 3); refreshTacticPop(); return; }
     const key = `${c.kind}:${c.target}:${c.stage}`;
     const ids = STEPS[c.kind], cur = CURRENT[c.kind][c.stage];
     if (key !== local.key) {
@@ -632,6 +635,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         (german && !c.chitDraw && ["tactics", "activation", "chits", "hits"].includes(c.stage) ? `<button type="button" class="cancel-attack" data-cancel-attack>${t("combatSheet.germanAttack.cancel")}</button>` : "") +
         `<p class="combat-reason" role="status">${reason ? tx(reason) : ""}</p></footer>
     </div>`;
+    refreshTacticPop();
   }
 
   /** "1802, city, 2 VP" (named places by name). */

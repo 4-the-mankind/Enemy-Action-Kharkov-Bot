@@ -10,11 +10,26 @@ import type { Selection } from "../state/selection";
 import type { CounterMenu } from "./counter-menu";
 import type { StackRenderer } from "./inspector";
 import { supplyNote } from "./supply-note";
+import { BADGE, BADGE_FRAME, BADGE_MARGIN, BADGE_STEP, BADGE_Y, COUNTER, type StatusMarker, statusMarkers } from "../map/status-markers";
 import { sideName } from "../../engine/names";
 import { t } from "../../i18n/i18n";
 import { staticUrl } from "../../ui/static-url";
 
-const MARKER_TAG = { outOfSupply: ["stack.oos", "stack.oosTitle"], isolated: ["stack.isolated", "stack.isolatedTitle"] } as const;
+/** A share of the counter, as a CSS percentage. */
+const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+
+/**
+ * A row's status markers (Q169): the map badges on its counter image, at the same place and scale
+ * (status-markers.ts), in percent of the image. The background is placed so the marker's round symbol
+ * fills the badge (BADGE_FRAME): with an image 1/d of the badge, position p puts the image's point at p
+ * on the badge's point at p, hence p = (0.5 - c/d) / (1 - 1/d).
+ */
+function rowBadges(side: "german" | "soviet", marks: StatusMarker[]): string {
+  const f = BADGE_FRAME[side], at = (c: number) => pct((0.5 - c / f.d) / (1 - 1 / f.d));
+  return marks.map((m, i) => `<span class="badge" role="img" aria-label="${m.title}" title="${m.title}" style="` +
+    `left:${pct((BADGE_MARGIN + i * BADGE_STEP) / COUNTER)};top:${pct((BADGE_Y - BADGE / 2) / COUNTER)};width:${pct(BADGE / COUNTER)};` +
+    `background-image:url(${m.img});background-size:${pct(1 / f.d)};background-position:${at(f.cx)} ${at(f.cy)}"></span>`).join("");
+}
 
 /**
  * A garrisoned hex (15) holds no unit: the marker instead of the stack, and on a pinned hex
@@ -52,6 +67,7 @@ export function stackRenderer(session: GameSession, selection: Selection, drag: 
 
     // Before Start (locked) the stack is read only: no selection, no drag, no restack.
     const lock = engine.locked(state), selectable = pinned && !lock;
+    const ips = new Set(state.improvedPositions ?? []);
     const box = document.createElement("div");
     box.className = "stack";
     const all = ids.every((id) => selection.has(id));
@@ -66,11 +82,9 @@ export function stackRenderer(session: GameSession, selection: Selection, drag: 
       li.className = selected ? "selected" : "";
       li.dataset.unit = id;
       li.innerHTML = (selectable ? `<span class="tick" aria-hidden="true">${selected ? "✓" : ""}</span>` : "") +
-        `<img src="${faceImage(u, s.face)}" alt="">` +
+        `<span class="face"><img src="${faceImage(u, s.face)}" alt="">${rowBadges(u.side, statusMarkers(engine, state, id, ips))}</span>` +
         `<span class="stack-name">${u.designation}<small>${t("stack.unitOf", { army: u.armyOrCorps, side: sideName(u.side) })}</small></span>` +
         `<span class="pips" title="${t("stack.steps", { count: steps })}">${"<i></i>".repeat(steps)}</span>` +
-        (s.dispersed ? `<span class="tag">${t("stack.dispersed")}</span>` : "") +
-        (state.supply?.[id] ? `<span class="tag" title="${t(MARKER_TAG[state.supply[id]][1])}">${t(MARKER_TAG[state.supply[id]][0])}</span>` : "") +
         (arrows ? `<span class="restack">` +
           `<button type="button" data-restack="up" ${k === 0 ? "disabled" : ""} aria-label="${t("stack.up", { unit: u.designation })}" title="${t("stack.upTitle")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>` +
           `<button type="button" data-restack="down" ${k === ids.length - 1 ? "disabled" : ""} aria-label="${t("stack.down", { unit: u.designation })}" title="${t("stack.downTitle")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button></span>` : "");

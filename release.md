@@ -2,6 +2,11 @@
 
 ## 0.6.0-SNAPSHOT
 
+### Improvements
+
+- **Combat sheet, your tactics:** hover a German combat tactic (or hold your finger on it on a touch screen) to read its text from the Combat Tactics player aid, when you defend as when you attack.
+- **Status markers on counters:** Out of Supply, Isolated, Dispersed and Improved Position markers are now small round badges with a white edge, in a row along the top of the counter, so a unit shows all its markers at once. An Improved Position no longer hides an Out of Supply or Isolated marker. On a stack, the top counter adds a numbered badge: how many units under it carry markers. The stack list shows the same badges on each counter's picture, Improved Position included, so a unit's name no longer gets squeezed out by its markers; hover a badge to read its name.
+
 ## 0.5.1
 
 ### Improvements
