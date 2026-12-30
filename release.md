@@ -1,6 +1,6 @@
 # Release notes
 
-## 0.6.0-SNAPSHOT
+## 0.5.2
 
 ### Improvements
 
