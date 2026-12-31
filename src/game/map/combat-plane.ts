@@ -15,8 +15,11 @@ import { pointsAttr } from "./layers/layer";
 import type { MapView } from "./map-view";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-/** Q176: when the bot attacks, the hexes within this distance of the hex attacked fill the map. */
-const FOCUS_RADIUS = 2;
+/**
+ * Q176: when the bot attacks, the hexes within this distance of the hex attacked fill the map:
+ * 9 hexes high, the hex attacked included.
+ */
+const FOCUS_RADIUS = 4;
 
 /** The pastel stroke: edges displaced by noise, then a grain mask (the paper showing through). */
 const PASTEL_FILTER = `<filter id="pastel" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
