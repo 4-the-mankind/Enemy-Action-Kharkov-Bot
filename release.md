@@ -13,6 +13,7 @@
 
 ### Fixes
 
+- **Right-click menu on the map:** the browser's own context menu no longer opens on top of the game's menu when you right-click a counter low on the map, for example to attack a Soviet unit.
 - **Units panel, Reduced counters:** a 3-step unit down to its last step no longer shows its R counter in Reduced counters, since that counter is the one on the map.
 
 ## 0.5.2

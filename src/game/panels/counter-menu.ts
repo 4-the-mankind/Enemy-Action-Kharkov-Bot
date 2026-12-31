@@ -33,6 +33,9 @@ export function createCounterMenu(session: GameSession, deps: CounterMenuDeps): 
   menu.setAttribute("role", "menu");
   menu.hidden = true;
   document.body.append(menu);
+  // The map opens this menu when the right button is released; Windows then sends the browser's own
+  // context menu to whatever lies under the pointer, which is this menu when it was shifted to fit the window.
+  menu.addEventListener("contextmenu", (e) => e.preventDefault());
 
   const close = () => {
     menu.hidden = true;
