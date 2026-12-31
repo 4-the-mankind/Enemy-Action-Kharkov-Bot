@@ -11,6 +11,10 @@
 - **Inspector during the bot's turn:** when the bot plays (Run bot impulse, or Continue after a Soviet combat), the pinned hex is released and the selection cleared, as with Esc, so the inspector no longer covers the map while the bot's units move.
 - **Map painter:** a new "Army deployment areas" brush, and Shift + drag paints every hex inside the rectangle you draw (right button: erase), in one undo step. A matching "Army deployment areas" overlay shows the areas on the game map.
 
+### Fixes
+
+- **Units panel, Reduced counters:** a 3-step unit down to its last step no longer shows its R counter in Reduced counters, since that counter is the one on the map.
+
 ## 0.5.2
 
 ### Improvements

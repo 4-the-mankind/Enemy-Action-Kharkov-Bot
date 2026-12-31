@@ -157,8 +157,9 @@ export function mountUnitsPanel(setupRoot: HTMLElement, groupsRoot: HTMLElement,
     groupsRoot.append(reinforcements);
 
     // "R" counters set aside: swapped in automatically when a unit loses a step (no handling).
+    // Only units still on their main counter: on "reduced" or "back", the R counter is the one in play.
     const spare = state.setUp
-      ? engine.units.filter((u) => u.images.reduced && shown(u) && state.units[u.id] && state.units[u.id].face !== "reduced"
+      ? engine.units.filter((u) => u.images.reduced && shown(u) && state.units[u.id] && state.units[u.id].face === "front"
         && state.units[u.id].at !== "eliminated" && state.units[u.id].at !== "outOfPlay")
       : [];
     groupsRoot.append(group(t("units.group.reduced"), spare.length, well(null, t(state.setUp ? "units.none" : "units.setAsideAtSetUp"), spare, state, (u) => counterUrl(u.images.reduced!))));
