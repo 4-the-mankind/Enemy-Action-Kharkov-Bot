@@ -10,7 +10,7 @@ import type { ReplayStep } from "./save-file";
 export type SessionListener = (state: GameState, events: GameEvent[], undo: boolean) => void;
 
 /** Q115: commands that open a German impulse (or play the bot's), never undone. */
-const UNDO_FLOOR = new Set<Command["type"]>(["StartGame", "NextTurn", "RunBotImpulse", "ContinueBotImpulse"]);
+const UNDO_FLOOR = new Set<Command["type"]>(["StartGame", "NextTurn", "ContinueTurn", "RunBotImpulse", "ContinueBotImpulse"]);
 
 export class GameSession {
   private current: GameState = emptyState();

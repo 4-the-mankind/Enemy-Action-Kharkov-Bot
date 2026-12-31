@@ -86,7 +86,8 @@ describe("MoveUnits", () => {
 
   it("lets German units leave and enter their reserve, and go back to their turn of entry", () => {
     let s = setUp();
-    s = engine.step(s, { type: "MoveUnits", units: ["gRes"], to: "0305" }).state;
+    // Placed freely: a deployment checked by 7.1 is tested in reserve-deployment.test.ts.
+    s = engine.step(s, { type: "MoveUnits", units: ["gRes"], to: "0305", free: true }).state;
     expect(s.units.gRes.at).toBe("0305");
     s = engine.step(s, { type: "MoveUnits", units: ["g1"], to: "reserve" }).state;
     expect(s.units.g1.at).toBe("reserve");

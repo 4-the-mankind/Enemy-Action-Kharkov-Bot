@@ -37,6 +37,14 @@ function describe(e: GameEvent, engine: Engine): { html: string; refused?: boole
       const who = e.units.length > 1 ? msg("log.moved.many", { count: e.units.length, units: e.units.map(name) }) : msg("log.moved.one", { unit: name(e.units[0]) });
       const from = [...new Set(e.from)];
       const kind = isHex(e.to) ? "hex" : MOVED[e.to as keyof typeof MOVED];
+      // German reserves deployed (7.1, Q179): the method of each unit; with Alt, unchecked.
+      if (isHex(e.to) && from.length === 1 && from[0] === "reserve" && (e.deploy || e.free)) {
+        if (e.free) return line(t("log.moved.deployedFree", { who, to: e.to }));
+        const used = [...new Set(Object.values(e.deploy!))];
+        const methods = used.length === 1 ? msg(`log.deploy.${used[0]}`)
+          : e.units.map((u) => msg("log.deploy.unit", { unit: name(u), method: msg(`log.deploy.${e.deploy![u]}`) }));
+        return line(t("log.moved.deployed", { who, to: e.to, methods }));
+      }
       // Placed with Alt, without the movement rules (Q59).
       if (e.free && isHex(e.to))
         return line(from.length === 1 ? t("log.moved.hexFromFree", { who, to: e.to, from: where(from[0]) }) : t("log.moved.hexFree", { who, to: e.to }));
@@ -75,8 +83,12 @@ function describe(e: GameEvent, engine: Engine): { html: string; refused?: boole
       return line(t("log.reminder", { title: esc(t(e.reminder.title)), text: esc(t(e.reminder.text)) }));
     case "ReminderDismissed":
       return line(t("log.reminderDone"));
+    case "ReservePhaseStarted":
+      return line(t("log.turn.reservePhase", { turn: e.turn })
+        + (e.toReserve.length ? t("log.turn.toReserve", { count: e.toReserve.length, units: e.toReserve.map(name) }) : "")
+        + t("log.turn.delayed", { count: e.delayed.length, units: e.delayed.map(name) }));
     case "TurnStarted":
-      return line(t("log.turn.begins", { turn: e.turn })
+      return line(t(e.afterReserve ? "log.turn.afterReserve" : "log.turn.begins", { turn: e.turn })
         + (e.toReserve.length ? t("log.turn.toReserve", { count: e.toReserve.length, units: e.toReserve.map(name) }) : "")
         + (e.cardsAdded.length ? t("log.turn.pileNew", { count: e.pile, cards: e.cardsAdded.map(card) }) : t("log.turn.pile", { count: e.pile })));
     case "ObjectivePlaced":
@@ -394,7 +406,7 @@ export function mountLogPanel(root: HTMLElement, session: GameSession, onDecisio
     const lines: HTMLLIElement[] = [], all: HTMLLIElement[] = [];
     // A set-up adjustment is one step: its own actions are listed under it, in play order.
     // So is a Soviet impulse, and the start of a turn.
-    const grouped = ["SetUpAdjustmentApplied", "SovietCardsDrawn", "TurnStarted", "GermanHitsApplied", "CombatEnded", "CombatHitsEntered"].includes(events[0]?.type);
+    const grouped = ["SetUpAdjustmentApplied", "SovietCardsDrawn", "TurnStarted", "ReservePhaseStarted", "GermanHitsApplied", "CombatEnded", "CombatHitsEntered"].includes(events[0]?.type);
     for (const [i, e] of events.entries()) {
       const line = describe(e, session.engine);
       if (!line) continue;

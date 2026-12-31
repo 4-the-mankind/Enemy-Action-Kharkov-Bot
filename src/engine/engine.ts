@@ -21,6 +21,7 @@ import { createObjectives } from "./objectives";
 import type { RecordedAdjustment } from "./setup-adjustments";
 import { provisionalRules, type PendingRules } from "./pending";
 import { createReplacements } from "./replacements";
+import { createReserveDeployment, type ReserveDeployment } from "./reserve-deployment";
 import { createRetreat } from "./retreat";
 import { createSovietActivation, type SovietActivations } from "./soviet-activation";
 import { createSovietAttacks } from "./soviet-attacks";
@@ -110,6 +111,11 @@ export interface Engine {
   readonly combat: Pick<Combats, "view" | "preview" | "retreatHexes" | "whyNotRemoveStep" | "whyNotAttack" | "advanceHexes">;
   /** Where German units may end a move of the player (Q59, task 5.1): to light the hexes during a drag. */
   readonly germanMoves: Pick<GermanMoves, "checked" | "reach">;
+  /**
+   * German reserves deployed by the player (7.1-7.3, task 5.15): where they may deploy, to light
+   * the hexes during a drag, and the delayed reserves (7.3) of the Reserve Phase (Q181).
+   */
+  readonly reserveDeployment: Pick<ReserveDeployment, "checked" | "hexes" | "delayed">;
   /** Why the player may not give this German unit a replacement step (16, Q76), or null. */
   whyNotReplace(state: GameState, unitId: string): Message | null;
   /** Why an Improved Position may not be placed in this hex (14.22), or null. */
@@ -141,6 +147,7 @@ export function createEngine(data: EngineData): Engine {
   const rules = data.rules ?? provisionalRules(data.board, (id) => byId.get(id));
   const movement = createMovement({ board: data.board, terrain: data.terrain, unit: (id) => byId.get(id), rules });
   const germanMoves = createGermanMoves({ movement, unit: (id) => byId.get(id), rules });
+  const reserveDeployment = createReserveDeployment({ board: data.board, movement, rules, units, unit: (id) => byId.get(id) });
   const objectives = createObjectives({ board: data.board, movement, unit: (id) => byId.get(id), rules });
   const garrisons = createGarrisons({ board: data.board, movement, unit: (id) => byId.get(id), rules });
   const victory = createVictory({ board: data.board, movement, unit: (id) => byId.get(id), rules });
@@ -265,7 +272,9 @@ export function createEngine(data: EngineData): Engine {
       const removed = !free && ids.every((id) => activationRemoves(state, id, to));
       if (!removed) return { reason: msg("reject.move.garrison", { hex: to }) };
     }
-    const why = free ? null : germanMoves.whyNot(state, ids, to);
+    // Q181: in the Reserve Phase, the German units on the map wait (only delayed reserves deploy, 7.3).
+    if (!free && state.reservePhase && isHex(to) && germanMoves.checked(state, ids)) return { reason: msg("reject.reservePhase.noMoves") };
+    const why = free ? null : germanMoves.whyNot(state, ids, to) ?? reserveDeployment.whyNot(state, ids, to);
     return why ? { reason: why } : null;
   }
 
@@ -301,7 +310,10 @@ export function createEngine(data: EngineData): Engine {
       // A unit coming from a box (reserve deployed, 7.3) begins no activation (6.3).
       const from = Object.fromEntries(leaving.filter((id) => isHex(state.units[id].at)).map((id) => [id, state.units[id].at as string]));
       const g = newActivations(state, germanMoved(moved.state, leaving, to, from));
-      return { state: g.state, events: [...start.events, ...moved.events, ...g.events] };
+      // 7.1 (Q179): the log says which method deployed each reserve.
+      const deploy = isHex(to) && reserveDeployment.checked(state, ids) ? reserveDeployment.methods(state, ids, to) : null;
+      const events = deploy ? moved.events.map((e) => (e.type === "UnitsMoved" ? { ...e, deploy } : e)) : moved.events;
+      return { state: g.state, events: [...start.events, ...events, ...g.events] };
     }
     return { state: moved.state, events: moved.events.map((e) => (e.type === "UnitsMoved" ? { ...e, free: true } : e)) };
   }
@@ -555,6 +567,7 @@ export function createEngine(data: EngineData): Engine {
 
   // End of turn (4.0 V) and start of the next: Reserve Phase (I), Soviet draw pile (II),
   // Supply Phase (III); in a heavy mud turn, its replacement steps instead of impulses (18.34).
+  // [GT 3+] With delayed reserves to deploy (7.3), it stops after phase I (Q181): ContinueTurn.
   function nextTurn(state: GameState): StepResult {
     if (!state.started) return reject(state, "NextTurn", msg("reject.pressStart"));
     if (!sovietCards || !state.sovietCards) return reject(state, "NextTurn", msg("reject.cardsNotLoaded"));
@@ -604,19 +617,43 @@ export function createEngine(data: EngineData): Engine {
     };
     const toReserve = Object.keys(units).filter((id) => units[id].at === "reinforcements" && due(id));
     if (toReserve.length) next = moveUnits(next, toReserve, "reserve", "bot").state;
+    // I [GT 3+]: delayed reserves (7.3) deploy now, before the Supply Phase: the turn waits for
+    // ContinueTurn (Q181). A turn without any goes on.
+    const delayed = next.turn >= 3 ? reserveDeployment.delayed(next) : [];
+    if (delayed.length) {
+      events.unshift({ type: "ReservePhaseStarted", turn: next.turn, toReserve, delayed });
+      return { state: { ...next, reservePhase: { delayed } }, events };
+    }
+    return beginTurn(next, events, toReserve, false);
+  }
+
+  /** Q181: the end of the Reserve Phase (7.3), then phases II and III. */
+  function continueTurn(state: GameState): StepResult {
+    if (!state.reservePhase) return reject(state, "ContinueTurn", msg("reject.reservePhase.none"));
+    if (!sovietCards || !state.sovietCards) return reject(state, "ContinueTurn", msg("reject.cardsNotLoaded"));
+    const { reservePhase: _, ...next } = state;
+    return beginTurn(next, [], [], true);
+  }
+
+  /**
+   * A new turn after its Reserve Phase: Soviet draw pile and German cards (II), Supply Phase
+   * (III), and in heavy mud the replacement steps instead of impulses (18.34). `toReserve`: the
+   * units that entered their reserve box in phase I, when it did not stop (`afterReserve`).
+   */
+  function beginTurn(next: GameState, events: GameEvent[], toReserve: string[], afterReserve: boolean): StepResult {
     const heavy = rules.ground(next) === "heavyMud";
     // II: the Soviet draw pile; in heavy mud, none (18.34), and STAVKA leaves play on turn 7.
     let added: string[] = [];
     let stavkaRemoved = false;
     if (!heavy) {
-      const pile = sovietCards.preparePile(next);
+      const pile = sovietCards!.preparePile(next);
       next = pile.state;
       added = pile.added;
     } else if (next.turn === 7 && !next.sovietCards!.removed.includes(STAVKA)) {
       next = { ...next, sovietDiscard: next.sovietDiscard.filter((c) => c !== STAVKA), sovietCards: { ...next.sovietCards!, removed: [...next.sovietCards!.removed, STAVKA] } };
       stavkaRemoved = true;
     }
-    events.unshift({ type: "TurnStarted", turn: next.turn, cardsAdded: added, toReserve, pile: next.sovietCards!.drawPile.length });
+    events.unshift({ type: "TurnStarted", turn: next.turn, cardsAdded: added, toReserve, pile: next.sovietCards!.drawPile.length, ...(afterReserve ? { afterReserve } : {}) });
     // D19: the German Card Preparation Phase (4.0 II, 18.34).
     const dealt = germanCards.prepare(next, rules.ground(next));
     next = dealt.state;
@@ -883,10 +920,15 @@ export function createEngine(data: EngineData): Engine {
   const PLAY = new Set<Command["type"]>([
     "MoveUnits", "Restack", "RemoveStep", "SurrenderStep", "SetDispersed", "SetVictoryPoints", "DiscardSovietCard", "PlaceObjective",
     "SetSupplyStatus", "SetForwardSupport", "SetImprovedPosition", "DeclareAttack", "CancelAttack", "SetGarrison", "AssignReplacement",
-    "GermanEvent", "PlayGermanCard", "DrawGermanCards", "ReturnGermanCards",
+    "GermanEvent", "PlayGermanCard", "DrawGermanCards", "ReturnGermanCards", "ContinueTurn",
   ]);
   /** Commands that move the game on: refused while a Soviet attack waits for its combat (Q37). */
-  const ON = new Set<Command["type"]>(["RunBotImpulse", "NextTurn", "SupplyPhase", "ActivateFormation", "AssignReplacement", "GermanEvent"]);
+  const ON = new Set<Command["type"]>(["RunBotImpulse", "NextTurn", "ContinueTurn", "SupplyPhase", "ActivateFormation", "AssignReplacement", "GermanEvent"]);
+  /** Q181: what waits for the end of the Reserve Phase (7.3): the impulses and what they hold. */
+  const AFTER_RESERVE = new Set<Command["type"]>([
+    "RunBotImpulse", "NextTurn", "SupplyPhase", "ActivateFormation", "AssignReplacement", "GermanEvent", "DeclareAttack",
+    "PlayGermanCard", "DrawGermanCards", "ReturnGermanCards",
+  ]);
   /** Commands still accepted once the game is over (17.2): a new set-up, the reminders. */
   const AFTER_END = new Set<Command["type"]>(["SetUpTurn1", "ClearSetUp", "DismissReminder"]);
 
@@ -946,6 +988,7 @@ export function createEngine(data: EngineData): Engine {
     const lock = PLAY.has(command.type) ? locked(state, actor) : null;
     if (lock) return reject(state, command.type, lock);
     if (state.botImpulse && ON.has(command.type)) return reject(state, command.type, pendingAttack(state));
+    if (state.reservePhase && AFTER_RESERVE.has(command.type)) return reject(state, command.type, msg("reject.reservePhase.open", { turn: state.turn }));
     // A German attack declared: the bot waits for its combat too.
     if (state.combat && ON.has(command.type)) return reject(state, command.type, msg("reject.combat.open", { hex: state.combat.target }));
     // 13.23: the surrendering German stacks lose their step first (Q120).
@@ -1000,6 +1043,8 @@ export function createEngine(data: EngineData): Engine {
         return continueBotImpulse(state);
       case "NextTurn":
         return nextTurn(state);
+      case "ContinueTurn":
+        return continueTurn(state);
       case "DismissReminder":
         return dismissReminder(state, command.id);
       case "SupplyPhase":
@@ -1073,6 +1118,7 @@ export function createEngine(data: EngineData): Engine {
       whyNotAttack: combat.whyNotAttack, advanceHexes: combat.advanceHexes,
     },
     germanMoves: { checked: germanMoves.checked, reach: germanMoves.reach },
+    reserveDeployment: { checked: reserveDeployment.checked, hexes: reserveDeployment.hexes, delayed: reserveDeployment.delayed },
     whyNotReplace: (state, id) => locked(state) ?? replacements.whyNotGerman(state, id),
     whyNotGarrison: (state, hex, placed) => locked(state) ?? whyNotGarrison(state, hex, placed),
     whyNotImprovedPosition: (state, hex) => locked(state) ?? whyNotImprovedPosition(state, hex),

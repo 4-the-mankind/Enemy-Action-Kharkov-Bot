@@ -270,6 +270,14 @@ button:disabled:hover { background: var(--feldgrau); }
 }
 .hex-overlay .terrain { fill: none; }
 .hex-overlay .terrain.on { fill-opacity: 0.32; }
+.hex-overlay .armyArea { stroke: none; display: none; }
+.hex-overlay .armyArea.on { display: inline; fill-opacity: 0.28; }
+/* Shift + drag (Q182): the rectangle being drawn. */
+#grid .paint-rect { display: none; fill: rgb(46 204 113 / 0.12); stroke: var(--fluo-green); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+#grid .paint-rect.visible { display: inline; }
+#grid .paint-rect.erase { fill: rgb(192 39 45 / 0.12); stroke: var(--stab-red); }
+.tool-hint { margin: 0 0 10px; }
+[data-army]::before { background: var(--army); }
 .hex-overlay .mapEdge { fill: none; stroke: none; stroke-width: 3; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; display: none; }
 .hex-overlay .mapEdge.on { display: inline; }
 .hex-overlay .frontTarget { fill: none; stroke: none; stroke-width: 3; vector-effect: non-scaling-stroke; display: none; }

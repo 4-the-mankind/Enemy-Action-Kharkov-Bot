@@ -6,6 +6,9 @@
 
 - **Combat sheet, step 6:** the map instructions now say a step is removed, or the stack retreats, only if required, so a Pull Out or a loss without retreat no longer seems to ask for both.
 - **Bot combats:** when the bot starts a combat, the map now zooms in smoothly on the hex attacked once its units have finished moving, close enough to read the counters around it. Zooming or panning the map yourself stops it.
+- **German reserve deployment:** when you drag a German unit from the Reserves box, the map lights the hexes where it may deploy (7.1): solid for a tactical deployment, hatched where only a strategic deployment is open. A drop elsewhere is refused with the reason for each method; hold Alt to place the unit anyway. The log says which method deployed each unit.
+- **Reserve Phase:** from game-turn 3, when delayed reserves may deploy without a card (7.3), Next turn stops in the Reserve Phase: a slip at the top of the map lists them, you drag them onto the lit hexes, then "Continue to supply phase" goes on with the turn.
+- **Map painter:** a new "Army deployment areas" brush, and Shift + drag paints every hex inside the rectangle you draw (right button: erase), in one undo step. A matching "Army deployment areas" overlay shows the areas on the game map.
 
 ## 0.5.2
 

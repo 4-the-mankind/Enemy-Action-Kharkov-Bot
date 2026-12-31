@@ -72,10 +72,12 @@ describe("German moves of the player (Q59)", () => {
     expect(r.events).toEqual([{ type: "UnitsMoved", units: ["g"], from: ["0508"], to: "0503", free: true }]);
   });
 
-  it("does not check Soviet units moved by the player, nor German units coming from a box", () => {
+  it("does not check Soviet units moved by the player; German reserves follow the deployment rules (7.1)", () => {
     const s = position({ at: { g: "0508", s: "0502", res: "reserve" } });
     expect(step(engine, s, { type: "MoveUnits", units: ["s"], to: "0909" }).state.units.s.at).toBe("0909");
-    expect(step(engine, s, { type: "MoveUnits", units: ["res"], to: "0102" }).state.units.res.at).toBe("0102");
+    expect(engine.germanMoves.checked(s, ["res"])).toBe(false);
+    expect(step(engine, s, { type: "MoveUnits", units: ["res"], to: "0510" }).state.units.res.at).toBe("0510");
+    expect(step(engine, s, { type: "MoveUnits", units: ["res"], to: "0102" }).state.units.res.at).toBe("reserve");
   });
 });
 

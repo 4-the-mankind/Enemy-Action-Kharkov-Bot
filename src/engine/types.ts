@@ -100,6 +100,9 @@ export type StackMove = "up" | "down" | "top" | "bottom";
 /** Supply marker on a unit (13.2): Out of Supply, or Isolated (the marker flipped). */
 export type SupplyMarker = "outOfSupply" | "isolated";
 
+/** How a German reserve unit was deployed (7.1, Q179): the first method that allows the hex. */
+export type DeployMethod = "tactical" | "strategic";
+
 /** Soviet support line in use (13.51): the western line, or the eastern (= artillery) line. */
 export type SupportLine = "west" | "east";
 
@@ -278,6 +281,12 @@ export interface GameState {
   okwExpedites?: boolean;
   /** 18.34 heavy mud: the German infantry replacement steps assigned this turn (two at most). */
   heavyMudSteps?: number;
+  /**
+   * [GT 3+] The Reserve Phase under way (4.0 I, 7.3, Q181): Next turn stopped after the units of
+   * the calendar entered their reserve box, because delayed reserves may deploy without a card.
+   * `delayed`: those units when the phase began. ContinueTurn plays phases II and III.
+   */
+  reservePhase?: { delayed: string[] };
   /** The game is over (17.2, 18.35): no command moves it on. */
   result?: GameResult;
   /** A Soviet impulse paused on a Soviet attack, until ContinueBotImpulse (Q37). */
@@ -352,6 +361,11 @@ export type Command =
    * pile (II), Supply Phase (III). Only once the Soviet draw pile is empty.
    */
   | { type: "NextTurn" }
+  /**
+   * [GT 3+] Ends the Reserve Phase where Next turn stopped for the delayed reserves (7.3, Q181):
+   * Soviet draw pile and German cards (II), then the Supply Phase (III).
+   */
+  | { type: "ContinueTurn" }
   | { type: "DismissReminder"; id: string }
   /**
    * Supply Phase (4.0 III), steps 2-4: supply status of German units [GT 2+] and Soviet units
@@ -437,7 +451,8 @@ type GameEventBody =
   | { type: "SetUpCleared" }
   /** `path`: hexes crossed, start and end included, when the engine knows them (bot moves). */
   /** `free`: placed by the player without the movement rules (Q59). */
-  | { type: "UnitsMoved"; units: string[]; from: Location[]; to: Location; path?: string[]; free?: boolean }
+  /** `deploy`: German reserves deployed by the player, by unit: the method that allowed the hex (7.1, Q179). */
+  | { type: "UnitsMoved"; units: string[]; from: Location[]; to: Location; path?: string[]; free?: boolean; deploy?: Record<string, DeployMethod> }
   | { type: "UnitRestacked"; unit: string; at: Location; to: StackMove }
   | { type: "StepRemoved"; unit: string; from: Face; to: Face }
   /** A one-step unit flipped back to its two-step side: Battlefield Replacements, or a replacement step (16.1, `replacement`). */
@@ -483,8 +498,16 @@ type GameEventBody =
   | { type: "SovietCardRemoved"; card: string }
   | { type: "ReminderAdded"; reminder: Reminder }
   | { type: "ReminderDismissed"; id: string }
-  /** End of a turn and start of the next (NextTurn). */
-  | { type: "TurnStarted"; turn: number; cardsAdded: string[]; toReserve: string[]; pile: number }
+  /**
+   * End of a turn and start of the next (NextTurn), or the end of its Reserve Phase (ContinueTurn,
+   * `afterReserve`: the units entered the reserve when the phase began, Q181).
+   */
+  | { type: "TurnStarted"; turn: number; cardsAdded: string[]; toReserve: string[]; pile: number; afterReserve?: boolean }
+  /**
+   * [GT 3+] Next turn stopped in the Reserve Phase (4.0 I, 7.3, Q181): `toReserve` entered their
+   * reserve box; `delayed`: the German units that may now deploy without a card.
+   */
+  | { type: "ReservePhaseStarted"; turn: number; toReserve: string[]; delayed: string[] }
   /**
    * Supply Phase done. `changes`: units whose supply marker changed. `germanSurrender`:
    * isolated German stacks still unable to trace supply, which lose one step of the

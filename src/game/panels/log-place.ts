@@ -12,6 +12,8 @@ export function logPlace(before: GameState, events: GameEvent[], after: GameStat
   if (events.some((e) => e.type === "SovietCardsDrawn")) return { turn: after.turn, impulse: { side: "soviet", n: after.sovietImpulses ?? 1 } };
   // A Soviet impulse paused on its attack (Q37): the combat and Continue are part of it.
   if (before.botImpulse) return { turn: before.turn, impulse: { side: "soviet", n: before.sovietImpulses ?? 1 } };
-  if (!before.started || before.result || after.result || events.some((e) => e.type === "TurnStarted")) return { turn: after.turn };
+  if (!before.started || before.result || after.result || events.some((e) => e.type === "TurnStarted" || e.type === "ReservePhaseStarted")) return { turn: after.turn };
+  // The Reserve Phase (Q181): before the turn's first impulse.
+  if (before.reservePhase) return { turn: before.turn };
   return { turn: before.turn, impulse: { side: "german", n: (before.sovietImpulses ?? 0) + 1 } };
 }

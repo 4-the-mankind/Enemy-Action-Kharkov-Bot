@@ -8,6 +8,7 @@ import { arrowsLayer } from "./arrows";
 import { targetsLayer } from "./targets";
 import { linesLayer } from "./lines";
 import { edgesLayer } from "./edges";
+import { armyAreasLayer } from "./army-areas";
 import type { Layer } from "./layer";
 
-export const DEBUG_LAYERS: Layer[] = [gridLayer, idsLayer, terrainLayer, sidesLayer, arrowsLayer, targetsLayer, linesLayer, edgesLayer];
+export const DEBUG_LAYERS: Layer[] = [gridLayer, idsLayer, terrainLayer, sidesLayer, arrowsLayer, targetsLayer, linesLayer, edgesLayer, armyAreasLayer];

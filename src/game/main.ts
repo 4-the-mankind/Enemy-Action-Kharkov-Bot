@@ -31,6 +31,7 @@ import { mountLoadScreen } from "./panels/load-screen";
 import { mountMainMenu } from "./panels/main-menu";
 import { mountStartNotice } from "./panels/start-notice";
 import { mountSupplyNotice } from "./panels/supply-notice";
+import { mountReserveNotice } from "./panels/reserve-notice";
 import { mountTurnBar } from "./panels/turn-bar";
 import { mountTurnBanner } from "./panels/turn-banner";
 import { mountWhyPanel } from "./panels/why-panel";
@@ -141,6 +142,7 @@ async function init() {
   // A log line's "Why this move" opens right under it, in the Log tab.
   const log = mountLogPanel($("log"), session, (d, line) => { why.show(d); why.place(line, true); });
   const supplyNotice = mountSupplyNotice($("supplyNotice"), session);
+  mountReserveNotice($("reserveNotice"), session);
   mountTurnBar($("turnBar"), $("tagsBar"), session, player, game.calendar, supplyNotice);
 
   // The Combat tab (D18): enabled only during a combat, opened when one begins, closed after it.

@@ -2,6 +2,7 @@
 // given attribute always looks and reads the same on every page.
 import type { Front, LINE_KEYS, Logistics, MapEdgeSide, Terrain } from "../core/map-hexes";
 import type { ArrowFront, River } from "../core/map-hexsides";
+import type { GermanArmy } from "../core/units";
 import { dynamicKey } from "../i18n/message";
 import { t } from "../i18n/i18n";
 
@@ -22,6 +23,10 @@ export const LOGI_COLOR: Record<Logistics, string> = { voronezh: "#d8c23a", sout
 export const EDGE_COLOR: Record<MapEdgeSide, string> = { soviet: "#3f6f8f", german: "#6f7f72" };
 export const ARROW_FRONT_COLOR: Record<ArrowFront, string> = FRONT_COLOR;
 export const RIVER_COLOR = "#3f6f8f";
+/** German army deployment areas (2.1, task 5.15). */
+export const ARMY_AREA_COLOR: Record<GermanArmy, string> = { "1Pz": "#3f6fb0", "4Pz": "#b07a2f", Kempf: "#4f8f4a" };
+/** Name of a German army (Q57). */
+export const armyAreaLabel = (a: GermanArmy) => t(dynamicKey(`names.germanArmy.${a}`));
 export const RIVER_WIDTH: Record<River, number> = { minor: 2, donets: 4, dniepr: 6, dnieprBlocked: 6 };
 
 /** Display name of a front, logistics zone or map edge value. */

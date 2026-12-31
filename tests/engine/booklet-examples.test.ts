@@ -507,3 +507,32 @@ describe("Booklet example p44: placing Soviet garrisons on Game-turn 5 (15.1, re
     for (const hex of ["1617", "1613", "1221"]) expect(check(hex).placed).toBe(false);
   });
 });
+
+describe("Booklet example p13: deploying German reserves on Game-turn 1 (7.1, 7.2, reference test)", () => {
+  // docs/p13.png. The IISS Corps card deploys its four units by tactical deployment; no unit of
+  // the corps is on the map, so the first one goes within three hexes of a unit of the 4th
+  // Panzer Army (Gre GD XLVIII in 1005), at least three hexes from the Soviet units.
+  const LAH = "germ_2-lah-IISS_arm", DF = "germ_df-dr-IISS_mech", LG = "germ_lg-dr-IISS_armor", DL = "germ_dl-dr-IISS_mech";
+  const soviets = units.filter((u) => u.side === "soviet" && !u.notUsedInSolo && !u.isReducedReplacement).slice(0, 5).map((u) => u.id);
+  const start = position({
+    "germ_Gre-Grd-XLVIII_armor": "1005",
+    [soviets[0]]: "1004", [soviets[1]]: "1104", [soviets[2]]: "1205", [soviets[3]]: "1305", [soviets[4]]: "1404",
+    [LAH]: "reserve", [DF]: "reserve", [LG]: "reserve", [DL]: "reserve",
+  }, { turn: 1 });
+  const deployed = (events: GameEvent[]) => events.find((e): e is Extract<GameEvent, { type: "UnitsMoved" }> => e.type === "UnitsMoved")?.deploy;
+
+  it("first unit: the hexes checked green are open, those crossed red are not", () => {
+    for (const hex of ["1007", "1008", "1108"]) expect(engine.whyNotDrop(start, [LAH], hex), hex).toBeNull();
+    for (const hex of ["1006", "1106", "1107", "1206", "1207", "1208", "1307"]) expect(engine.whyNotDrop(start, [LAH], hex), hex).not.toBeNull();
+  });
+
+  it("LAH in 1108, DF and LG within three hexes of it in 1407, DL refused there (stacking) and placed in 1507", () => {
+    const a = engine.step(start, { type: "MoveUnits", units: [LAH], to: "1108" });
+    expect(deployed(a.events)).toEqual({ [LAH]: "tactical" });
+    const b = engine.step(a.state, { type: "MoveUnits", units: [DF, LG], to: "1407" });
+    expect(deployed(b.events)).toEqual({ [DF]: "tactical", [LG]: "tactical" });
+    expect(engine.whyNotDrop(b.state, [DL], "1407")).toEqual(msg("reject.deploy.stacking", { hex: "1407" }));
+    const c = engine.step(b.state, { type: "MoveUnits", units: [DL], to: "1507" });
+    expect(deployed(c.events)).toEqual({ [DL]: "tactical" });
+  });
+});

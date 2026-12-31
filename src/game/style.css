@@ -211,6 +211,8 @@ kbd {
 /* Grease-pencil look: thick, slightly translucent, round ends so the side
    segments read as one continuous stroke. */
 [data-layer="lines"] .map-line line { stroke-width: 6; stroke-linecap: round; stroke-opacity: 0.85; }
+[data-layer="armyAreas"] .tint { fill-opacity: 0.22; }
+[data-layer="armyAreas"] .map-line line { stroke-width: 5; stroke-linecap: round; stroke-opacity: 0.8; }
 
 [data-layer="edges"] .map-edge { fill: none; stroke-width: 3; stroke-dasharray: 5 4; }
 [data-layer="edges"] .edge-road { stroke: var(--line); stroke-width: 4; stroke-dasharray: 6 4; stroke-linecap: round; }
@@ -500,6 +502,12 @@ body:not(.menu-open) .main-menu { display: none; }
 .supply-notice .wait-note { margin-top: 4px; font-size: 0.8rem; text-align: center; }
 .supply-notice .wait-note:empty { display: none; }
 @keyframes supply-step { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+/* Reserve notice (Q181): the same slip at the top of the map, so the hexes lit for a deployment stay in view. */
+.reserve-notice { top: 14px; transform: translateX(-50%); width: min(460px, calc(100% - 32px)); }
+.reserve-notice > p { margin-bottom: 6px; }
+.reserve-notice .units { color: var(--slip-ink); font-weight: 600; }
+.reserve-notice .wait-note { margin-top: 4px; font-size: 0.8rem; text-align: center; color: var(--stab-red); }
+.reserve-notice .wait-note:empty { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .supply-notice li, .supply-notice > .btn, .supply-notice .surrender { animation: none; }
 }
@@ -663,7 +671,7 @@ body:not(.menu-open) .main-menu { display: none; }
 .drop-label {
   margin: 34px 0 0 22px;
   padding: 1px 7px;
-  white-space: nowrap;
+  white-space: pre; /* one line per sentence (Q183) */
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--slip-ink);

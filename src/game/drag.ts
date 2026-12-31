@@ -2,8 +2,10 @@
 // a ghost follows the pointer, the target hex or box is highlighted with what a drop
 // would do, and the drop sends one MoveUnits command. The engine says what is allowed.
 // German units carried from the map light the hexes they may end their move in (Q59, task
-// 5.1; hatched where only strategic movement gets), with the MPs spent; Alt held places them
-// without the movement check (corrections).
+// 5.1; hatched where only strategic movement gets), with the MPs spent; German reserves carried
+// from their box light the hexes they may deploy in (7.1, task 5.15; hatched where only a
+// strategic deployment is open). Nothing is lit for the units on the map in the Reserve Phase
+// (Q184). Alt held places them without the check (corrections).
 import { hexCorners } from "../core/geometry";
 import type { Engine } from "../engine/engine";
 import type { GermanStop } from "../engine/german-moves";
@@ -19,6 +21,11 @@ import { t } from "../i18n/i18n";
 /** Edge band (px) of a scrollable panel where a held drag scrolls it, and top speed (px per second). */
 const SCROLL_BAND = 56;
 const SCROLL_MAX = 1100;
+
+/** Q183: the drop label puts each sentence on its own line, so that a long refusal stays narrow. */
+export function sentenceLines(text: string): string {
+  return text.split(/(?<=[.!?])\s+(?=[A-Z0-9])/).join("\n");
+}
 
 /**
  * Scroll speed for a drag held near the top or bottom edge of a [data-autoscroll] panel (or just
@@ -92,14 +99,17 @@ export function createDragController(session: GameSession, view: MapView, data: 
     addEventListener("selectstart", noSelect, true);
     const lifted = document.querySelectorAll(ids.map((id) => `[data-unit="${CSS.escape(id)}"]`).join(","));
     lifted.forEach((el) => el.classList.add("lifted"));
-    // Q59: not during a combat, whose sheet says where its units may go.
-    const reach = !state.combat && engine.germanMoves.checked(state, ids) ? reachOf(engine, state, ids) : null;
-    if (reach) {
-      reachLayer.innerHTML = [...reach].map(([h, stop]) => {
-        const hex = data.hexById.get(h);
-        return hex ? `<polygon class="reach-hex${stop.strategic ? " strategic" : ""}" points="${pointsAttr(hexCorners(data.grid, hex))}"/>` : "";
-      }).join("");
-    }
+    // Q59: not during a combat, whose sheet says where its units may go, nor in the Reserve Phase,
+    // when the units on the map do not move (Q184: a reserve placed there goes back to its box or is undone).
+    const reach = !state.combat && !state.reservePhase && engine.germanMoves.checked(state, ids) ? reachOf(engine, state, ids) : null;
+    // 7.1: the hexes German reserves may deploy in, and the method (Q179).
+    const deploy = !state.combat && engine.reserveDeployment.checked(state, ids) ? engine.reserveDeployment.hexes(state, ids) : null;
+    const lit: [string, boolean][] = reach ? [...reach].map(([h, stop]) => [h, stop.strategic])
+      : deploy ? [...deploy].map(([h, method]) => [h, method === "strategic"]) : [];
+    reachLayer.innerHTML = lit.map(([h, strategic]) => {
+      const hex = data.hexById.get(h);
+      return hex ? `<polygon class="reach-hex${strategic ? " strategic" : ""}" points="${pointsAttr(hexCorners(data.grid, hex))}"/>` : "";
+    }).join("");
 
     let target: Location | null = null, well: HTMLElement | null = null, free = false;
     // The engine's answer for each drop tried: the pointer moves many times within one hex.
@@ -141,14 +151,18 @@ export function createDragController(session: GameSession, view: MapView, data: 
       label.hidden = !target;
       label.classList.toggle("refused", !!refusal);
       const stop = hex && reach && ids.length === 1 ? reach.get(hex.id) : undefined;
+      const method = hex && deploy ? deploy.get(hex.id) : undefined;
       const text = refusal ? t(refusal)
         : hex ? (free && reach ? t("drag.free", { hex: hex.id })
+          : free && deploy ? t("drag.freeDeploy", { hex: hex.id })
           : stop ? t(stop.strategic ? "drag.dropStrategic" : "drag.dropCost", { hex: hex.id, cost: stop.cost, mp: stop.allowance })
+          : method ? t(method === "strategic" ? "drag.deployStrategic" : "drag.deployTactical", { hex: hex.id })
           : t("drag.dropOn", { hex: hex.id }))
         : target ? t(`drag.${target as "reserve" | "reinforcements" | "eliminated"}`) : "";
-      // A refusal of the movement rules alone: Alt would place the units anyway.
-      const altHint = refusal && hex && !free && reach && !whyNot(hex.id, true);
-      label.replaceChildren(text, ...(altHint ? [Object.assign(document.createElement("small"), { textContent: t("drag.altHint") })] : []));
+      // A refusal of the movement or deployment rules alone: Alt would place the units anyway.
+      const altHint = refusal && hex && !free && (reach || deploy) && !whyNot(hex.id, true);
+      const hint = reach ? "drag.altHint" : "drag.altHintDeploy";
+      label.replaceChildren(sentenceLines(text), ...(altHint ? [Object.assign(document.createElement("small"), { textContent: t(hint) })] : []));
     };
     // Alt pressed or released while the pointer rests: the drop changes at once.
     const alt = (e: KeyboardEvent) => {

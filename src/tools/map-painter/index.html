@@ -27,6 +27,7 @@
       </div>
 
       <div class="tab-panel" data-tab-panel="hex">
+        <p class="hint tool-hint">Click or drag: hex by hex. <b>Shift + drag</b>: every hex whose center is in the rectangle (right button: erase).</p>
         <section class="group" aria-labelledby="g-dead">
           <h2 id="g-dead">Dead cells</h2>
           <div class="swatches">
@@ -90,6 +91,12 @@
             <span class="line-label">Far</span>
             <div class="swatches" data-line-swatches="lineFar"></div>
           </div>
+        </section>
+
+        <section class="group" aria-labelledby="g-army">
+          <h2 id="g-army">Army deployment areas (2.1)</h2>
+          <p class="hint">Where each army's reserves deploy (7.1). Hexes left blank belong to no area.</p>
+          <div class="swatches" id="army-swatches"></div>
         </section>
       </div>
 

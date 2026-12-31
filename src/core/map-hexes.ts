@@ -1,6 +1,7 @@
 // Reading and validation of data/map-hexes.json (task 1.3): per-hex engine data.
 // Sparse by hex id: a hex absent from the file, or an attribute absent from its
 // record, has the corresponding DEFAULT_HEX value.
+import { GERMAN_ARMIES, type GermanArmy } from "./units";
 
 export type Terrain = "clear" | "broken" | "marsh" | "woods" | "town" | "city";
 export type Front = "voronezh" | "southwest" | "both";
@@ -24,6 +25,8 @@ export interface HexData {
   lineWest: LineSide | null;
   /** Side of the Far Operational Limit line (0120-3107, §3). */
   lineFar: LineSide | null;
+  /** German Army Deployment Area (2.1) the hex lies in, for the reserve deployment (7.1, task 5.15); null: none. */
+  germanArmyArea: GermanArmy | null;
 }
 
 export const DEFAULT_HEX: HexData = {
@@ -38,6 +41,7 @@ export const DEFAULT_HEX: HexData = {
   lineArtillery: null,
   lineWest: null,
   lineFar: null,
+  germanArmyArea: null,
 };
 
 export interface MapHexes {
@@ -102,6 +106,11 @@ function parseHex(id: string, raw: unknown): Partial<HexData> {
         throw new Error(`Hex "${id}": "${k}" must be "east", "west" or null.`);
       out[k] = r[k] as LineSide | null;
     }
+  }
+  if ("germanArmyArea" in r) {
+    if (r.germanArmyArea !== null && !GERMAN_ARMIES.includes(r.germanArmyArea as GermanArmy))
+      throw new Error(`Hex "${id}": "germanArmyArea" must be one of ${GERMAN_ARMIES.join(", ")}, or null.`);
+    out.germanArmyArea = r.germanArmyArea as GermanArmy | null;
   }
   return out;
 }

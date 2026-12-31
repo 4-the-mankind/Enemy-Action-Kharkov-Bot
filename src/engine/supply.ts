@@ -39,6 +39,12 @@ export interface SupplyRules {
   supplyTracesTo(state: GameState, side: Side, hex: string, opts?: { garrisonZoc?: boolean }): boolean;
   /** 13.3: Soviet reserve supply can be traced from the hex (never through a German ZOC). */
   reserveSupplyTracesTo(state: GameState, hex: string): boolean;
+  /**
+   * 13.1: that side's valid supply heads: its map-edge hexes and the road hexes linked to a
+   * map-edge road exit, none of them closed to its supply paths (enemy unit, town or city,
+   * garrison, or enemy ZOC without a friendly unit). German reserves deploy there (7.1).
+   */
+  supplyHeads(state: GameState, side: Side): ReadonlySet<string>;
   /** Hexes of a supply path from the hex to a supply head (both included), or null (4.3b). */
   supplyPath(state: GameState, side: Side, hex: string, reserve?: boolean): string[] | null;
   /** The supply path and the road route behind its head, or null (4.3b). */
@@ -73,6 +79,8 @@ export interface SupplyData {
 /** Supplied hexes of one side, and how to walk to a supply head from each (for paths). */
 interface SupplyMap {
   supplied: Set<string>;
+  /** The supply heads (13.1): enterable map-edge hexes and road heads. */
+  heads: Set<string>;
   /** Next hex on a path to a supply head (no Dniepr crossed); null for a supply head itself. */
   next: Map<string, string | null>;
   /** Whole path of a hex supplied only across an unbridged Dniepr (two hexes at most). */
@@ -172,6 +180,7 @@ export function createSupply({ board, unit, garrisonAt }: SupplyData): SupplyRul
         }
       }
     for (const h of heads) next.set(h, null);
+    const headSet = new Set(heads);
 
     // Paths that cross no unbridged Dniepr: up to seven hexes.
     const dist = new Map<string, number>(heads.map((h) => [h, 0]));
@@ -205,7 +214,7 @@ export function createSupply({ board, unit, garrisonAt }: SupplyData): SupplyRul
     // 13.1: a unit in a friendly map-edge hex is always supplied.
     for (const h of board.hexes) if (board.hex(h).mapEdge === side && !next.has(h)) next.set(h, null);
 
-    const result: SupplyMap = { supplied: new Set([...next.keys(), ...short.keys()]), next, short, road, dist, zocClosed };
+    const result: SupplyMap = { supplied: new Set([...next.keys(), ...short.keys()]), heads: headSet, next, short, road, dist, zocClosed };
     if (!byKey) cache.set(state, (byKey = new Map()));
     byKey.set(key, result);
     return result;
@@ -289,6 +298,7 @@ export function createSupply({ board, unit, garrisonAt }: SupplyData): SupplyRul
       return !!u && !!at && isHex(at) && supplyTracesTo(state, u.side, at);
     },
     supplyTracesTo,
+    supplyHeads: (state, side) => supplyMap(state, side).heads,
     reserveSupplyTracesTo: (state, hex) => supplyMap(hypothetical(state, "soviet", hex), "soviet", { reserve: true }).supplied.has(hex),
     supplyPath: (state, side, hex, reserve = false) => pathIn(supplyMap(hypothetical(state, side, hex), side, { reserve }), hex),
     supplyLine(state, side, hex) {

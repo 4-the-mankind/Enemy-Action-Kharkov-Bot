@@ -212,6 +212,30 @@
       "noPath": "{{unit}} cannot reach {{hex}}: enemy units, their zones of control or a river bar every path (10.1, 11.1).",
       "garrison": "{{hex}} has a Soviet garrison: German units do not enter it (10.1, 15.22)."
     },
+    "deploy": {
+      "notDelayed": "{{unit}} is not a delayed reserve (7.3): in the Reserve Phase, only full-strength units printed with turn {{turn}} or earlier deploy.",
+      "area": "{{unit}} deploys only in the {{army}} deployment area (7.1): {{hex}} is outside it.",
+      "stacking": "{{hex}} would be over-stacked: three units or six steps at most (7.2, 10.4).",
+      "both": "{{unit}} cannot deploy in {{hex}}. Tactical: {{tactical}}. Strategic: {{strategic}}.",
+      "reason": {
+        "tacticalPlace": "not a supply head, nor a clear hex next to one",
+        "strategicPlace": "not a German map-edge hex or road supply head",
+        "enemyUnit_one": "{{count}} hex from the Soviet unit in {{at}}, {{gap}} required",
+        "enemyUnit_other": "{{count}} hexes from the Soviet unit in {{at}}, {{gap}} required",
+        "enemyTown_one": "{{count}} hex from the Soviet town or city in {{at}}, {{gap}} required",
+        "enemyTown_other": "{{count}} hexes from the Soviet town or city in {{at}}, {{gap}} required",
+        "garrison_one": "{{count}} hex from the garrison in {{at}}, {{gap}} required",
+        "garrison_other": "{{count}} hexes from the garrison in {{at}}, {{gap}} required",
+        "corps": "more than 3 hexes from every unit of the {{corps}} Corps",
+        "army": "more than 3 hexes from every unit of the {{army}}",
+        "noneNear": "no open hex lies within 3 hexes of the {{corps}} Corps or of its army"
+      }
+    },
+    "reservePhase": {
+      "open": "Game-turn {{turn}} is in its Reserve Phase: deploy the delayed reserves (7.3), then continue to the Supply Phase.",
+      "none": "No Reserve Phase is under way.",
+      "noMoves": "Reserve Phase: only the delayed reserves deploy (7.3). The units on the map wait for your impulse."
+    },
     "attack": {
       "sovietImpulse": "The Soviet impulse is not over: finish its combat first.",
       "noAttacker": "Choose at least one attacking unit.",
@@ -849,7 +873,14 @@
       "hex": "{{who}} moved to {{to}}.",
       "hexFrom": "{{who}} moved to {{to}} from {{from}}.",
       "hexFree": "{{who}} placed on {{to}} without the movement check.",
-      "hexFromFree": "{{who}} placed on {{to}} from {{from}} without the movement check."
+      "hexFromFree": "{{who}} placed on {{to}} from {{from}} without the movement check.",
+      "deployed": "{{who}} deployed on {{to}} from the reserve: {{methods}} (7.1).",
+      "deployedFree": "{{who}} placed on {{to}} from the reserve without the deployment check."
+    },
+    "deploy": {
+      "tactical": "tactical deployment",
+      "strategic": "strategic deployment",
+      "unit": "{{unit}} {{method}}"
     },
     "restacked": {
       "up": "<b>{{unit}}</b> moved up the stack in {{hex}}.",
@@ -884,7 +915,11 @@
       "toReserve_one": "{{units}} enters its reserve box. ",
       "toReserve_other": "{{units}} enter their reserve box. ",
       "pile": "Soviet draw pile: {{count}} cards.",
-      "pileNew": "Soviet draw pile: {{count}} cards, with {{cards}} new."
+      "pileNew": "Soviet draw pile: {{count}} cards, with {{cards}} new.",
+      "reservePhase": "<b>Game-turn {{turn}} begins: Reserve Phase.</b> ",
+      "delayed_one": "Delayed reserve (7.3), may deploy without a card: {{units}}.",
+      "delayed_other": "Delayed reserves (7.3), may deploy without a card: {{units}}.",
+      "afterReserve": "<b>Game-turn {{turn}}: Reserve Phase over.</b> "
     },
     "objectivePlaced": "<b>{{marker}}</b> placed in {{hex}}.",
     "objectiveRemoved": "<b>{{marker}}</b> removed.",
@@ -1242,6 +1277,14 @@
     "impulseOver": "Soviet impulse over",
     "pileEmpty": "Soviet draw pile empty: play your last impulses (4.0 IV.3)"
   },
+  "reserveNotice": {
+    "title": "Turn {{turn}} · Reserve Phase",
+    "text": "Delayed reserves (7.3) may deploy without a card: drag them from the Reserves box onto the lit hexes (7.1). Units you leave there stay in reserve.",
+    "waitingUnits": "Still in reserve: {{units}}.",
+    "allDeployed": "Every delayed reserve is deployed.",
+    "continue": "Continue to supply phase",
+    "waiting": "Reserve Phase: deploy the delayed reserves, then continue to the Supply Phase."
+  },
   "supplyNotice": {
     "title": "Turn {{turn}} · Supply Phase",
     "heavyMud": "Heavy mud: no Supply Phase, units able to trace supply only lose their markers (18.34).",
@@ -1307,7 +1350,11 @@
     "dropCost": "Drop on {{hex}}: {{cost}} of {{mp}} MP",
     "dropStrategic": "Drop on {{hex}}: strategic move, {{cost}} of {{mp}} MP",
     "free": "Place on {{hex}} without the movement check",
-    "altHint": "Hold Alt to place it without the movement check."
+    "altHint": "Hold Alt to place it without the movement check.",
+    "deployTactical": "Deploy on {{hex}}: tactical deployment",
+    "deployStrategic": "Deploy on {{hex}}: strategic deployment",
+    "freeDeploy": "Place on {{hex}} without the deployment check",
+    "altHintDeploy": "Hold Alt to place it without the deployment check."
   },
   "map": {
     "supplyMarker": {
@@ -1355,6 +1402,10 @@
       "label": "Support and limit lines",
       "description": "The three printed lines, drawn along the hex sides where they run"
     },
+    "armyAreas": {
+      "label": "Army deployment areas",
+      "description": "German army deployment areas (2.1), where reserves deploy (7.1); tint = army"
+    },
     "targets": {
       "label": "Objectives",
       "description": "VP value; ring = front target; diamond = logistics hex; color = front"
@@ -1369,6 +1420,7 @@
     "viewport": "Game map: drag or arrow keys to pan, wheel or + and - to zoom, 0 to fit",
     "beforeStart": "Before the game starts",
     "supplyPhase": "Supply Phase",
+    "reservePhase": "Reserve Phase",
     "reminders": "Events to keep in mind",
     "hideUnitsTitle": "Hide the counters to read the map under them (U)",
     "sovietSupply": "Soviet supply",
@@ -2044,6 +2096,7 @@
     "beforeStart": "before Start",
     "over": "the game is over",
     "noImpulse": "no Soviet impulse yet",
+    "reservePhase": "Reserve Phase",
     "afterImpulse": "after Soviet impulse {{impulse}}",
     "vp": "VP <b>{{vp}}</b>",
     "vpTitle": "Soviet victory points (17.1).",

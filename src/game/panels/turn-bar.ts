@@ -114,6 +114,7 @@ export function mountTurnBar(bar: HTMLElement, tagsBar: HTMLElement, session: Ga
     const space = calendar.find((c) => c.turn === state.turn);
     const impulses = state.sovietImpulses ?? 0;
     const phase = !state.started ? t("turnBar.beforeStart") : state.result ? t("turnBar.over")
+      : state.reservePhase ? t("turnBar.reservePhase")
       : impulses ? t("turnBar.afterImpulse", { impulse: impulses }) : t("turnBar.noImpulse");
     turn.innerHTML = `<b>${t("turnBar.turn", { turn: state.turn, last: LAST_TURN })}</b>` +
       (space ? `<small>${esc(space.dates)}</small>` : "") + `<span class="tb-phase">${phase}</span>`;
@@ -136,12 +137,14 @@ export function mountTurnBar(bar: HTMLElement, tagsBar: HTMLElement, session: Ga
     // A Soviet impulse paused on a combat (4.5a): it goes on from the Combat tab.
     const paused = !!state.botImpulse;
     const reading = supplyNotice.open();
-    runButton.disabled = !!lock || !state.sovietCards || !pile || player.playing || paused || reading;
-    runButton.title = lock ? t(lock) : reading ? t("supplyNotice.waiting") : t(!pile && state.started ? "bot.runTitle.pileEmpty" : "bot.runTitle.endsImpulse");
-    nextButton.disabled = !!lock || !state.sovietCards || pile > 0 || player.playing || paused || reading;
+    // Q181: the Reserve Phase ends with its own button, in the reserve notice.
+    const reserve = !!state.reservePhase;
+    runButton.disabled = !!lock || !state.sovietCards || !pile || player.playing || paused || reading || reserve;
+    runButton.title = lock ? t(lock) : reserve ? t("reserveNotice.waiting") : reading ? t("supplyNotice.waiting") : t(!pile && state.started ? "bot.runTitle.pileEmpty" : "bot.runTitle.endsImpulse");
+    nextButton.disabled = !!lock || !state.sovietCards || pile > 0 || player.playing || paused || reading || reserve;
     // The last turn ends the game (18.35).
     nextButton.textContent = t(state.turn >= LAST_TURN ? "bot.endGame" : "bot.nextTurn");
-    nextButton.title = reading ? t("supplyNotice.waiting") : pile ? t("bot.nextTitle.waitPile", { count: pile }) : t(state.turn >= LAST_TURN ? "bot.nextTitle.endGame" : "bot.nextTitle.ready");
+    nextButton.title = reserve ? t("reserveNotice.waiting") : reading ? t("supplyNotice.waiting") : pile ? t("bot.nextTitle.waitPile", { count: pile }) : t(state.turn >= LAST_TURN ? "bot.nextTitle.endGame" : "bot.nextTitle.ready");
 
     const tags = state.started ? engine.tags(state) : [];
     tagList.innerHTML = tags.length ? tags.map(tagChip).join("") : `<li class="tags-none">${t(state.started ? "tag.none" : "tag.beforeStart")}</li>`;

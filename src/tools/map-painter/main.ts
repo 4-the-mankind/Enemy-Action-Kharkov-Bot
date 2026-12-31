@@ -2,6 +2,8 @@
 // calibrated map (data/map-grid.json, read-only here). Output: data/map-hexes.json
 // and data/map-hexsides.json. The background PNG already shows the terrain
 // visually, so overlays are small symbolic markers, not full-color fills.
+// Shift + drag paints every hex whose center lies in the rectangle drawn (task 5.15, Q182);
+// with the right button, it erases them. A click or a drag still paints hex by hex.
 import {
   DEFAULT_GRID, hexCorners, hexes, hexId, hexNeighbor, hexRadius, hexSideId, pointerTarget,
   type Hex, type MapGrid, type Point, type PointerTarget,
@@ -12,14 +14,15 @@ import {
   VP_VALUES, parseMapHexes, resolveHex,
   type Front, type HexData, type LineSide, type Logistics, type MapEdgeSide, type MapHexes, type Terrain,
 } from "../../core/map-hexes";
+import { GERMAN_ARMIES, type GermanArmy } from "../../core/units";
 import {
   ARROW_FRONTS, ARROW_TYPES, DEFAULT_SIDE, EMPTY_SIDES, RIVERS, parseMapHexSides, resolveSide,
   type Arrow, type ArrowFront, type ArrowType, type MapHexSides, type River, type SideData,
 } from "../../core/map-hexsides";
 import { allSides, arrowPolygon, isOffMapEdge } from "../../core/map-sides";
 import {
-  ARROW_FRONT_COLOR, EDGE_COLOR, FRONT_COLOR, lineLabel, LINE_COLOR, LOGI_COLOR, RIVER_WIDTH, TERRAIN_COLOR,
-  label, riverLabel,
+  ARMY_AREA_COLOR, ARROW_FRONT_COLOR, EDGE_COLOR, FRONT_COLOR, lineLabel, LINE_COLOR, LOGI_COLOR, RIVER_WIDTH, TERRAIN_COLOR,
+  armyAreaLabel, label, riverLabel,
 } from "../../ui/map-symbols";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -35,7 +38,8 @@ type HexBrush =
   | { kind: "hex"; attr: "logistics"; value: Logistics }
   | { kind: "hex"; attr: "mapEdge"; value: MapEdgeSide }
   | { kind: "hex"; attr: "edgeRoad"; value: true }
-  | { kind: "hex"; attr: "lineArtillery" | "lineWest" | "lineFar"; value: LineSide };
+  | { kind: "hex"; attr: "lineArtillery" | "lineWest" | "lineFar"; value: LineSide }
+  | { kind: "hex"; attr: "germanArmyArea"; value: GermanArmy };
 
 type SideBrush =
   | { kind: "side"; attr: "road"; value: true }
@@ -78,6 +82,7 @@ interface HexRefs {
   vpText: SVGTextElement;
   logi: SVGPolygonElement;
   lineDots: Record<(typeof LINE_KEYS)[number], SVGCircleElement>;
+  armyArea: SVGPolygonElement;
 }
 interface SideRefs {
   from: Hex;
@@ -91,6 +96,8 @@ interface SideRefs {
 const hexRefs = new Map<string, HexRefs>();
 const sideRefs = new Map<string, SideRefs>();
 let gridIdSet = new Set<string>();
+/** Every hex of the grid, with its center: the rectangle tool paints those inside. */
+let gridHexes: Hex[] = [];
 let hoveredHexId: string | null = null;
 let hoveredSideId: string | null = null;
 
@@ -150,6 +157,7 @@ function hexOverlayMarkup(h: Hex): string {
   return `<g data-hex="${h.id}" class="hex-overlay">
     <polygon class="dead" points="${cellPts}"/>
     <polygon class="terrain" points="${cellPts}"/>
+    <polygon class="armyArea" points="${cellPts}"/>
     <polygon class="mapEdge" points="${edgePts}"/>
     <polygon class="frontTarget" points="${frontPts}"/>
     <circle class="village" cx="${c.x - r * 0.33}" cy="${c.y - hh * 0.33}" r="${r * 0.16}"/>
@@ -187,6 +195,7 @@ function renderGrid() {
   const labelDy = -grid.rowStep * 0.3;
 
   gridIdSet = new Set(all.map((h) => h.id));
+  gridHexes = all;
   const hexSvg = all.map((h) => hexOverlayMarkup(h)).join("");
   const sideSvg = sides.map((s) => sideOverlayMarkup(grid, s.a, s.b, s.edge)).join("");
   const labelSvg = all
@@ -207,7 +216,7 @@ function renderGrid() {
     `<g class="hexes">${hexSvg}</g>` +
     `<g class="sides">${sideSvg}</g>` +
     `<g class="labels" font-size="${fontSize}">${labelSvg}</g>` +
-    `<g class="overlay"><line id="hoverEdge" class="overlay-edge"/></g>`;
+    `<g class="overlay"><line id="hoverEdge" class="overlay-edge"/><rect id="paintRect" class="paint-rect"/></g>`;
 
   hexRefs.clear();
   svg.querySelectorAll<SVGGElement>(".hex-overlay").forEach((el) => {
@@ -228,6 +237,7 @@ function renderGrid() {
       vpText: el.querySelector(".vpText")!,
       logi: el.querySelector(".logi")!,
       lineDots,
+      armyArea: el.querySelector(".armyArea")!,
     });
   });
   sideRefs.clear();
@@ -278,6 +288,9 @@ function refreshHexVisual(id: string) {
 
   refs.logi.classList.toggle("on", !!d.logistics);
   if (d.logistics) refs.logi.style.fill = LOGI_COLOR[d.logistics];
+
+  refs.armyArea.classList.toggle("on", !!d.germanArmyArea);
+  refs.armyArea.style.fill = d.germanArmyArea ? ARMY_AREA_COLOR[d.germanArmyArea] : "";
 
   for (const k of LINE_KEYS) {
     const dot = refs.lineDots[k];
@@ -365,6 +378,8 @@ function buildPalette() {
     container.innerHTML = LINE_SIDES
       .map((side) => makeSwatch(side, { kind: "hex", attr: key, value: side }, `data-line-swatch="${side}"`)).join("");
   }
+  $("army-swatches").innerHTML = GERMAN_ARMIES
+    .map((a) => makeSwatch(armyAreaLabel(a), { kind: "hex", attr: "germanArmyArea", value: a }, `data-army="${a}" style="--army: ${ARMY_AREA_COLOR[a]}"`)).join("");
   $<HTMLSelectElement>("arrowType").innerHTML = ARROW_TYPES
     .map((t) => `<option value="${t}">${t === "primary" ? "Primary (filled)" : "Secondary (outline)"}</option>`).join("");
   $<HTMLSelectElement>("arrowFront").innerHTML = ARROW_FRONTS
@@ -398,20 +413,24 @@ for (const id of ["arrowType", "arrowFront"]) {
 }
 // ---------- Painting ----------
 
+/** The hex brush on one hex (erase: back to the default value). */
+function paintHex(brush: HexBrush, hex: Hex, erase: boolean) {
+  const value = erase ? DEFAULT_HEX[brush.attr] : brush.value;
+  setHexAttr(hex.id, brush.attr, value as never);
+  refreshHexVisual(hex.id);
+  // A neighbor's "road off map" stub depends on this hex's dead/alive state.
+  if (brush.attr === "playable") {
+    for (let e = 0; e < 6; e++) {
+      const n = hexNeighbor(grid, hex.col, hex.row, e);
+      refreshHexVisual(hexId(n.col, n.row));
+    }
+  }
+}
+
 function applyBrushAt(target: PointerTarget, erase: boolean) {
   if (!activeBrush) return;
   if (activeBrush.kind === "hex") {
-    const id = target.hex.id;
-    const value = erase ? DEFAULT_HEX[activeBrush.attr] : activeBrush.value;
-    setHexAttr(id, activeBrush.attr, value as never);
-    refreshHexVisual(id);
-    // A neighbor's "road off map" stub depends on this hex's dead/alive state.
-    if (activeBrush.attr === "playable") {
-      for (let e = 0; e < 6; e++) {
-        const n = hexNeighbor(grid, target.hex.col, target.hex.row, e);
-        refreshHexVisual(hexId(n.col, n.row));
-      }
-    }
+    paintHex(activeBrush, target.hex, erase);
     return;
   }
   if (target.kind !== "side") return; // side brushes only paint near an edge
@@ -504,6 +523,7 @@ function describeHex(id: string): string {
   if (d.edgeRoad) parts.push("supply entry (road off map)");
   const lines = LINE_KEYS.filter((k) => d[k]).map((k) => `${lineLabel(k)}: ${d[k]}`);
   if (lines.length) parts.push(lines.join(", "));
+  if (d.germanArmyArea) parts.push(`area: ${armyAreaLabel(d.germanArmyArea)}`);
   return parts.join(" · ");
 }
 
@@ -583,6 +603,33 @@ viewport.addEventListener("contextmenu", (e) => e.preventDefault());
 
 let panDrag: { x: number; y: number; tx: number; ty: number } | null = null;
 let strokeErase = false;
+/** Shift + drag with a hex brush (Q182): the corner the rectangle started from, in grid coordinates. */
+let rectStart: Point | null = null;
+const paintRect = () => svg.querySelector<SVGRectElement>("#paintRect")!;
+
+function drawRect(a: Point, b: Point) {
+  const r = paintRect();
+  r.setAttribute("x", String(Math.min(a.x, b.x)));
+  r.setAttribute("y", String(Math.min(a.y, b.y)));
+  r.setAttribute("width", String(Math.abs(a.x - b.x)));
+  r.setAttribute("height", String(Math.abs(a.y - b.y)));
+  r.classList.add("visible");
+  r.classList.toggle("erase", strokeErase);
+}
+
+/** Paints every hex whose center lies in the rectangle (dead hexes left alone, but by the Dead brush): one undo step. */
+function paintRectangle(a: Point, b: Point) {
+  paintRect().classList.remove("visible");
+  if (!activeBrush || activeBrush.kind !== "hex") return;
+  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+  const inside = gridHexes.filter((h) => h.x >= x0 && h.x <= x1 && h.y >= y0 && h.y <= y1
+    && (activeBrush!.attr === "playable" || resolveHex(hexData, h.id).playable));
+  if (!inside.length) return;
+  beginStroke();
+  for (const h of inside) paintHex(activeBrush, h, strokeErase);
+  endStroke();
+  status(`${inside.length} hexes ${strokeErase ? "erased" : "painted"}.`);
+}
 let spacePressed = false;
 
 document.addEventListener("keydown", (e) => { if (e.code === "Space" && !(e.target as HTMLElement).matches("input,select,textarea")) spacePressed = true; });
@@ -596,6 +643,13 @@ viewport.addEventListener("pointerdown", (e) => {
     viewport.classList.add("panning");
     return;
   }
+  if ((e.button === 0 || e.button === 2) && e.shiftKey && activeBrush?.kind === "hex") {
+    strokeErase = e.button === 2;
+    rectStart = toGrid(e.clientX, e.clientY);
+    viewport.setPointerCapture(e.pointerId);
+    drawRect(rectStart, rectStart);
+    return;
+  }
   if (e.button === 0 || e.button === 2) {
     strokeErase = e.button === 2;
     beginStroke();
@@ -604,7 +658,16 @@ viewport.addEventListener("pointerdown", (e) => {
     if (target) applyBrushAt(target, strokeErase);
   }
 });
-viewport.addEventListener("pointerup", () => { panDrag = null; viewport.classList.remove("panning"); endStroke(); });
+viewport.addEventListener("pointerup", (e) => {
+  if (rectStart) {
+    paintRectangle(rectStart, toGrid(e.clientX, e.clientY));
+    rectStart = null;
+    return;
+  }
+  panDrag = null;
+  viewport.classList.remove("panning");
+  endStroke();
+});
 viewport.addEventListener("pointerleave", () => { if (strokeOpen) endStroke(); });
 viewport.addEventListener("pointermove", (e) => {
   if (panDrag) {
@@ -617,6 +680,7 @@ viewport.addEventListener("pointermove", (e) => {
   const p = toGrid(e.clientX, e.clientY);
   const target = pointerTarget(grid, p);
   showHover(target);
+  if (rectStart) { drawRect(rectStart, p); return; }
   if (strokeOpen && target) applyBrushAt(target, strokeErase);
 });
 

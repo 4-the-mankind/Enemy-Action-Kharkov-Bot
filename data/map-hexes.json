@@ -2,939 +2,1724 @@
   "version": 1,
   "hexes": {
     "1001": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "4Pz"
     },
     "1002": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "4Pz"
+    },
+    "1003": {
+      "germanArmyArea": "4Pz"
+    },
+    "1004": {
+      "germanArmyArea": "4Pz"
     },
     "1005": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "1006": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
     },
     "1007": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
+    },
+    "1008": {
+      "germanArmyArea": "4Pz"
     },
     "1009": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1010": {
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1011": {
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1012": {
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1013": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "voronezh",
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1014": {
       "logistics": "voronezh",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1015": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
+    },
+    "1016": {
+      "germanArmyArea": "Kempf"
+    },
+    "1017": {
+      "germanArmyArea": "Kempf"
+    },
+    "1018": {
+      "germanArmyArea": "Kempf"
+    },
+    "1019": {
+      "germanArmyArea": "Kempf"
     },
     "1020": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "1021": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "1022": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "1101": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "4Pz"
+    },
+    "1102": {
+      "germanArmyArea": "4Pz"
     },
     "1103": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
+    },
+    "1104": {
+      "germanArmyArea": "4Pz"
+    },
+    "1105": {
+      "germanArmyArea": "4Pz"
     },
     "1106": {
       "village": true,
       "frontTarget": "both",
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "1107": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1108": {
+      "germanArmyArea": "4Pz"
     },
     "1109": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1110": {
       "terrain": "woods",
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1111": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "voronezh",
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1112": {
       "terrain": "woods",
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1113": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "voronezh",
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1114": {
       "terrain": "woods",
       "logistics": "voronezh",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1115": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "voronezh",
       "logistics": "voronezh",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
     },
     "1116": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1117": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
+    },
+    "1118": {
+      "germanArmyArea": "4Pz"
+    },
+    "1119": {
+      "germanArmyArea": "4Pz"
     },
     "1120": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "voronezh",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1121": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1122": {
+      "germanArmyArea": "4Pz"
     },
     "1123": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "1201": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "4Pz"
+    },
+    "1202": {
+      "germanArmyArea": "4Pz"
+    },
+    "1203": {
+      "germanArmyArea": "4Pz"
+    },
+    "1204": {
+      "germanArmyArea": "4Pz"
     },
     "1205": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "1206": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1207": {
+      "germanArmyArea": "4Pz"
+    },
+    "1208": {
+      "germanArmyArea": "4Pz"
+    },
+    "1209": {
+      "germanArmyArea": "4Pz"
     },
     "1210": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "both"
+      "frontTarget": "both",
+      "germanArmyArea": "4Pz"
     },
     "1211": {
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1212": {
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1213": {
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1214": {
       "logistics": "voronezh",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1215": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1216": {
+      "germanArmyArea": "4Pz"
+    },
+    "1217": {
+      "germanArmyArea": "4Pz"
     },
     "1218": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
+    },
+    "1219": {
+      "germanArmyArea": "4Pz"
     },
     "1220": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1221": {
       "terrain": "woods",
       "village": true,
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
     },
     "1222": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "1301": {
       "mapEdge": "soviet",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "4Pz"
+    },
+    "1302": {
+      "germanArmyArea": "4Pz"
+    },
+    "1303": {
+      "germanArmyArea": "4Pz"
     },
     "1304": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
     },
     "1305": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "1306": {
       "village": true,
       "frontTarget": "southwest",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1307": {
+      "germanArmyArea": "4Pz"
+    },
+    "1308": {
+      "germanArmyArea": "4Pz"
+    },
+    "1309": {
+      "germanArmyArea": "4Pz"
     },
     "1310": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "both"
+      "frontTarget": "both",
+      "germanArmyArea": "4Pz"
     },
     "1311": {
       "terrain": "broken",
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1312": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "both",
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
+    },
+    "1313": {
+      "germanArmyArea": "4Pz"
     },
     "1314": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1315": {
       "terrain": "broken",
       "village": true,
       "frontTarget": "voronezh",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1316": {
+      "germanArmyArea": "4Pz"
+    },
+    "1317": {
+      "germanArmyArea": "4Pz"
+    },
+    "1318": {
+      "germanArmyArea": "4Pz"
+    },
+    "1319": {
+      "germanArmyArea": "4Pz"
     },
     "1320": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1321": {
       "terrain": "woods",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1322": {
+      "germanArmyArea": "4Pz"
     },
     "1323": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "1401": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "4Pz"
     },
     "1402": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
+    },
+    "1403": {
+      "germanArmyArea": "4Pz"
     },
     "1404": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "1405": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1406": {
+      "germanArmyArea": "4Pz"
     },
     "1407": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
     },
     "1408": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
+    },
+    "1409": {
+      "germanArmyArea": "4Pz"
+    },
+    "1410": {
+      "germanArmyArea": "4Pz"
     },
     "1411": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "both"
+      "frontTarget": "both",
+      "germanArmyArea": "4Pz"
+    },
+    "1412": {
+      "germanArmyArea": "4Pz"
+    },
+    "1413": {
+      "germanArmyArea": "4Pz"
     },
     "1414": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1415": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
     },
     "1416": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
+    },
+    "1417": {
+      "germanArmyArea": "4Pz"
+    },
+    "1418": {
+      "germanArmyArea": "4Pz"
     },
     "1419": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "1420": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1421": {
       "terrain": "city",
       "vp": 2,
       "frontTarget": "voronezh",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
     },
     "1422": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "1501": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "4Pz"
+    },
+    "1502": {
+      "germanArmyArea": "4Pz"
+    },
+    "1503": {
+      "germanArmyArea": "4Pz"
+    },
+    "1504": {
+      "germanArmyArea": "4Pz"
     },
     "1505": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "1506": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1507": {
+      "germanArmyArea": "4Pz"
+    },
+    "1508": {
+      "germanArmyArea": "4Pz"
+    },
+    "1509": {
+      "germanArmyArea": "4Pz"
+    },
+    "1510": {
+      "germanArmyArea": "4Pz"
+    },
+    "1511": {
+      "germanArmyArea": "4Pz"
+    },
+    "1512": {
+      "germanArmyArea": "4Pz"
+    },
+    "1513": {
+      "germanArmyArea": "4Pz"
     },
     "1514": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1515": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1516": {
+      "germanArmyArea": "4Pz"
+    },
+    "1517": {
+      "germanArmyArea": "4Pz"
+    },
+    "1518": {
+      "germanArmyArea": "4Pz"
+    },
+    "1519": {
+      "germanArmyArea": "4Pz"
     },
     "1520": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1521": {
       "terrain": "woods",
       "village": true,
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1522": {
+      "germanArmyArea": "4Pz"
     },
     "1523": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "4Pz"
     },
     "1601": {
       "terrain": "broken",
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "4Pz"
     },
     "1602": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
     },
     "1603": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "4Pz"
     },
     "1604": {
       "terrain": "town",
       "vp": 1,
       "frontTarget": "southwest",
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "1605": {
       "terrain": "woods",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
     },
     "1606": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
+    },
+    "1607": {
+      "germanArmyArea": "4Pz"
     },
     "1608": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
+    },
+    "1609": {
+      "germanArmyArea": "4Pz"
     },
     "1610": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
+    },
+    "1611": {
+      "germanArmyArea": "4Pz"
+    },
+    "1612": {
+      "germanArmyArea": "4Pz"
     },
     "1613": {
       "village": true,
       "frontTarget": "both",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1614": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
     },
     "1615": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
+    },
+    "1616": {
+      "germanArmyArea": "4Pz"
     },
     "1617": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
+    },
+    "1618": {
+      "germanArmyArea": "4Pz"
     },
     "1619": {
       "village": true,
       "frontTarget": "voronezh",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1620": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
     },
     "1621": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "4Pz"
     },
     "1622": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "1701": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "southwest",
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "1Pz"
     },
     "1702": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "1Pz"
     },
     "1703": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "1Pz"
     },
     "1704": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "1Pz"
     },
     "1705": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "1Pz"
     },
     "1706": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "1707": {
+      "germanArmyArea": "1Pz"
+    },
+    "1708": {
+      "germanArmyArea": "1Pz"
+    },
+    "1709": {
+      "germanArmyArea": "1Pz"
+    },
+    "1710": {
+      "germanArmyArea": "1Pz"
+    },
+    "1711": {
+      "germanArmyArea": "1Pz"
+    },
+    "1712": {
+      "germanArmyArea": "4Pz"
+    },
+    "1713": {
+      "germanArmyArea": "4Pz"
     },
     "1714": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1715": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1716": {
+      "germanArmyArea": "4Pz"
+    },
+    "1717": {
+      "germanArmyArea": "4Pz"
+    },
+    "1718": {
+      "germanArmyArea": "4Pz"
+    },
+    "1719": {
+      "germanArmyArea": "4Pz"
     },
     "1720": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1721": {
       "village": true,
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1722": {
+      "germanArmyArea": "4Pz"
     },
     "1723": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "4Pz"
     },
     "1801": {
       "terrain": "broken",
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "1Pz"
     },
     "1802": {
       "terrain": "city",
       "vp": 2,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "1803": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "1Pz"
     },
     "1804": {
       "terrain": "broken",
       "village": true,
       "frontTarget": "southwest",
       "logistics": "southwest",
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "1Pz"
     },
     "1805": {
       "logistics": "southwest",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "1Pz"
     },
     "1806": {
-      "logistics": "southwest"
+      "logistics": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "1807": {
+      "germanArmyArea": "1Pz"
     },
     "1808": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "1809": {
+      "germanArmyArea": "1Pz"
+    },
+    "1810": {
+      "germanArmyArea": "1Pz"
+    },
+    "1811": {
+      "germanArmyArea": "1Pz"
+    },
+    "1812": {
+      "germanArmyArea": "4Pz"
     },
     "1813": {
       "village": true,
       "frontTarget": "southwest",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1814": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
     },
     "1815": {
       "village": true,
-      "frontTarget": "both"
+      "frontTarget": "both",
+      "germanArmyArea": "4Pz"
+    },
+    "1816": {
+      "germanArmyArea": "4Pz"
     },
     "1817": {
-      "terrain": "marsh"
+      "terrain": "marsh",
+      "germanArmyArea": "4Pz"
+    },
+    "1818": {
+      "germanArmyArea": "4Pz"
     },
     "1819": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1820": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1821": {
+      "germanArmyArea": "4Pz"
     },
     "1822": {
       "terrain": "woods",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "1901": {
       "mapEdge": "soviet",
       "edgeRoad": true,
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "1Pz"
     },
     "1902": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "1Pz"
     },
     "1903": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "1Pz"
     },
     "1904": {
       "terrain": "broken",
       "village": true,
       "frontTarget": "southwest",
       "logistics": "southwest",
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "1Pz"
     },
     "1905": {
       "logistics": "southwest",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "1Pz"
     },
     "1906": {
       "village": true,
       "frontTarget": "southwest",
-      "logistics": "southwest"
+      "logistics": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "1907": {
-      "logistics": "southwest"
+      "logistics": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "1908": {
+      "germanArmyArea": "1Pz"
+    },
+    "1909": {
+      "germanArmyArea": "1Pz"
     },
     "1910": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "1911": {
+      "germanArmyArea": "1Pz"
     },
     "1912": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "1913": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "1914": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1915": {
+      "germanArmyArea": "4Pz"
+    },
+    "1916": {
+      "germanArmyArea": "4Pz"
+    },
+    "1917": {
+      "germanArmyArea": "4Pz"
     },
     "1918": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
     },
     "1919": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "1920": {
       "village": true,
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "1921": {
+      "germanArmyArea": "4Pz"
+    },
+    "1922": {
+      "germanArmyArea": "4Pz"
     },
     "1923": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "4Pz"
     },
     "2001": {
       "mapEdge": "german",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "1Pz"
     },
     "2002": {
       "terrain": "broken",
       "village": true,
       "frontTarget": "southwest",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "1Pz"
     },
     "2003": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "1Pz"
     },
     "2004": {
       "logistics": "southwest",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "1Pz"
     },
     "2005": {
-      "logistics": "southwest"
+      "logistics": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "2006": {
-      "logistics": "southwest"
+      "logistics": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2007": {
+      "germanArmyArea": "1Pz"
+    },
+    "2008": {
+      "germanArmyArea": "1Pz"
+    },
+    "2009": {
+      "germanArmyArea": "1Pz"
+    },
+    "2010": {
+      "germanArmyArea": "1Pz"
+    },
+    "2011": {
+      "germanArmyArea": "1Pz"
+    },
+    "2012": {
+      "germanArmyArea": "1Pz"
     },
     "2013": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "2014": {
       "village": true,
       "frontTarget": "southwest",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "2015": {
+      "germanArmyArea": "4Pz"
+    },
+    "2016": {
+      "germanArmyArea": "4Pz"
+    },
+    "2017": {
+      "germanArmyArea": "4Pz"
+    },
+    "2018": {
+      "germanArmyArea": "4Pz"
     },
     "2019": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "2020": {
       "terrain": "marsh",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "2021": {
+      "germanArmyArea": "4Pz"
     },
     "2022": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "2101": {
       "terrain": "broken",
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "1Pz"
     },
     "2102": {
       "terrain": "city",
       "vp": 2,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "2103": {
       "terrain": "broken",
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2104": {
+      "germanArmyArea": "1Pz"
+    },
+    "2105": {
+      "germanArmyArea": "1Pz"
     },
     "2106": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2107": {
+      "germanArmyArea": "1Pz"
+    },
+    "2108": {
+      "germanArmyArea": "1Pz"
     },
     "2109": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2110": {
+      "germanArmyArea": "1Pz"
+    },
+    "2111": {
+      "germanArmyArea": "1Pz"
     },
     "2112": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "2113": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2114": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "4Pz"
     },
     "2115": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "4Pz"
+    },
+    "2116": {
+      "germanArmyArea": "4Pz"
     },
     "2117": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
+    },
+    "2118": {
+      "germanArmyArea": "4Pz"
     },
     "2119": {
       "village": true,
       "frontTarget": "southwest",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "2120": {
       "terrain": "town",
       "vp": 1,
       "frontTarget": "southwest",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "2121": {
+      "germanArmyArea": "4Pz"
+    },
+    "2122": {
+      "germanArmyArea": "4Pz"
     },
     "2123": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "2201": {
       "terrain": "broken",
       "village": true,
       "frontTarget": "southwest",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
+    },
+    "2202": {
+      "germanArmyArea": "1Pz"
+    },
+    "2203": {
+      "germanArmyArea": "1Pz"
+    },
+    "2204": {
+      "germanArmyArea": "1Pz"
+    },
+    "2205": {
+      "germanArmyArea": "1Pz"
+    },
+    "2206": {
+      "germanArmyArea": "1Pz"
     },
     "2207": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "2208": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2209": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2210": {
       "village": true,
       "frontTarget": "southwest",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2211": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2212": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2213": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2214": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "4Pz"
     },
     "2215": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
+    },
+    "2216": {
+      "germanArmyArea": "4Pz"
+    },
+    "2217": {
+      "germanArmyArea": "4Pz"
     },
     "2218": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "2219": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "2220": {
+      "germanArmyArea": "4Pz"
     },
     "2221": {
-      "terrain": "marsh"
+      "terrain": "marsh",
+      "germanArmyArea": "4Pz"
     },
     "2222": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "2301": {
       "vp": 1,
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "1Pz"
+    },
+    "2302": {
+      "germanArmyArea": "1Pz"
+    },
+    "2303": {
+      "germanArmyArea": "1Pz"
+    },
+    "2304": {
+      "germanArmyArea": "1Pz"
+    },
+    "2305": {
+      "germanArmyArea": "1Pz"
+    },
+    "2306": {
+      "germanArmyArea": "1Pz"
+    },
+    "2307": {
+      "germanArmyArea": "1Pz"
     },
     "2308": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2309": {
       "terrain": "marsh",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2310": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2311": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2312": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2313": {
       "terrain": "marsh",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2314": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2315": {
+      "germanArmyArea": "4Pz"
+    },
+    "2316": {
+      "germanArmyArea": "4Pz"
+    },
+    "2317": {
+      "germanArmyArea": "4Pz"
     },
     "2318": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "2319": {
       "village": true,
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "2320": {
+      "germanArmyArea": "4Pz"
     },
     "2321": {
-      "terrain": "marsh"
+      "terrain": "marsh",
+      "germanArmyArea": "4Pz"
     },
     "2322": {
-      "terrain": "marsh"
+      "terrain": "marsh",
+      "germanArmyArea": "4Pz"
     },
     "2323": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "2401": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2402": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2403": {
+      "germanArmyArea": "1Pz"
     },
     "2404": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2405": {
+      "germanArmyArea": "1Pz"
     },
     "2406": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "2407": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2408": {
       "village": true,
       "frontTarget": "southwest",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "2409": {
+      "germanArmyArea": "1Pz"
     },
     "2410": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2411": {
+      "germanArmyArea": "1Pz"
     },
     "2412": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2413": {
+      "germanArmyArea": "1Pz"
+    },
+    "2414": {
+      "germanArmyArea": "1Pz"
     },
     "2415": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
     },
     "2416": {
-      "terrain": "marsh"
+      "terrain": "marsh",
+      "germanArmyArea": "4Pz"
     },
     "2417": {
       "village": true,
       "frontTarget": "southwest",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "2418": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "2419": {
+      "germanArmyArea": "4Pz"
     },
     "2420": {
-      "terrain": "marsh"
+      "terrain": "marsh",
+      "germanArmyArea": "4Pz"
+    },
+    "2421": {
+      "germanArmyArea": "4Pz"
     },
     "2422": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "4Pz"
     },
     "2501": {
       "mapEdge": "german",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2502": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2503": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2504": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2505": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2506": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2507": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "1Pz"
     },
     "2508": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "2509": {
+      "germanArmyArea": "1Pz"
+    },
+    "2510": {
+      "germanArmyArea": "1Pz"
+    },
+    "2511": {
+      "germanArmyArea": "1Pz"
+    },
+    "2512": {
+      "germanArmyArea": "1Pz"
+    },
+    "2513": {
+      "germanArmyArea": "1Pz"
+    },
+    "2514": {
+      "germanArmyArea": "1Pz"
+    },
+    "2515": {
+      "germanArmyArea": "1Pz"
+    },
+    "2516": {
+      "germanArmyArea": "4Pz"
     },
     "2517": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "4Pz"
     },
     "2518": {
       "terrain": "city",
       "vp": 3,
       "frontTarget": "southwest",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "4Pz"
+    },
+    "2519": {
+      "germanArmyArea": "4Pz"
     },
     "2520": {
       "terrain": "city",
       "vp": 2,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "4Pz"
     },
     "2521": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "4Pz"
+    },
+    "2522": {
+      "germanArmyArea": "4Pz"
     },
     "2523": {
       "terrain": "broken",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "4Pz"
     },
     "2601": {
       "mapEdge": "german",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2602": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2603": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2604": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2605": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2606": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
     },
     "2607": {
       "village": true,
       "frontTarget": "southwest",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "2608": {
+      "germanArmyArea": "1Pz"
     },
     "2609": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2610": {
+      "germanArmyArea": "1Pz"
     },
     "2611": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2612": {
+      "germanArmyArea": "1Pz"
     },
     "2613": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2614": {
+      "germanArmyArea": "1Pz"
     },
     "2615": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
     },
     "2616": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "2617": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "2618": {
+      "germanArmyArea": "1Pz"
+    },
+    "2619": {
+      "germanArmyArea": "1Pz"
+    },
+    "2620": {
+      "germanArmyArea": "1Pz"
+    },
+    "2621": {
+      "germanArmyArea": "1Pz"
     },
     "2622": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2701": {
       "vp": 1,
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "1Pz"
     },
     "2702": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2703": {
+      "germanArmyArea": "1Pz"
+    },
+    "2704": {
+      "germanArmyArea": "1Pz"
     },
     "2705": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2706": {
+      "germanArmyArea": "1Pz"
+    },
+    "2707": {
+      "germanArmyArea": "1Pz"
     },
     "2708": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "1Pz"
+    },
+    "2709": {
+      "germanArmyArea": "1Pz"
+    },
+    "2710": {
+      "germanArmyArea": "1Pz"
+    },
+    "2711": {
+      "germanArmyArea": "1Pz"
+    },
+    "2712": {
+      "germanArmyArea": "1Pz"
+    },
+    "2713": {
+      "germanArmyArea": "1Pz"
+    },
+    "2714": {
+      "germanArmyArea": "1Pz"
+    },
+    "2715": {
+      "germanArmyArea": "1Pz"
     },
     "2716": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "2717": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "2718": {
+      "germanArmyArea": "1Pz"
+    },
+    "2719": {
+      "germanArmyArea": "1Pz"
+    },
+    "2720": {
+      "germanArmyArea": "1Pz"
     },
     "2721": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "1Pz"
     },
     "2722": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "1Pz"
     },
     "2723": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2801": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
+    },
+    "2802": {
+      "germanArmyArea": "1Pz"
+    },
+    "2803": {
+      "germanArmyArea": "1Pz"
+    },
+    "2804": {
+      "germanArmyArea": "1Pz"
+    },
+    "2805": {
+      "germanArmyArea": "1Pz"
+    },
+    "2806": {
+      "germanArmyArea": "1Pz"
     },
     "2807": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2808": {
+      "germanArmyArea": "1Pz"
     },
     "2809": {
       "village": true,
-      "frontTarget": "southwest"
+      "frontTarget": "southwest",
+      "germanArmyArea": "1Pz"
+    },
+    "2810": {
+      "germanArmyArea": "1Pz"
     },
     "2811": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "2812": {
       "village": true,
       "frontTarget": "southwest",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "2813": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "2814": {
       "village": true,
       "frontTarget": "southwest",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "2815": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "2816": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "2817": {
+      "germanArmyArea": "1Pz"
+    },
+    "2818": {
+      "germanArmyArea": "1Pz"
+    },
+    "2819": {
+      "germanArmyArea": "1Pz"
     },
     "2820": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2821": {
       "playable": false,
@@ -944,48 +1729,83 @@
       "playable": false
     },
     "2901": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2902": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2903": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2904": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2905": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2906": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
+    },
+    "2907": {
+      "germanArmyArea": "1Pz"
+    },
+    "2908": {
+      "germanArmyArea": "1Pz"
+    },
+    "2909": {
+      "germanArmyArea": "1Pz"
+    },
+    "2910": {
+      "germanArmyArea": "1Pz"
     },
     "2911": {
       "village": true,
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "2912": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "2913": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "2914": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "2915": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "2916": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "2917": {
+      "germanArmyArea": "1Pz"
+    },
+    "2918": {
+      "germanArmyArea": "1Pz"
+    },
+    "2919": {
+      "germanArmyArea": "1Pz"
     },
     "2920": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "1Pz"
     },
     "2921": {
       "terrain": "broken",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "2922": {
       "playable": false
@@ -1009,28 +1829,57 @@
       "playable": false
     },
     "3006": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3007": {
-      "village": true
+      "village": true,
+      "germanArmyArea": "1Pz"
+    },
+    "3008": {
+      "germanArmyArea": "1Pz"
     },
     "3009": {
-      "village": true
+      "village": true,
+      "germanArmyArea": "1Pz"
     },
     "3010": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "3011": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "3012": {
-      "village": true
+      "village": true,
+      "germanArmyArea": "1Pz"
+    },
+    "3013": {
+      "germanArmyArea": "1Pz"
     },
     "3014": {
-      "village": true
+      "village": true,
+      "germanArmyArea": "1Pz"
+    },
+    "3015": {
+      "germanArmyArea": "1Pz"
+    },
+    "3016": {
+      "germanArmyArea": "1Pz"
+    },
+    "3017": {
+      "germanArmyArea": "1Pz"
+    },
+    "3018": {
+      "germanArmyArea": "1Pz"
+    },
+    "3019": {
+      "germanArmyArea": "1Pz"
     },
     "3020": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3021": {
       "playable": false
@@ -1058,26 +1907,57 @@
     },
     "3107": {
       "mapEdge": "german",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "3108": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "3109": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "3110": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "1Pz"
     },
     "3111": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "3112": {
+      "germanArmyArea": "1Pz"
+    },
+    "3113": {
+      "germanArmyArea": "1Pz"
+    },
+    "3114": {
+      "germanArmyArea": "1Pz"
+    },
+    "3115": {
+      "germanArmyArea": "1Pz"
     },
     "3116": {
       "terrain": "city",
-      "vp": 2
+      "vp": 2,
+      "germanArmyArea": "1Pz"
+    },
+    "3117": {
+      "germanArmyArea": "1Pz"
+    },
+    "3118": {
+      "germanArmyArea": "1Pz"
+    },
+    "3119": {
+      "germanArmyArea": "1Pz"
+    },
+    "3120": {
+      "germanArmyArea": "1Pz"
     },
     "3121": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3122": {
       "playable": false
@@ -1102,22 +1982,55 @@
     },
     "3206": {
       "mapEdge": "german",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "3207": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "3208": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "3209": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
     },
     "3210": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "1Pz"
+    },
+    "3211": {
+      "germanArmyArea": "1Pz"
+    },
+    "3212": {
+      "germanArmyArea": "1Pz"
+    },
+    "3213": {
+      "germanArmyArea": "1Pz"
+    },
+    "3214": {
+      "germanArmyArea": "1Pz"
+    },
+    "3215": {
+      "germanArmyArea": "1Pz"
+    },
+    "3216": {
+      "germanArmyArea": "1Pz"
+    },
+    "3217": {
+      "germanArmyArea": "1Pz"
+    },
+    "3218": {
+      "germanArmyArea": "1Pz"
+    },
+    "3219": {
+      "germanArmyArea": "1Pz"
     },
     "3220": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3221": {
       "playable": false
@@ -1144,55 +2057,70 @@
       "playable": false
     },
     "3307": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3308": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3309": {
       "vp": 2,
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "1Pz"
     },
     "3310": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3311": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3312": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3313": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3314": {
       "vp": 1,
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "1Pz"
     },
     "3315": {
       "terrain": "marsh",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3316": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3317": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3318": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3319": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "1Pz"
     },
     "3320": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3321": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "1Pz"
     },
     "3322": {
       "playable": false
@@ -1201,518 +2129,861 @@
       "playable": false
     },
     "0202": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0105": {
       "terrain": "broken",
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0410": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0511": {
       "terrain": "broken",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0610": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0710": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0809": {
       "terrain": "broken",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "0609": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0409": {
       "terrain": "broken",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0214": {
       "terrain": "broken",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "Kempf"
     },
     "0116": {
       "terrain": "broken",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0117": {
       "terrain": "broken",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0118": {
       "terrain": "broken",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0119": {
       "terrain": "broken",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0120": {
       "terrain": "broken",
       "mapEdge": "german",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0216": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0217": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0218": {
       "terrain": "broken",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0318": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0319": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0419": {
-      "terrain": "broken"
+      "terrain": "broken",
+      "germanArmyArea": "Kempf"
     },
     "0220": {
       "terrain": "broken",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0320": {
       "terrain": "broken",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0321": {
       "terrain": "broken",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0620": {
       "terrain": "broken",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0821": {
       "terrain": "broken",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0614": {
       "terrain": "broken",
       "village": true,
       "frontTarget": "voronezh",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "Kempf"
     },
     "0715": {
       "terrain": "broken",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0815": {
       "terrain": "broken",
       "village": true,
       "frontTarget": "voronezh",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0915": {
       "terrain": "broken",
       "village": true,
       "frontTarget": "voronezh",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0222": {
       "terrain": "broken",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0323": {
       "terrain": "broken",
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0307": {
       "terrain": "woods",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "Kempf"
     },
     "0407": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "voronezh",
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "Kempf"
     },
     "0208": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0309": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "Kempf"
     },
     "0408": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "Kempf"
     },
     "0908": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "0909": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "4Pz"
     },
     "0913": {
       "terrain": "woods",
-      "logistics": "voronezh"
+      "logistics": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "0812": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "0712": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0811": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "4Pz"
     },
     "0903": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "0503": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0315": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "voronezh",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0416": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0417": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "Kempf"
     },
     "0517": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "Kempf"
     },
     "0518": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0817": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0917": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "Kempf"
     },
     "0918": {
       "terrain": "woods",
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0121": {
       "terrain": "woods",
       "mapEdge": "german",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0322": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "Kempf"
     },
     "0422": {
       "terrain": "woods",
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "Kempf"
     },
     "0619": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "Kempf"
     },
     "0721": {
       "terrain": "woods",
       "village": true,
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0104": {
       "terrain": "woods",
       "village": true,
       "frontTarget": "voronezh",
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0302": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0608": {
       "terrain": "town",
       "vp": 1,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0215": {
       "terrain": "town",
       "vp": 1,
       "frontTarget": "voronezh",
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0720": {
       "terrain": "town",
       "vp": 1,
       "frontTarget": "voronezh",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0912": {
       "terrain": "city",
       "vp": 4,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "0311": {
       "terrain": "city",
       "vp": 2,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0221": {
       "terrain": "city",
       "vp": 2,
       "frontTarget": "voronezh",
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0914": {
       "logistics": "voronezh",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "4Pz"
     },
     "0114": {
       "mapEdge": "soviet",
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "Kempf"
     },
     "0113": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0112": {
       "village": true,
       "frontTarget": "voronezh",
       "mapEdge": "soviet",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "Kempf"
     },
     "0111": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0110": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0109": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0108": {
       "mapEdge": "soviet",
       "edgeRoad": true,
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "Kempf"
     },
     "0107": {
       "mapEdge": "soviet",
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "Kempf"
     },
     "0106": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0103": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0102": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0101": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0201": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0301": {
       "mapEdge": "soviet",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "Kempf"
     },
     "0401": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0501": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0601": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0701": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "Kempf"
     },
     "0801": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "4Pz"
     },
     "0901": {
-      "mapEdge": "soviet"
+      "mapEdge": "soviet",
+      "germanArmyArea": "4Pz"
     },
     "0115": {
       "mapEdge": "german",
       "edgeRoad": true,
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0122": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "Kempf"
     },
     "0123": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0523": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0622": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0723": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0822": {
       "mapEdge": "german",
-      "edgeRoad": true
+      "edgeRoad": true,
+      "germanArmyArea": "Kempf"
     },
     "0923": {
-      "mapEdge": "german"
+      "mapEdge": "german",
+      "germanArmyArea": "Kempf"
     },
     "0306": {
       "village": true,
       "frontTarget": "voronezh",
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "Kempf"
     },
     "0604": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0702": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0210": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0313": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0520": {
       "village": true,
       "frontTarget": "voronezh",
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0513": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0709": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "Kempf"
     },
     "0706": {
       "village": true,
       "frontTarget": "voronezh",
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "Kempf"
     },
     "0905": {
       "village": true,
-      "frontTarget": "voronezh"
+      "frontTarget": "voronezh",
+      "germanArmyArea": "4Pz"
     },
     "0421": {
       "village": true,
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0921": {
       "village": true,
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0206": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "Kempf"
     },
     "0406": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "Kempf"
     },
     "0506": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "Kempf"
     },
     "0606": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "Kempf"
     },
     "0805": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "0906": {
-      "lineArtillery": "east"
+      "lineArtillery": "east",
+      "germanArmyArea": "4Pz"
     },
     "0207": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "Kempf"
     },
     "0507": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "Kempf"
     },
     "0607": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "Kempf"
     },
     "0707": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "Kempf"
     },
     "0806": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
     },
     "0907": {
-      "lineArtillery": "west"
+      "lineArtillery": "west",
+      "germanArmyArea": "4Pz"
     },
     "0314": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "Kempf"
     },
     "0414": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "Kempf"
     },
     "0514": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "Kempf"
     },
     "0714": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "Kempf"
     },
     "0814": {
-      "lineWest": "east"
+      "lineWest": "east",
+      "germanArmyArea": "Kempf"
     },
     "0415": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0515": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0615": {
-      "lineWest": "west"
+      "lineWest": "west",
+      "germanArmyArea": "Kempf"
     },
     "0420": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0820": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0920": {
-      "lineFar": "east"
+      "lineFar": "east",
+      "germanArmyArea": "Kempf"
     },
     "0521": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0621": {
-      "lineFar": "west"
+      "lineFar": "west",
+      "germanArmyArea": "Kempf"
     },
     "0509": {
-      "terrain": "woods"
+      "terrain": "woods",
+      "germanArmyArea": "Kempf"
+    },
+    "0922": {
+      "germanArmyArea": "Kempf"
+    },
+    "0522": {
+      "germanArmyArea": "Kempf"
+    },
+    "0722": {
+      "germanArmyArea": "Kempf"
+    },
+    "0219": {
+      "germanArmyArea": "Kempf"
+    },
+    "0919": {
+      "germanArmyArea": "Kempf"
+    },
+    "0713": {
+      "germanArmyArea": "Kempf"
+    },
+    "0711": {
+      "germanArmyArea": "Kempf"
+    },
+    "0708": {
+      "germanArmyArea": "Kempf"
+    },
+    "0705": {
+      "germanArmyArea": "Kempf"
+    },
+    "0704": {
+      "germanArmyArea": "Kempf"
+    },
+    "0703": {
+      "germanArmyArea": "Kempf"
+    },
+    "0602": {
+      "germanArmyArea": "Kempf"
+    },
+    "0502": {
+      "germanArmyArea": "Kempf"
+    },
+    "0402": {
+      "germanArmyArea": "Kempf"
+    },
+    "0203": {
+      "germanArmyArea": "Kempf"
+    },
+    "0303": {
+      "germanArmyArea": "Kempf"
+    },
+    "0304": {
+      "germanArmyArea": "Kempf"
+    },
+    "0204": {
+      "germanArmyArea": "Kempf"
+    },
+    "0403": {
+      "germanArmyArea": "Kempf"
+    },
+    "0504": {
+      "germanArmyArea": "Kempf"
+    },
+    "0505": {
+      "germanArmyArea": "Kempf"
+    },
+    "0405": {
+      "germanArmyArea": "Kempf"
+    },
+    "0603": {
+      "germanArmyArea": "Kempf"
+    },
+    "0605": {
+      "germanArmyArea": "Kempf"
+    },
+    "0404": {
+      "germanArmyArea": "Kempf"
+    },
+    "0305": {
+      "germanArmyArea": "Kempf"
+    },
+    "0205": {
+      "germanArmyArea": "Kempf"
+    },
+    "0308": {
+      "germanArmyArea": "Kempf"
+    },
+    "0508": {
+      "germanArmyArea": "Kempf"
+    },
+    "0510": {
+      "germanArmyArea": "Kempf"
+    },
+    "0310": {
+      "germanArmyArea": "Kempf"
+    },
+    "0209": {
+      "germanArmyArea": "Kempf"
+    },
+    "0211": {
+      "germanArmyArea": "Kempf"
+    },
+    "0411": {
+      "germanArmyArea": "Kempf"
+    },
+    "0312": {
+      "germanArmyArea": "Kempf"
+    },
+    "0212": {
+      "germanArmyArea": "Kempf"
+    },
+    "0213": {
+      "germanArmyArea": "Kempf"
+    },
+    "0412": {
+      "germanArmyArea": "Kempf"
+    },
+    "0413": {
+      "germanArmyArea": "Kempf"
+    },
+    "0512": {
+      "germanArmyArea": "Kempf"
+    },
+    "0613": {
+      "germanArmyArea": "Kempf"
+    },
+    "0612": {
+      "germanArmyArea": "Kempf"
+    },
+    "0611": {
+      "germanArmyArea": "Kempf"
+    },
+    "0316": {
+      "germanArmyArea": "Kempf"
+    },
+    "0516": {
+      "germanArmyArea": "Kempf"
+    },
+    "0317": {
+      "germanArmyArea": "Kempf"
+    },
+    "0616": {
+      "germanArmyArea": "Kempf"
+    },
+    "0716": {
+      "germanArmyArea": "Kempf"
+    },
+    "0717": {
+      "germanArmyArea": "Kempf"
+    },
+    "0816": {
+      "germanArmyArea": "Kempf"
+    },
+    "0916": {
+      "germanArmyArea": "Kempf"
+    },
+    "0818": {
+      "germanArmyArea": "Kempf"
+    },
+    "0819": {
+      "germanArmyArea": "Kempf"
+    },
+    "0719": {
+      "germanArmyArea": "Kempf"
+    },
+    "0718": {
+      "germanArmyArea": "Kempf"
+    },
+    "0617": {
+      "germanArmyArea": "Kempf"
+    },
+    "0618": {
+      "germanArmyArea": "Kempf"
+    },
+    "0519": {
+      "germanArmyArea": "Kempf"
+    },
+    "0418": {
+      "germanArmyArea": "Kempf"
+    },
+    "0802": {
+      "germanArmyArea": "4Pz"
+    },
+    "0803": {
+      "germanArmyArea": "4Pz"
+    },
+    "0904": {
+      "germanArmyArea": "4Pz"
+    },
+    "0804": {
+      "germanArmyArea": "4Pz"
+    },
+    "0807": {
+      "germanArmyArea": "4Pz"
+    },
+    "0808": {
+      "germanArmyArea": "4Pz"
+    },
+    "0810": {
+      "germanArmyArea": "4Pz"
+    },
+    "0911": {
+      "germanArmyArea": "4Pz"
+    },
+    "0813": {
+      "germanArmyArea": "4Pz"
+    },
+    "0910": {
+      "germanArmyArea": "4Pz"
+    },
+    "0902": {
+      "germanArmyArea": "4Pz"
     }
   }
 }
