@@ -120,6 +120,17 @@ async function init() {
     },
   });
   player.onPlaying((playing) => supply.setHeld(playing));
+  // Q174: a combat the bot opens, the camera glides onto the hex attacked once its counters
+  // have walked (activation, then reserves and Reinforce Battle). BotMovePlayer listens to the
+  // player first: when its moves are left to walk, it is busy by the time this one is called.
+  let focusPending = false;
+  const tryFocus = () => {
+    if (!focusPending || player.playing || botMoves.busy) return;
+    focusPending = false;
+    combatPlane.reveal(session.state);
+  };
+  player.onPlaying((playing) => { if (!playing) tryFocus(); });
+  botMoves.onIdle(tryFocus);
   const why = mountWhyPanel($("why"), session, player);
   const bot = mountBotPanel({ deck: $("deck"), activate: $("activate"), reading: $("reading"), orders: $("orders"), status: $("bot") }, session, player, why, () => view.resetView());
   mountStartNotice($("startNotice"), session, setUpTurn1);
@@ -143,7 +154,8 @@ async function init() {
     rail.enable("combat", has);
     if (has && !hadCombat) rail.open("combat");
     else if (!has && hadCombat && rail.selected() === "combat") rail.open("bot");
-    if (events.some((e) => e.type === "CombatStarted")) combatPlane.reveal(state);
+    // The bot's combat waits for its counters to walk (Q174, below).
+    if (events.some((e) => e.type === "CombatStarted") && state.combat?.kind === "germanAttack") combatPlane.reveal(state);
     // A German attack declared: the hex attacked pinned (its defenders in the inspector, Q68), the attackers no longer selected.
     const declared = events.find((e) => e.type === "GermanAttackDeclared");
     if (declared) { selection.clear(); inspector?.pinHex(declared.target); }
@@ -162,9 +174,11 @@ async function init() {
     units.render(state, setUp && flyFrom ? { ...flyFrom, units: setUp.placed } : undefined);
     flyFrom = null;
     // The bot's moves walk once their counters are drawn at the end hex.
-    if (undone) botMoves.stop();
+    if (undone) { focusPending = false; botMoves.stop(); }
     bot.onStep(state, events, undone);
     if (!undone) botMoves.play(readBotMoves(events, (id) => session.engine.unit(id)?.side === "soviet"), state);
+    if (!undone && state.combat && state.combat.kind !== "germanAttack" && events.some((e) => e.type === "CombatStarted")) focusPending = true;
+    tryFocus();
     const locked = !!session.engine.locked(state);
     // Locked until Start: no grab cursor or hover feedback that would suggest an action.
     document.body.classList.toggle("game-locked", locked);
@@ -296,7 +310,7 @@ async function init() {
   // The rail header button, and its copy at the bottom right while the rail is folded.
   document.querySelectorAll("[data-action=menu]").forEach((b) => b.addEventListener("click", () => mainMenu.open()));
   // A new or loaded game: nothing of the previous one stays selected, pinned or walking.
-  session.onRestore(() => { selection.clear(); insp.release(); botMoves.stop(); player.clear(); });
+  session.onRestore(() => { focusPending = false; selection.clear(); insp.release(); botMoves.stop(); player.clear(); });
 
   view.fit();
   // A booklet position named in the URL (dev): opened at once.

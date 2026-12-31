@@ -15,6 +15,8 @@ import { pointsAttr } from "./layers/layer";
 import type { MapView } from "./map-view";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+/** Q176: when the bot attacks, the hexes within this distance of the hex attacked fill the map. */
+const FOCUS_RADIUS = 2;
 
 /** The pastel stroke: edges displaced by noise, then a grain mask (the paper showing through). */
 const PASTEL_FILTER = `<filter id="pastel" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
@@ -115,9 +117,23 @@ export class CombatPlane {
       .map((h) => `<polygon class="kg-hex${h.id === hex ? " center" : ""}" points="${pointsAttr(hexCorners(this.data.grid, h))}"/>`).join("");
   }
 
-  /** Brings the hex attacked into view when a combat opens (D18). */
+  /**
+   * Brings the hex attacked into view when a combat opens (D18). A German attack only pans to
+   * it if need be. The bot's: the camera glides onto it, the hexes within FOCUS_RADIUS filling
+   * the map (Q176: the attackers and the hexes to retreat into); onto all the stacks NKVD
+   * Operations may pick from, while the player picks.
+   */
   reveal(state: GameState) {
-    const h = state.combat && this.center(state.combat.target);
-    if (h) this.view.ensureVisible(h);
+    const c = state.combat;
+    const h = c && this.center(c.target);
+    if (!c || !h) return;
+    if (c.kind === "germanAttack") { this.view.ensureVisible(h); return; }
+    const hexes = (c.stage === "target" && c.choices?.length ? c.choices : [c.target]).map((id) => this.center(id)).filter((p) => !!p);
+    const g = this.data.grid;
+    // Flat hexes: a hex is 4/3 colStep wide and rowStep high.
+    const rx = (FOCUS_RADIUS + 2 / 3) * g.colStep, ry = (FOCUS_RADIUS + 0.5) * g.rowStep;
+    const x0 = Math.min(...hexes.map((p) => p.x)) - rx, x1 = Math.max(...hexes.map((p) => p.x)) + rx;
+    const y0 = Math.min(...hexes.map((p) => p.y)) - ry, y1 = Math.max(...hexes.map((p) => p.y)) + ry;
+    this.view.glideTo({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
   }
 }

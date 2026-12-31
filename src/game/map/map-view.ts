@@ -26,6 +26,14 @@ const WHEEL_ZOOM = 0.0015, PINCH_WHEEL_ZOOM = 0.0075;
 export const HOLD_MS = 250;
 /** Touch screens (Q163): two taps at most this far apart in time (ms) and space (px) are a double tap. */
 export const DOUBLE_TAP_MS = 300, DOUBLE_TAP_PX = 20;
+/** Length (ms) of a camera glide (Q175), e.g. onto the hex the bot attacks. */
+const GLIDE_MS = 900;
+/** Ease-out (Q175): the camera sets off fast and slows down as it lands. */
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A rectangle of the map, in grid px. */
+export interface Box { x: number; y: number; w: number; h: number }
 
 /**
  * What a click landed on besides the hex: a counter (data-unit), whether Ctrl/Cmd was held, Shift,
@@ -56,6 +64,8 @@ export class MapView {
   private extent = { w: 1, h: 1 };
   private userMoved = false;
   private grid: MapGrid | null = null;
+  /** The camera glide under way (its animation frame), 0 if none. */
+  private glide = 0;
 
   constructor(private readonly viewport: HTMLElement, private readonly events: MapViewEvents = {}) {
     this.stage = document.createElement("div");
@@ -107,6 +117,7 @@ export class MapView {
 
   /** Fits the whole grid in the viewport. */
   fit() {
+    this.stopGlide();
     const r = this.viewport.getBoundingClientRect();
     if (!r.width || !r.height) return;
     this.view.z = Math.min(r.width / this.extent.w, r.height / this.extent.h) * 0.96;
@@ -119,6 +130,7 @@ export class MapView {
 
   /** Zooms by `factor` around a viewport point (default: its center). */
   zoomBy(factor: number, at?: { clientX: number; clientY: number }) {
+    this.stopGlide();
     const r = this.viewport.getBoundingClientRect();
     const cx = at ? at.clientX : r.left + r.width / 2, cy = at ? at.clientY : r.top + r.height / 2;
     const p = this.toGrid(cx, cy);
@@ -154,14 +166,60 @@ export class MapView {
     const r = this.viewport.getBoundingClientRect();
     const x = this.view.tx + p.x * this.view.z, y = this.view.ty + p.y * this.view.z;
     if (x >= margin && x <= r.width - margin && y >= margin && y <= r.height - margin) return;
+    this.stopGlide();
     this.view.tx = r.width / 2 - p.x * this.view.z;
     this.view.ty = r.height / 2 - p.y * this.view.z;
     this.userMoved = true;
     this.apply();
   }
 
+  /**
+   * Glides the camera until `box` fills the viewport, centred (Q174-Q176: onto the hex the bot
+   * attacks), ease-out over GLIDE_MS. A zoom or pan of the player stops it where it stands;
+   * with reduced motion, the view jumps there.
+   */
+  glideTo(box: Box) {
+    this.stopGlide();
+    const r = this.viewport.getBoundingClientRect();
+    if (!r.width || !r.height || box.w <= 0 || box.h <= 0) return;
+    const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(r.width / box.w, r.height / box.h) * 0.96));
+    const to = { z, tx: r.width / 2 - (box.x + box.w / 2) * z, ty: r.height / 2 - (box.y + box.h / 2) * z };
+    const from = { ...this.view };
+    this.userMoved = true;
+    const land = () => { Object.assign(this.view, to); this.apply(); };
+    if (reducedMotion()) { land(); return; }
+    // A zoom scales the screen about one fixed point: the camera dives straight at it, the zoom
+    // eased on its log scale. With no zoom to make, a plain pan.
+    const k = to.z / from.z;
+    const fixed = Math.abs(k - 1) > 1e-3 ? { x: (to.tx - k * from.tx) / (1 - k), y: (to.ty - k * from.ty) / (1 - k) } : null;
+    const start = performance.now();
+    const frame = (now: number) => {
+      const t = Math.min(1, (now - start) / GLIDE_MS), e = easeOut(t);
+      if (t >= 1) { this.glide = 0; land(); return; }
+      if (fixed) {
+        const s = k ** e;
+        this.view.z = from.z * s;
+        this.view.tx = fixed.x + s * (from.tx - fixed.x);
+        this.view.ty = fixed.y + s * (from.ty - fixed.y);
+      } else {
+        this.view.tx = from.tx + (to.tx - from.tx) * e;
+        this.view.ty = from.ty + (to.ty - from.ty) * e;
+      }
+      this.apply();
+      this.glide = requestAnimationFrame(frame);
+    };
+    this.glide = requestAnimationFrame(frame);
+  }
+
+  /** Stops a camera glide where it stands: the player's zoom or pan takes over. */
+  private stopGlide() {
+    if (this.glide) cancelAnimationFrame(this.glide);
+    this.glide = 0;
+  }
+
   /** Pans by a screen distance (arrow keys). */
   panBy(dx: number, dy: number) {
+    this.stopGlide();
     this.view.tx += dx;
     this.view.ty += dy;
     this.userMoved = true;
@@ -193,6 +251,8 @@ export class MapView {
       return { dist: Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY), mid: { clientX: (p.clientX + q.clientX) / 2, clientY: (p.clientY + q.clientY) / 2 } };
     };
     vp.addEventListener("pointerdown", (e) => {
+      // A pan or pinch starts from the view as it stands: a camera glide stops there.
+      this.stopGlide();
       // The mouse, or the first finger of a new touch: no pointer left over from an earlier gesture
       // (a counter lifted by the drag controller never comes back up here).
       if (e.isPrimary) { pointers.clear(); pinch = null; }

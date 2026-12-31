@@ -5,6 +5,7 @@
 ### Improvements
 
 - **Combat sheet, step 6:** the map instructions now say a step is removed, or the stack retreats, only if required, so a Pull Out or a loss without retreat no longer seems to ask for both.
+- **Bot combats:** when the bot starts a combat, the map now zooms in smoothly on the hex attacked once its units have finished moving, close enough to read the counters around it. Zooming or panning the map yourself stops it.
 
 ## 0.5.2
 
