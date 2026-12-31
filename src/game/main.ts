@@ -9,6 +9,7 @@ import { loadMapData } from "./data/map-data";
 import { createDragController } from "./drag";
 import { CombatPlane } from "./map/combat-plane";
 import { LayerStack } from "./map/layer-stack";
+import { SovietVpPlane } from "./map/soviet-vp-plane";
 import { SUPPLY_SIDES, SupplyPlane } from "./map/supply-plane";
 import { DEBUG_LAYERS } from "./map/layers";
 import { MapView, type MapViewEvents } from "./map/map-view";
@@ -86,6 +87,8 @@ async function init() {
 
   const stack = new LayerStack(view, data, DEBUG_LAYERS);
   mountLayersPanel($("layers"), stack);
+  // Task 5.17 (Q192): the Soviet ownership marker on the empty Soviet VP hexes, over the debug layers.
+  const sovietVp = new SovietVpPlane(view, data);
 
   // Game session (D12): the engine owns the rules, the views play its events.
   const board = createBoard({ grid: data.grid, hexData: data.hexData, sideData: data.sideData });
@@ -143,7 +146,7 @@ async function init() {
   const log = mountLogPanel($("log"), session, (d, line) => { why.show(d); why.place(line, true); });
   const supplyNotice = mountSupplyNotice($("supplyNotice"), session);
   mountReserveNotice($("reserveNotice"), session);
-  mountTurnBar($("turnBar"), $("tagsBar"), session, player, game.calendar, supplyNotice);
+  mountTurnBar($("turnBar"), $("tagsBar"), session, player, botMoves, game.calendar, supplyNotice);
 
   // The Combat tab (D18): enabled only during a combat, opened when one begins, closed after it.
   let hadCombat = false;
@@ -173,6 +176,7 @@ async function init() {
   session.subscribe((state, events, undone) => {
     const setUp = events.find((e) => e.type === "SetUpApplied");
     supply.render(state);
+    sovietVp.render(state);
     units.render(state, setUp && flyFrom ? { ...flyFrom, units: setUp.placed } : undefined);
     flyFrom = null;
     // The bot's moves walk once their counters are drawn at the end hex.
@@ -256,6 +260,7 @@ async function init() {
     },
   };
   units.render(session.state);
+  sovietVp.render(session.state);
   document.body.classList.toggle("game-locked", !!session.engine.locked(session.state));
   // Mounted last: the bot's moves have begun when it hears a step (its cards come up after them).
   mountGermanHand($("germanHand"), session, player);
@@ -275,6 +280,10 @@ async function init() {
   };
   const unitsShown = () => unitsPlane.style.display !== "none";
   unitsButtons.forEach((b) => b.addEventListener("click", () => setUnitsShown(!unitsShown())));
+  // The Soviet VP hexes (task 5.17), on by default.
+  const vpSwitch = $<HTMLButtonElement>("vpSwitch");
+  const setVpShown = (on: boolean) => { sovietVp.setShown(on); vpSwitch.setAttribute("aria-pressed", String(on)); };
+  vpSwitch.addEventListener("click", () => setVpShown(!sovietVp.shown));
   document.addEventListener("keydown", (e) => {
     if (e.target instanceof Element && e.target.matches("input, select, textarea")) return;
     // Escape (Q101): one thing at a time. A pop-up closed first (it marks the key as taken; a
@@ -300,6 +309,7 @@ async function init() {
     }
     else if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey) setImage(bgToggle.getAttribute("aria-pressed") !== "true");
     else if ((e.key === "u" || e.key === "U") && !e.ctrlKey && !e.metaKey && !e.altKey) setUnitsShown(!unitsShown());
+    else if ((e.key === "v" || e.key === "V") && !e.ctrlKey && !e.metaKey && !e.altKey) setVpShown(!sovietVp.shown);
     else if ((e.key === "s" || e.key === "S") && !e.ctrlKey && !e.metaKey && !e.altKey) toggleSupply("soviet");
     else if ((e.key === "g" || e.key === "G") && !e.ctrlKey && !e.metaKey && !e.altKey) toggleSupply("german");
   });

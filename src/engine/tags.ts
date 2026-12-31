@@ -7,6 +7,7 @@
 import { msg, type Message, type MessageKey } from "../i18n/message";
 import { frontName } from "./names";
 import type { PendingRules } from "./pending";
+import { FAR_LIMIT_VP } from "./supply";
 import type { DecisionStep, GameEvent, GameState, LineStatus, ObjectiveFront, SkippedMethod, StateTag, TagId } from "./types";
 import { MAX_FORWARD_SUPPORT } from "./types";
 
@@ -14,7 +15,7 @@ import { MAX_FORWARD_SUPPORT } from "./types";
 const STAVKA = "e22";
 const FRONTS: ObjectiveFront[] = ["voronezh", "southwest"];
 /** 9.22: Soviet desperation below this many VPs. */
-const DESPERATION_VP = 19;
+export const DESPERATION_VP = 19;
 
 /** Messages of the engine that come from a tagged rule: the tag they cite. */
 const BY_MESSAGE: Partial<Record<MessageKey, TagId>> = {
@@ -126,7 +127,7 @@ export function createTags(rules: PendingRules) {
         effect: withoutObjective.length
           ? msg("tag.operationalLimit.effect", { fronts: withoutObjective.map(frontName) })
           : msg("tag.operationalLimit.effectNone"),
-        rule: "9.8", until: msg(limit === "far" ? "tag.until.vpAtLeast" : "tag.until.vpAtMost", { vp: limit === "far" ? 21 : 20 }),
+        rule: "9.8", until: msg(limit === "far" ? "tag.until.vpAtLeast" : "tag.until.vpAtMost", { vp: limit === "far" ? FAR_LIMIT_VP : FAR_LIMIT_VP - 1 }),
       }
       : { id: "operationalLimit", active: false, name: msg("tag.operationalLimit.name.none"), effect: msg("tag.operationalLimit.effectInactive"), rule: "9.8", until: msg("tag.until.fromTurn", { turn: 6 }) };
     return [support, operationalLimit];

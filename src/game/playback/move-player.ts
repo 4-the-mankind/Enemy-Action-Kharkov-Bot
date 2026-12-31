@@ -28,6 +28,9 @@ export class MovePlayer {
   private finishPlay: (() => void) | null = null;
   private current: Activation | null = null;
   private readonly playingListeners: ((playing: boolean) => void)[] = [];
+  private readonly landedListeners: ((d: Decision) => void)[] = [];
+  /** The walks of the activation playing that reached their end hex. */
+  private landed = new Set<Decision>();
   speed: Speed = "normal";
 
   constructor(view: MapView, private readonly data: MapData) {
@@ -54,6 +57,15 @@ export class MovePlayer {
   /** Called when an activation starts and stops playing (the supply lines wait for the end). */
   onPlaying(f: (playing: boolean) => void) { this.playingListeners.push(f); }
 
+  /** Called when a counter of the activation playing reaches its end hex (all at once on skip). */
+  onLanded(f: (d: Decision) => void) { this.landedListeners.push(f); }
+
+  private land(d: Decision) {
+    if (this.landed.has(d)) return;
+    this.landed.add(d);
+    this.landedListeners.forEach((f) => f(d));
+  }
+
   private setPlaying(end: (() => void) | null) {
     const was = this.playing;
     this.finishPlay = end;
@@ -69,13 +81,14 @@ export class MovePlayer {
     this.current = activation;
     this.drawTrails(activation);
     const moving = activation.decisions.filter(walks);
+    this.landed = new Set();
     for (const d of moving) this.hold(d);
     const end = () => {
       this.timers.forEach(clearTimeout);
       this.timers = [];
       this.running.forEach((a) => a.finish());
       this.running = [];
-      for (const d of moving) this.release(d);
+      for (const d of moving) { this.release(d); this.land(d); }
       this.trails.querySelectorAll(".trail").forEach((t) => t.classList.add("drawn"));
       this.setPlaying(null);
       done();
@@ -175,7 +188,7 @@ export class MovePlayer {
     const a = g.animate(frames, { duration, easing: "ease-in-out" });
     this.running.push(a);
     g.style.transform = "";
-    a.finished.then(() => g.classList.remove("walking"), () => g.classList.remove("walking"));
+    a.finished.then(() => { g.classList.remove("walking"); this.land(d); }, () => g.classList.remove("walking"));
   }
 
   private drawTrails(activation: Activation) {

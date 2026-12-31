@@ -27,6 +27,7 @@ import { createSovietActivation, type SovietActivations } from "./soviet-activat
 import { createSovietAttacks } from "./soviet-attacks";
 import { createSovietCards, type SovietCards } from "./soviet-cards";
 import { createSovietMovement, type SovietMovement } from "./soviet-movement";
+import { FAR_LIMIT_VP } from "./supply";
 import { createTags, tagEvents } from "./tags";
 import { createVictory, KHARKOV, LAST_TURN, type CalendarSpace } from "./victory";
 import {
@@ -747,7 +748,7 @@ export function createEngine(data: EngineData): Engine {
     for (const [id, m] of Object.entries(state.supply ?? {}))
       if (!traced.has(id) && state.units[id] && isHex(state.units[id].at)) supply[id] = m;
     let next: GameState = { ...state, supply };
-    if (state.turn >= 8) next.supportLine = state.vp >= 21 ? "west" : "east"; // 13.51 step 4
+    if (state.turn >= 8) next.supportLine = state.vp >= FAR_LIMIT_VP ? "west" : "east"; // 13.51 step 4
     else delete next.supportLine;
 
     const germanSurrender: { hex: string; units: string[] }[] = [];

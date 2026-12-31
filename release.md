@@ -10,6 +10,9 @@
 - **Reserve Phase:** from game-turn 3, when delayed reserves may deploy without a card (7.3), Next turn stops in the Reserve Phase: a slip at the top of the map lists them, you drag them onto the lit hexes, then "Continue to supply phase" goes on with the turn.
 - **Inspector during the bot's turn:** when the bot plays (Run bot impulse, or Continue after a Soviet combat), the pinned hex is released and the selection cleared, as with Esc, so the inspector no longer covers the map while the bot's units move.
 - **Map painter:** a new "Army deployment areas" brush, and Shift + drag paints every hex inside the rectangle you draw (right button: erase), in one undo step. A matching "Army deployment areas" overlay shows the areas on the game map.
+- **Soviet VP gauge:** the turn bar now shows the Soviet VPs on a gauge instead of the "VP" chip and the outcome label. The gauge shows this turn's German victory zone in blue and the defeat zone in red, with ticks at 19 VP (Soviet desperation) and 21 VP (far operational limit, west support line). When the VPs change, the gauge grows and its marker slides to the new total. Click it for a short sheet that names the result of the end-of-turn victory check if the VPs stay the same ("German tactical victory", "German strategic defeat", "Game goes on"…), the two VP levels of the turn, and the VPs gained or lost this turn.
+- **Soviet VP hexes on the map:** a Soviet ownership marker sits on every Soviet town or city with no unit or garrison in it, so you can see which empty towns still count for the Soviets. Turn it off or on with "Soviet VP hexes" in the Overlays tab, or the V key.
+- **Town names:** Valuyki, Kupiansk, Izyum, Slavyansk, Sumy, Akhtyrka and Dniprodzerzhynsk are now named with their hex number in the log, the VP sheet, the combat sheet and the bot's explanations, like the other towns and cities.
 
 ### Fixes
 

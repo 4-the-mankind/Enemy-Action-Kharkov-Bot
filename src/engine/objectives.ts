@@ -21,8 +21,8 @@ import {
   type ObjectiveFront, type ObjectiveMarker,
 } from "./types";
 
-/** Objective hexes named by the booklet's tables and markers (names in en.json, names.place). */
-const NAMED = new Set(["0215", "0311", "0608", "0912", "1009", "1116", "1210", "1421", "1615", "1910", "2102", "2120", "2404", "2412", "2518", "2615", "3116"]);
+/** Named hexes: every town and city, as in the booklet's gazetteer (names in en.json, names.place). */
+const NAMED = new Set(["0215", "0221", "0302", "0311", "0608", "0720", "0912", "1009", "1103", "1116", "1210", "1421", "1604", "1615", "1802", "1910", "2102", "2120", "2404", "2412", "2518", "2520", "2615", "3116"]);
 /** "Kharkov (0912)", or the bare hex number. */
 export const hexName = (hex: string): Param => (NAMED.has(hex) ? msg("names.hex", { name: msg(dynamicKey(`names.place.${hex}`)), hex }) : hex);
 

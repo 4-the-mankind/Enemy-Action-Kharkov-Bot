@@ -56,16 +56,44 @@ kbd {
 .tb-turn b { font-weight: 600; font-size: 1.02rem; }
 .tb-turn small, .tb-phase { color: var(--paper-dim); font-size: 0.85rem; }
 .tb-turn small::after { content: "·"; margin-left: 8px; }
-.tb-vp { display: flex; align-items: center; gap: 6px; }
-.vp-chip { padding: 1px 8px; font-size: 0.9rem; border: 1px solid var(--paper-dim); border-radius: 10px; font-variant-numeric: tabular-nums; }
-.vp-chip b { font-weight: 600; }
-/* The outcome if the VPs stay so (18.35, Q85): green victory, red defeat, amber draw, grey no check. */
-.outlook { padding: 1px 8px; font-size: 0.8rem; font-weight: 600; border-radius: 3px; white-space: nowrap; cursor: help; }
-.outlook.victory { color: #10240f; background: #7fbf6a; }
-.outlook.defeat { color: #fff; background: var(--stab-red); }
-.outlook.draw { color: #2b1d00; background: #e0b048; }
-.outlook.goesOn, .outlook.none { color: var(--paper-dim); background: rgb(232 228 211 / 0.1); font-weight: 500; }
-.outlook.final { outline: 1px solid currentColor; outline-offset: 1px; }
+/* The Soviet VP gauge (task 5.17, Q192): blue German victory, red defeat (18.35); a click opens
+   the VP sheet. It grows while its marker slides to a new total. */
+.tb-vp {
+  --vp-blue: #3f72c4;
+  position: relative; z-index: 6; display: flex; align-items: center; margin: -4px 0; padding: 0 2px;
+  border-radius: 4px; cursor: help; transform-origin: 0 0; transition: transform 280ms ease, background-color 280ms ease, box-shadow 280ms ease;
+}
+.tb-vp:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.tb-vp.grow { transform: scale(1.9); background: var(--feldgrau-deep); box-shadow: 0 8px 22px rgb(0 0 0 / 0.5); }
+@media (max-width: 1200px) { .tb-vp.grow { transform: scale(1.5); } }
+.vp-gauge { display: block; overflow: visible; }
+.vp-gauge .track { fill: rgb(232 228 211 / 0.2); }
+.vp-gauge .zone.victory { fill: var(--vp-blue); }
+.vp-gauge .zone.defeat { fill: var(--stab-red); }
+.vp-gauge .zone.faded { opacity: 0.35; }
+.vp-gauge text { font-size: 10px; fill: var(--paper-dim); font-variant-numeric: tabular-nums; }
+.vp-gauge .tick line { stroke: var(--paper-dim); stroke-width: 1; stroke-dasharray: 2 2; }
+.vp-gauge .tick text { text-anchor: middle; font-size: 9px; }
+.vp-gauge .tick.off { opacity: 0.35; }
+.vp-gauge .zone-label.victory { fill: #9dbcf0; }
+.vp-gauge .zone-label.defeat { fill: #f0a3a5; }
+.vp-gauge .marker { transition: transform 750ms ease-in-out; }
+.vp-gauge .marker rect { fill: var(--paper); stroke: var(--feldgrau-deep); stroke-width: 1.5; }
+.vp-gauge .marker text { font-size: 12px; font-weight: 700; text-anchor: middle; fill: var(--slip-ink); }
+.vp-gauge .marker.victory rect { fill: var(--vp-blue); }
+.vp-gauge .marker.defeat rect { fill: var(--stab-red); }
+.vp-gauge .marker.draw rect { fill: #e0b048; }
+.vp-gauge .marker.victory text, .vp-gauge .marker.defeat text { fill: #fff; }
+/* The VP sheet, in the explanation slip. */
+.vp-sheet .vs-title b { font-weight: 700; }
+.vp-sheet .vs-result { display: inline-block; margin: 5px 0 6px; padding: 2px 9px; font-weight: 700; border-radius: 3px; color: var(--slip-ink); background: rgb(38 46 41 / 0.1); }
+.vp-sheet .vs-result.victory { color: #fff; background: #2f5fae; }
+.vp-sheet .vs-result.defeat { color: #fff; background: var(--stab-red); }
+.vp-sheet .vs-result.draw { color: #2b1d00; background: #e0b048; }
+.vp-sheet .vs-result.none { font-weight: 500; color: var(--slip-dim); }
+.vp-sheet .vs-result.final { outline: 1px solid var(--slip-ink); outline-offset: 1px; }
+.vp-sheet .vs-line { color: var(--slip-dim); }
+.vp-sheet .vs-change { margin-top: 6px; }
 /* The Soviet lines in use (13.51, 9.8; Q139-Q141): greyed before their game-turn. */
 .tb-lines { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .tb-line { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; white-space: nowrap; cursor: help; }

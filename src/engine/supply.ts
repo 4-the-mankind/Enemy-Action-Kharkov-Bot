@@ -26,6 +26,9 @@ export interface SupplyLine { path: string[]; route: string[] }
 /** Soviet operational limit line in use (9.8): far (21 VP or more) or near. */
 export type OperationalLimit = "far" | "near";
 
+/** 9.8, 13.51: from this many Soviet VPs, the far operational limit and [GT 8+] the west support line. */
+export const FAR_LIMIT_VP = 21;
+
 export interface SupplyRules {
   /** 13.2: the unit's supply marker. Isolated units exert no ZOC (11.0). */
   supplyStatus(state: GameState, id: string): SupplyStatus;
@@ -283,12 +286,12 @@ export function createSupply({ board, unit, garrisonAt }: SupplyData): SupplyRul
     if (state.turn < 5) return null; // 13.5: prior to GT 5, all hexes are in support
     // 13.51: west line on GT 5-7; from GT 8, the line set in the Supply Phase by the VP at
     // the start of the turn (21 or more: west), the current VP until the phase is played.
-    return state.turn < 8 ? "west" : state.supportLine ?? (state.vp >= 21 ? "west" : "east");
+    return state.turn < 8 ? "west" : state.supportLine ?? (state.vp >= FAR_LIMIT_VP ? "west" : "east");
   }
 
   function operationalLimit(state: GameState): OperationalLimit | null {
     if (state.turn < 6) return null; // 9.8 [GT 1-5]: the entire map
-    return state.vp >= 21 ? "far" : "near";
+    return state.vp >= FAR_LIMIT_VP ? "far" : "near";
   }
 
   return {

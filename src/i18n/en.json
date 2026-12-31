@@ -35,20 +35,27 @@
     "hex": "{{name}} ({{hex}})",
     "place": {
       "0215": "Gotnya",
+      "0221": "Sumy",
+      "0302": "Valuyki",
       "0311": "Belgorod",
       "0608": "Volchansk",
+      "0720": "Akhtyrka",
       "0912": "Kharkov",
       "1009": "Chuguev",
+      "1103": "Kupiansk",
       "1116": "Valki",
       "1210": "Zmiyev",
       "1421": "Poltava",
+      "1604": "Izyum",
       "1615": "Krasnograd",
+      "1802": "Slavyansk",
       "1910": "Lozovaya",
       "2102": "Kramatorsk",
       "2120": "Pryadovka",
       "2404": "Krasnoarmiysk",
       "2412": "Pavlograd",
       "2518": "Dnepropetrovsk",
+      "2520": "Dniprodzerzhynsk",
       "2615": "Sinelnikowo",
       "3116": "Zaporozhe"
     },
@@ -1383,7 +1390,8 @@
     "improvedPosition": "Improved Position",
     "markersBelow_one": "{{count}} more unit in this stack has markers.",
     "markersBelow_other": "{{count}} more units in this stack have markers.",
-    "garrison": "Soviet garrison"
+    "garrison": "Soviet garrison",
+    "sovietVp": "Soviet VP hex"
   },
   "layers": {
     "grid": {
@@ -1459,6 +1467,8 @@
     "overlaysHint": "Lay a sheet on the map to check what the bot reads from it.",
     "printedMap": "Printed map",
     "unitsSwitch": "Units",
+    "vpSwitch": "Soviet VP hexes",
+    "vpSwitchTitle": "Soviet ownership marker on every Soviet town or city that holds neither unit nor garrison (17.1)",
     "fitMap": "Fit map",
     "combatNone": "No combat in progress: the tab opens by itself when one begins.",
     "gameEnd": "End of the game",
@@ -2119,27 +2129,38 @@
     "noImpulse": "no Soviet impulse yet",
     "reservePhase": "Reserve Phase",
     "afterImpulse": "after Soviet impulse {{impulse}}",
-    "vp": "VP <b>{{vp}}</b>",
-    "vpTitle": "Soviet victory points (17.1).",
     "kharkov": "Kharkov: {{side}}",
     "lines": "Soviet support line and operational limit",
-    "kharkovTitle": "Owner of Kharkov (14.1): a German victory needs it German-owned (18.35).",
+    "kharkovTitle": "Owner of Kharkov (14.1): a German victory needs it German-owned (18.35)."
+  },
+  "vpGauge": {
+    "label": "Soviet victory points: {{vp}}. Open the victory check.",
+    "victoryZone": "≤ {{vp}}",
+    "defeatZone": "≥ {{vp}}",
+    "desperation": "Below 19 VP: Soviet desperation (9.22, from game-turn 5)",
+    "farLimit": "From 21 VP: far operational limit (9.8, from game-turn 6) and west support line (13.51, from game-turn 8)"
+  },
+  "vpSheet": {
+    "title": "Soviet VPs <b>{{vp}}</b> · end of game-turn {{turn}}",
+    "titleOver": "Soviet VPs <b>{{vp}}</b> · game-turn {{turn}}",
+    "goesOn": "Game goes on",
+    "noCheck": {
+      "beforeTurn4": "No victory check before game-turn 4",
+      "heavyMud": "No victory check: heavy mud"
+    },
     "level": {
       "strategic": "strategic",
       "operational": "operational",
       "tactical": "tactical"
     },
-    "outlook": {
-      "goesOn": "Game goes on",
-      "beforeTurn4": "No check before GT 4",
-      "beforeTurn4Title": "Victory is checked at the end of each game-turn from game-turn 4 on (18.35).",
-      "heavyMud": "No check: heavy mud",
-      "heavyMudTitle": "No victory check at the end of a heavy mud game-turn (18.34).",
-      "if": "If the VPs stay so, the victory check at the end of game-turn {{turn}} gives this (18.35).",
-      "ifLast": "If the VPs stay so, the end of game-turn {{turn}} ends the game with this (18.35).",
-      "levels": "German {{victoryLevel}} victory below {{below}} VP with Kharkov German-owned; German {{defeatLevel}} defeat {{defeat}} VP.",
-      "over": "The game is over (17.2, 18.35)."
-    }
+    "victoryAt": "German {{level}} victory at {{vp}} VP or less, with Kharkov German-owned",
+    "defeatAt": "German {{level}} defeat at {{vp}} VP or more",
+    "kharkovSoviet": "Kharkov is Soviet-owned: no German victory",
+    "turnChange": "This turn {{delta}}: {{changes}}",
+    "change": "{{place}} {{delta}}",
+    "edgeHex": "map edge {{hex}}",
+    "noChange": "No VP change this turn",
+    "foot": "If the VPs stay so (17.1, 18.35)"
   },
   "tag": {
     "title": "Conditions the bot reads",
