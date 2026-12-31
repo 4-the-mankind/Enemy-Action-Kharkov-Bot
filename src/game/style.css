@@ -1501,6 +1501,23 @@ body.combat-shown .bot-options { display: none; }
 }
 .gh-fill:hover { background: #fff; }
 .gh-fill[hidden] { display: none; }
+/*
+ * Q177, Q178: the cards left in the draw pile, above the right end of the band, only while the cards
+ * are up: a card-deck badge like the numbered badge of a stack (dark disc, white ring), the count in
+ * a dark tag tucked under its right side.
+ */
+.gh-pile {
+  position: absolute; right: 0; bottom: calc(100% + 6px); display: flex; align-items: center; cursor: default;
+  opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+.german-hand.raised .gh-pile { opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0s; }
+.gh-pile-icon, .gh-pile-count { box-sizing: border-box; background: #26302a; border: 2.5px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.6); }
+.gh-pile-icon { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; }
+.gh-pile-icon svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gh-pile-count {
+  height: 21px; margin-left: -10px; padding: 0 7px 0 13px; border-radius: 0 10.5px 10.5px 0;
+  color: #fff; font: 800 13px/16px system-ui, sans-serif;
+}
 
 .gh-cards { display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 /* Overlapping cards: each one covers the left edge of the next (--z: higher on the left). */

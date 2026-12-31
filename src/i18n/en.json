@@ -2303,6 +2303,9 @@
     "undoCard": "Undo {{card}}",
     "fill": "Fill hand",
     "fillWhy": "This button appears so that you draw up to your hand size ({{size}} cards) once your command is over (4.0 IV.2): the Soviet draw pile is empty, so you play your impulses in a row (4.0 IV.3) and no \"Run bot impulse\" ends them any more.",
+    "pileWhy_one": "{{count}} card left in your draw pile. Your hand is brought up to {{size}} cards once your command is over (4.0 IV.2).",
+    "pileWhy_other": "{{count}} cards left in your draw pile. Your hand is brought up to {{size}} cards once your command is over (4.0 IV.2).",
+    "pileWhyEmpty": "Your draw pile is empty: no more cards come to your hand this game-turn.",
     "cardAlt": "German card {{card}}: {{title}}",
     "hint": "Hold a card, then swipe it left or right to play it.",
     "intel": {
@@ -2376,7 +2379,8 @@
       "title": "In the app",
       "read": "Hover a card to lift it and read it. Click a card, or the white bar above the cards, to show or hide them all; on a touch screen, swipe a card up or down.",
       "play": "Hold a card, then swipe it left or right to play it. Its place offers <b>Undo</b> until your next action; the Undo button of the turn bar works too.",
-      "rise": "Your cards rise by themselves when your impulse begins and when a combat asks for your tactics."
+      "rise": "Your cards rise by themselves when your impulse begins and when a combat asks for your tactics.",
+      "pile": "When your cards are up, the card-deck badge above their right end shows how many cards are left in your draw pile."
     }
   },
   "secretOptions": {

@@ -16,7 +16,7 @@ const SECTIONS: { title: MessageKey; items: MessageKey[]; table?: true }[] = [
   { title: "germanHelp.commandValue.title", items: ["germanHelp.commandValue.what", "germanHelp.commandValue.intelligence"] },
   { title: "germanHelp.events.title", items: ["germanHelp.events.badges", "germanHelp.events.any"] },
   { title: "germanHelp.discards.title", items: ["germanHelp.discards.rule"] },
-  { title: "germanHelp.app.title", items: ["germanHelp.app.read", "germanHelp.app.play", "germanHelp.app.rise"] },
+  { title: "germanHelp.app.title", items: ["germanHelp.app.read", "germanHelp.app.play", "germanHelp.app.rise", "germanHelp.app.pile"] },
 ];
 
 interface Turn { turn: number; germanHand?: number; germanSupplemental?: number }

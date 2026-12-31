@@ -1,6 +1,7 @@
 // German cards in hand (D19, task 5.11): the secret virtual German deck. A band at the bottom
-// of the map holds the hand, only the card titles peeking up; the draw pile and the discards
-// stay hidden (the log tells them). Presentation only (Q144): nothing checks what a card does.
+// of the map holds the hand, only the card titles peeking up; the discards stay hidden (the log
+// tells them), the draw pile shows only its count (Q177). Presentation only (Q144): nothing
+// checks what a card does.
 //
 // Mouse and touch: hover lifts a card; a click (tap) brings every card up or down; the white bar
 // with its chevron does the same; hold a card, then swipe it left or right to play it; on a
@@ -45,11 +46,17 @@ export function mountGermanHand(root: HTMLElement, session: GameSession, player:
         <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M4 10l8-7 8 7" /></svg>
       </button>
       <button type="button" class="btn gh-fill" hidden>${esc(t("germanHand.fill"))}</button>
+      <span class="gh-pile" role="img">
+        <span class="gh-pile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="11" height="15" rx="2" /><path d="M5 7v12a2 2 0 0 0 2 2h9" /></svg></span>
+        <span class="gh-pile-count" aria-hidden="true"></span>
+      </span>
     </div>
     <ol class="gh-cards"></ol>`;
   root.setAttribute("aria-label", t("germanHand.region"));
   const toggle = root.querySelector<HTMLButtonElement>(".gh-toggle")!;
   const fill = root.querySelector<HTMLButtonElement>(".gh-fill")!;
+  const pile = root.querySelector<HTMLSpanElement>(".gh-pile")!;
+  const pileCount = root.querySelector<HTMLSpanElement>(".gh-pile-count")!;
   const list = root.querySelector<HTMLOListElement>(".gh-cards")!;
   const area = root.closest<HTMLElement>(".map-area");
 
@@ -204,6 +211,12 @@ export function mountGermanHand(root: HTMLElement, session: GameSession, player:
     const sovietPileEmpty = !!state.sovietCards && state.sovietCards.drawPile.length === 0;
     fill.hidden = !(state.started && !state.result && sovietPileEmpty && !session.engine.whyNotFillHand(state));
     fill.title = t("germanHand.fillWhy", { size: session.engine.germanHandSize(state) });
+    // Q177, Q178: the cards left in the draw pile, 0 included, beside a card-deck badge above the
+    // right end of the band (cards up only); the tooltip names it for screen readers too.
+    const left = piles.drawPile.length;
+    pileCount.textContent = String(left);
+    pile.title = left ? t("germanHand.pileWhy", { count: left, size: session.engine.germanHandSize(state) }) : t("germanHand.pileWhyEmpty");
+    pile.setAttribute("aria-label", pile.title);
   }
 
   session.subscribe((state, events, undone) => {
