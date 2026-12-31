@@ -181,6 +181,11 @@ async function init() {
     if (!undone) botMoves.play(readBotMoves(events, (id) => session.engine.unit(id)?.side === "soviet"), state);
     if (!undone && state.combat && state.combat.kind !== "germanAttack" && events.some((e) => e.type === "CombatStarted")) focusPending = true;
     tryFocus();
+    // The bot plays (its impulse, or the rest of it after a combat): the pinned hex and the
+    // selection let go, like Escape, so that the inspector leaves the map clear (Q186).
+    const command = session.depth ? session.commandsSince(session.depth - 1)[0] : undefined;
+    const botPlays = command?.type === "RunBotImpulse" || command?.type === "ContinueBotImpulse";
+    if (!undone && botPlays && events.length && !events.some((e) => e.type === "CommandRejected")) { selection.clear(); insp.release(); }
     const locked = !!session.engine.locked(state);
     // Locked until Start: no grab cursor or hover feedback that would suggest an action.
     document.body.classList.toggle("game-locked", locked);
