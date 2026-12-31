@@ -1755,7 +1755,7 @@
       "retreat1": "Retreat 1 hex",
       "eliminated": "All your units are eliminated",
       "pullOut": "Pull Out: your units retreat two hexes, without Dispersed marker, ending in German supply.",
-      "how": "Then do it on the map: right-click a counter to remove a step (Eliminate on its last step); drag the stack to retreat, one hex at a time. Only the hexes open to the retreat accept it (12.7), lit on the map. A retreat into a hex in Soviet control costs one more step.",
+      "how": "Then do it on the map: right-click a counter to remove a step if required (Eliminate on its last step); drag the stack to retreat if required, one hex at a time. Only the hexes open to the retreat accept it (12.7), lit on the map. A retreat into a hex in Soviet control costs one more step.",
       "tallySteps": "Step losses: {{done}} of {{need}}",
       "tallyRetreat_one": "Retreat: {{done}} of {{count}} hex",
       "tallyRetreat_other": "Retreat: {{done}} of {{count}} hexes",

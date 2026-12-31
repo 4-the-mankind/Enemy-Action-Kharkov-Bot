@@ -2,6 +2,10 @@
 
 ## 0.5.3-SNAPSHOT
 
+### Improvements
+
+- **Combat sheet, step 6:** the map instructions now say a step is removed, or the stack retreats, only if required, so a Pull Out or a loss without retreat no longer seems to ask for both.
+
 ## 0.5.2
 
 ### Improvements
