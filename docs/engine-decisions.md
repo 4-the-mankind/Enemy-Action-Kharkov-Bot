@@ -71,6 +71,7 @@ Where a ruling says "booklet example takes precedence", it follows decision D8 o
 | Q120 | 13.23 (Surrender): where does a destroyed unit go? | Out of play, for both sides. | 2026-11-04 |
 | Q137 | Player aid tactic "Airpower and Artillery". | It is two tactics with the same effect, on both sides: German Airpower and German Artillery (two boxes, playable together), Soviet Airpower and Soviet Artillery. | 2026-11-05 |
 | Q153 | 12.4 (Drawing Combat Chits), German attack, when the app draws the chits (D20): draw the additional chits one at a time, deciding after each, or declare their number first? And the Large Attack situation of the required chits, drawn before the declaration? | As the rule says: the required chits are drawn when step 4 opens, then the player declares 0 up to the maximum less the required chits, all drawn at once. Every chit, the required ones included, is read against the total drawn (Large Attack: six chits or more). | 2026-12-23 |
+| Q185 | 12.7 (Retreats) priorities 3-4: a German retreat into an unoccupied hex in Soviet control costs one more step, which does not count toward the hits. Do the loss options (12.52) and the hits the defenders could absorb (12.55) include it? | Left as is: the steps owed include it (the sheet waits for that step), the loss options do not show it, and 12.55 counts it as absorbing a hit (known gap: one Soviet hit too many per step paid when all the defenders are eliminated). | 2026-12-31 |
 
 ## 5. Events and cards
 
