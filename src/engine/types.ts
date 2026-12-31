@@ -411,6 +411,12 @@ export type Command =
    */
   | { type: "CombatHits"; german: number; soviet: number; commandValue?: number }
   /**
+   * D20, German Intelligence: once all the chits are drawn, one chit kept removed, and
+   * (`redraw`) another drawn from the cup in its place (Q187-Q189). `commandValue`: printed on
+   * the German card, for a chit that names one (12.41).
+   */
+  | { type: "RemoveChit"; chit: number; redraw: boolean; commandValue?: number }
+  /**
    * How the German units take their hits: hexes retreated (0, 1 or 2) by defenders, the rest as
    * steps; attackers (German attack): `disperse` satisfies up to two hits after the first (12.52).
    */
@@ -674,7 +680,9 @@ type GameEventBody =
   /** D20: the cup at Start, every chit in it. */
   | { type: "ChitCupReady"; chits: number }
   /** D20: chits drawn from the cup (12.4): when step 4 opens, then (`extra`) the additional chits declared in a German attack. */
-  | { type: "ChitsDrawnFromCup"; target: string; chits: number[]; extra?: boolean }
+  | { type: "ChitsDrawnFromCup"; target: string; chits: number[]; extra?: boolean; replacement?: boolean }
+  /** D20, German Intelligence: a chit kept removed (`redraw`: another follows, drawn in its place). */
+  | { type: "ChitRemoved"; target: string; chit: number; redraw: boolean }
   /** D20: chits back in the cup: a dark chit drawn (`chit`, 12.42), or the end of the turn (4.0 V). */
   | { type: "ChitCupReplenished"; chit?: number; returned: number }
   /** Step 5: the hits entered and the totals after the adjustments (12.51). */
@@ -874,6 +882,10 @@ export interface ChitDraw {
   kept?: ("front" | "back" | "none")[];
   /** Step 5: the Command Value of the German card, given for a chit that names one (12.41). */
   commandValue?: number;
+  /** German Intelligence: the chit removed, no hits; set aside with the others (Q188). */
+  removed?: number;
+  /** German Intelligence: the chit drawn in place of the one removed (last in `ids`). */
+  replacement?: number;
 }
 
 /** Step 9: a Soviet card used in the combat. */

@@ -201,6 +201,15 @@
       "chitHitsFixed": "The hits come from the chits drawn: {{german}} German, {{soviet}} Soviet.",
       "chitCommandValue": "A chit names the command value of your card: enter it, 1 to 5."
     },
+    "chitRemove": {
+      "noCup": "The app does not draw the chits in this game: remove the chit on the table, then enter the hits.",
+      "noIntelligence": "Only the Intelligence combat tactic removes a chit, and it is not played in this combat.",
+      "once": "Intelligence removes one chit only: chit {{chit}} is already removed.",
+      "drawFirst": "Intelligence: draw all your chits first, then remove one of them.",
+      "unknown": "Chit {{chit}} is not among the chits of this combat.",
+      "notKept": "Chit {{chit}} is set aside and has no result: Intelligence removes one of the chits kept.",
+      "owed": "Intelligence: first remove one of the chits kept (right-click it)."
+    },
     "move": {
       "enemyHex": "{{hex}} is held by enemy units (10.1).",
       "noSupply": "{{unit}} cannot end its move in {{hex}}: no German supply path from there (10.5).",
@@ -1111,6 +1120,9 @@
       "drawn_other": "{{count}} chits drawn from the cup for {{hex}}: {{chits}}.",
       "extra_one": "Additional chit drawn: {{chits}}.",
       "extra_other": "{{count}} additional chits drawn: {{chits}}.",
+      "removed": "Intelligence: chit {{chit}} removed, no chit in its place.",
+      "removedRedraw": "Intelligence: chit {{chit}} removed, another drawn in its place.",
+      "replacement": "Drawn in place of the chit removed: {{chits}}.",
       "dark_one": "Dark chit {{chit}} drawn: {{count}} chit of earlier combats back in the cup (12.42).",
       "dark_other": "Dark chit {{chit}} drawn: {{count}} chits of earlier combats back in the cup (12.42).",
       "endOfTurn_one": "End of turn: {{count}} combat chit back in the cup (4.0 V).",
@@ -1972,7 +1984,16 @@
       "drawMore_other": "Draw {{count}} more chits",
       "hitsHint": "The hits printed on the chits kept (12.5), counted by the app; the bot adds the hits due to the situation (12.51).",
       "noneKept": "No chit kept: the chits give no hits.",
-      "commandValueSub": "A chit names the command value of your card (12.41)."
+      "commandValueSub": "A chit names the command value of your card (12.41).",
+      "removed": "removed",
+      "removedTitle": "removed by Intelligence: no hits",
+      "replacementTitle": "drawn in place of the chit removed by Intelligence",
+      "menuTitle": "right-click: Intelligence",
+      "menuRemove": "Remove chit",
+      "menuRedraw": "Remove and redraw",
+      "intelligenceOwed": "<b>Intelligence</b>: right-click one of the chits kept to remove it, with or without another drawn in its place. The hits wait for it.",
+      "intelligenceNothing": "<b>Intelligence</b>: no chit kept, nothing to remove.",
+      "intelligenceLater": "<b>Intelligence</b>: once all your chits are drawn, you remove one of the chits kept."
     }
   },
   "defense": {

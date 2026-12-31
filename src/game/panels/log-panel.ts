@@ -217,8 +217,10 @@ function describe(e: GameEvent, engine: Engine): { html: string; refused?: boole
       return line(t("log.chits.ready", { count: e.chits }));
     case "ChitsDrawnFromCup": {
       const chits = e.chits.map((id) => msg("log.chits.chit", { id }));
-      return line(t(e.extra ? "log.chits.extra" : "log.chits.drawn", { count: e.chits.length, chits, hex: e.target }));
+      return line(t(e.replacement ? "log.chits.replacement" : e.extra ? "log.chits.extra" : "log.chits.drawn", { count: e.chits.length, chits, hex: e.target }));
     }
+    case "ChitRemoved":
+      return line(t(e.redraw ? "log.chits.removedRedraw" : "log.chits.removed", { chit: msg("log.chits.chit", { id: e.chit }) }));
     case "ChitCupReplenished":
       if (e.chit === undefined) return line(t("log.chits.endOfTurn", { count: e.returned }));
       return line(t(e.returned ? "log.chits.dark" : "log.chits.darkNone", { count: e.returned, chit: msg("log.chits.chit", { id: e.chit }) }));

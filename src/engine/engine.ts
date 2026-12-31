@@ -1077,6 +1077,8 @@ export function createEngine(data: EngineData): Engine {
         return combatStep(state, command.type, combat.chitsDrawn(state, command.chits));
       case "CombatHits":
         return combatStep(state, command.type, combat.enterHits(state, command.german, command.soviet, command.commandValue));
+      case "RemoveChit":
+        return combatStep(state, command.type, combat.removeChit(state, command.chit, command.redraw, command.commandValue));
       case "CombatLosses":
         return combatStep(state, command.type, combat.chooseLosses(state, command.retreat, command.disperse));
       case "CombatHitsApplied":

@@ -17,6 +17,7 @@ import { msg, t, type Message, type MessageKey } from "../../i18n/i18n";
 import { dynamicKey } from "../../i18n/message";
 import { faceImage } from "../data/game-data";
 import type { CombatPlane } from "../map/combat-plane";
+import { DOUBLE_TAP_MS, DOUBLE_TAP_PX } from "../map/map-view";
 import type { GameSession } from "../state/session";
 import { cardImage } from "./card-zoom";
 import { mountTacticPop, refreshTacticPop, tacticInfoAttrs } from "./tactic-pop";
@@ -76,14 +77,27 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
   const sumList = (rows: { text: Message; value: number; bare?: boolean }[], total: number, label: MessageKey) =>
     `<dl class="sum">${rows.map((r) => `<dt>${tx(r.text)}</dt><dd class="${r.value < 0 ? "neg" : ""}">${r.bare || r.value < 0 ? r.value : `+${r.value}`}</dd>`).join("")}` +
     `<dt class="total">${t(label)}</dt><dd class="total">${total}</dd></dl>`;
-  /** D20: a chit drawn from the cup, the scan of the face kept (its front, greyed, when set aside), and its hits. */
+  /**
+   * D20: a chit drawn from the cup, the scan of the face kept (its front, greyed, when set aside), and its hits.
+   * German Intelligence (Q189): a right-click (a double tap) opens its menu while a chit is to be removed.
+   */
   const chitTile = (x: ChitView) => {
     const side = x.kept === "back" ? "bck" : "frt";
-    const what = x.kept === "front" || x.kept === "back" ? t("combatSheet.chit.hits", { german: x.german, soviet: x.soviet })
+    const what = x.removed ? t("combatSheet.chit.removed")
+      : x.kept === "front" || x.kept === "back" ? t("combatSheet.chit.hits", { german: x.german, soviet: x.soviet })
       : t(x.kept === "none" ? "combatSheet.chit.aside" : "combatSheet.chit.unknown");
-    const title = [t("combatSheet.chit.alt", { id: x.id }), ...(x.dark ? [t("combatSheet.chit.dark")] : []), ...(x.extra ? [t("combatSheet.chit.extra")] : [])].join(" · ");
-    return `<li class="chit ${x.kept}${x.dark ? " dark" : ""}${x.extra ? " extra" : ""}" title="${esc(title)}">` +
+    const title = [t("combatSheet.chit.alt", { id: x.id }), ...(x.dark ? [t("combatSheet.chit.dark")] : []), ...(x.extra ? [t("combatSheet.chit.extra")] : []),
+      ...(x.removed ? [t("combatSheet.chit.removedTitle")] : []), ...(x.replacement ? [t("combatSheet.chit.replacementTitle")] : []),
+      ...(x.remove === null ? [t("combatSheet.chit.menuTitle")] : [])].join(" · ");
+    const menu = x.remove !== undefined ? ` data-chit="${x.id}"` : "";
+    return `<li class="chit ${x.kept}${x.dark ? " dark" : ""}${x.extra ? " extra" : ""}${x.removed ? " removed" : ""}${x.replacement ? " replacement" : ""}${x.remove === null ? " menu" : ""}"${menu} title="${esc(title)}">` +
       `<img src="${staticUrl(`assets/chits/comchit_${x.id}${side}.png`)}" alt="${esc(t("combatSheet.chit.alt", { id: x.id }))}"><small>${esc(what)}</small></li>`;
+  };
+  /** German Intelligence with the cup (Q187, Q189): what is left to do, on the step in progress. */
+  const intelligenceNote = (d: ChitDrawView) => {
+    const key = d.intelligence === "owed" ? "combatSheet.chit.intelligenceOwed" : d.intelligence === "nothing" ? "combatSheet.chit.intelligenceNothing"
+      : d.intelligence === "later" ? "combatSheet.chit.intelligenceLater" : null;
+    return key ? `<p class="note intel">${t(key)}</p>` : "";
   };
   /** D20: the chits of the combat, then the cup (12.42). */
   const chitTiles = (d: ChitDrawView) => `<ul class="chits">${d.chits.map(chitTile).join("")}</ul>` +
@@ -153,7 +167,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
     if (!current) return `<p>${esc(t("combatSheet.sum.chits", { count: v.chits.draw }))}</p>${v.chitDraw ? chitTiles(v.chitDraw) : ""}`;
     return `<div class="draw"><span class="big">${v.chits.draw}</span><div><b>${t(v.chitDraw ? "combatSheet.chit.drawn" : "combatSheet.chits.draw")}</b>` +
       `<small>${esc(t("combatSheet.chits.note", { min: v.chits.min }))}</small></div></div>` +
-      (v.chitDraw ? chitTiles(v.chitDraw) : "") +
+      (v.chitDraw ? chitTiles(v.chitDraw) + intelligenceNote(v.chitDraw) : "") +
       sumList(v.chits.rows, v.chits.max, "combatSheet.chits.total") + situationLists(v.situations, !!v.chitDraw);
   }
 
@@ -194,9 +208,10 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
     const cv = local.commandValue ?? undefined;
     const v = engine.combat.view(state, { commandValue: cv })!, d = v.chitDraw!;
     const p = engine.combat.preview(state, d.german, d.soviet, cv)!;
-    const kept = d.chits.filter((x) => x.kept !== "none");
+    // The chits kept, and those German Intelligence removed or drew in their place.
+    const kept = d.chits.filter((x) => x.kept !== "none" || x.removed || x.replacement);
     return `<p>${esc(t("combatSheet.chit.hitsHint"))}</p>` +
-      (kept.length ? `<ul class="chits">${kept.map(chitTile).join("")}</ul>` : `<p class="note">${t("combatSheet.chit.noneKept")}</p>`) +
+      (kept.length ? `<ul class="chits">${kept.map(chitTile).join("")}</ul>` : `<p class="note">${t("combatSheet.chit.noneKept")}</p>`) + intelligenceNote(d) +
       (v.needsCommandValue ? `<div class="hits">${commandValueRow(d.needsCommandValue)}</div>` : "") +
       `<div class="ledger"><div><h4>${t("combatSheet.hits.yours")}</h4>${ledger(p.germanAdjustments, d.german, p.german)}</div>` +
       `<div><h4>${t("combatSheet.hits.theirs")}</h4>${ledger(p.sovietAdjustments, d.soviet, p.soviet)}</div></div>` +
@@ -415,7 +430,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         `<output aria-live="polite">${extra}</output><button type="button" data-chits="1" aria-label="${t("combatSheet.attack.chitMore")}"${local.chits >= top ? " disabled" : ""}>+</button></div></div>` : "";
     return `<div class="draw"><span class="big">${min}</span><div><b>${t("combatSheet.chit.required")}</b>` +
       `<small>${esc(top > min ? t("combatSheet.attack.chitsNote", { min, max: top }) : t("combatSheet.attack.chitsExact", { min }))}</small></div></div>` +
-      chitTiles(v.chitDraw) + stepper + sumList(v.chits.rows, v.chits.max, "combatSheet.attack.maximum") + situationLists(v.situations, true);
+      chitTiles(v.chitDraw) + intelligenceNote(v.chitDraw) + stepper + sumList(v.chits.rows, v.chits.max, "combatSheet.attack.maximum") + situationLists(v.situations, true);
   }
 
   function hitLine(h: SovietHit, state: GameState): string {
@@ -534,7 +549,8 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
       case "tactics":
         return { label: local.tactics.size ? t("combatSheet.yourTactics.play", { count: local.tactics.size }) : t("combatSheet.yourTactics.none"), ready: true };
       case "chits": return { label: t("combatSheet.chits.done"), ready: true };
-      case "hits": return { label: t("combatSheet.hits.resolve"), ready: true };
+      // German Intelligence (Q187): a chit kept to remove first.
+      case "hits": return { label: t("combatSheet.hits.resolve"), ready: engine.combat.view(state)!.chitDraw?.intelligence !== "owed" };
       case "losses": {
         const L = c.losses!, v = engine.combat.view(state)!;
         const standing = c.defenders.filter((d) => /^\d{4}$/.test(state.units[d]?.at ?? ""));
@@ -555,7 +571,11 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         const extra = c.chitDraw ? local.chits - c.chitDraw.ids.length : 0;
         return { label: extra > 0 ? t("combatSheet.chit.drawMore", { count: extra }) : t("combatSheet.chits.done"), ready: true };
       }
-      case "hits": return { label: t("combatSheet.hits.resolve"), ready: !engine.combat.view(state)!.needsCommandValue || local.commandValue !== null };
+      case "hits": {
+        const v = engine.combat.view(state, { commandValue: local.commandValue ?? undefined })!;
+        // German Intelligence (Q187): a chit kept to remove first.
+        return { label: t("combatSheet.hits.resolve"), ready: (!v.needsCommandValue || local.commandValue !== null) && v.chitDraw?.intelligence !== "owed" };
+      }
       case "losses": {
         const L = c.losses!, v = engine.combat.view(state)!;
         return { label: t("combatSheet.losses.applied"), ready: L.disperse !== undefined && v.owed === 0 };
@@ -574,6 +594,8 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
   // ---------------------------------------------------------------- render
 
   function render(state: GameState) {
+    // The chit menu belongs to the state it was opened on.
+    closeChitMenu();
     const c = state.combat;
     if (!c) { root.innerHTML = `<p class="hint">${t("page.combatNone")}</p>`; reason = null; plane.previewKampfgruppe(null, 3); refreshTacticPop(); return; }
     const key = `${c.kind}:${c.target}:${c.stage}`;
@@ -751,6 +773,69 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
       send({ type: "CombatLosses", retreat: Number(i.value) as 0 | 1 | 2 });
       root.querySelector<HTMLInputElement>(`[name="loss"][value="${i.value}"]`)?.focus();
     }
+  });
+
+  // ---------------------------------------------------------------- German Intelligence: the chit menu (Q189)
+
+  // A right-click on a chit (a double tap on a touch screen, like the counter menu, Q163):
+  // "Remove chit" or "Remove and redraw", greyed with the engine's reason when it may not be removed.
+  const chitMenu = document.createElement("div");
+  chitMenu.className = "counter-menu chit-menu";
+  chitMenu.setAttribute("role", "menu");
+  chitMenu.hidden = true;
+  document.body.append(chitMenu);
+  const outsideChitMenu = (e: PointerEvent) => { if (!chitMenu.contains(e.target as Node)) closeChitMenu(); };
+  const escapeChitMenu = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); closeChitMenu(); } };
+  function closeChitMenu() {
+    if (chitMenu.hidden) return;
+    chitMenu.hidden = true;
+    removeEventListener("pointerdown", outsideChitMenu, true);
+    removeEventListener("keydown", escapeChitMenu, true);
+  }
+
+  function openChitMenu(id: number, at: { clientX: number; clientY: number }) {
+    const x = engine.combat.view(session.state, { commandValue: local.commandValue ?? undefined })?.chitDraw?.chits.find((c) => c.id === id);
+    if (!x || x.remove === undefined) return;
+    const off = x.remove ? " disabled" : "";
+    chitMenu.innerHTML = `<div class="menu-head">${esc(t("combatSheet.chit.alt", { id }))}</div>` + (x.remove ? `<p class="menu-lock">${tx(x.remove)}</p>` : "") +
+      `<button type="button" role="menuitem" data-remove="keep"${off}>${t("combatSheet.chit.menuRemove")}</button>` +
+      `<button type="button" role="menuitem" data-remove="redraw"${off}>${t("combatSheet.chit.menuRedraw")}</button>`;
+    chitMenu.dataset.chit = String(id);
+    chitMenu.hidden = false;
+    const r = chitMenu.getBoundingClientRect();
+    chitMenu.style.left = `${Math.min(at.clientX, innerWidth - r.width - 4)}px`;
+    chitMenu.style.top = `${Math.min(at.clientY, innerHeight - r.height - 4)}px`;
+    addEventListener("pointerdown", outsideChitMenu, true);
+    addEventListener("keydown", escapeChitMenu, true);
+    chitMenu.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus();
+  }
+
+  chitMenu.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-remove]");
+    if (!b || b.disabled) return;
+    const chit = Number(chitMenu.dataset.chit), cv = local.commandValue;
+    closeChitMenu();
+    send({ type: "RemoveChit", chit, redraw: b.dataset.remove === "redraw", ...(cv === null ? {} : { commandValue: cv }) });
+  });
+
+  root.addEventListener("contextmenu", (e) => {
+    const tile = (e.target as HTMLElement).closest<HTMLElement>("[data-chit]");
+    if (!tile) return;
+    e.preventDefault();
+    openChitMenu(Number(tile.dataset.chit), e);
+  });
+
+  let lastTap: { chit: string; time: number; clientX: number; clientY: number } | null = null;
+  root.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "touch") return;
+    const tile = (e.target as HTMLElement).closest<HTMLElement>("[data-chit]");
+    const chit = tile?.dataset.chit;
+    if (!chit) { lastTap = null; return; }
+    if (lastTap && lastTap.chit === chit && e.timeStamp - lastTap.time <= DOUBLE_TAP_MS
+      && Math.hypot(e.clientX - lastTap.clientX, e.clientY - lastTap.clientY) <= DOUBLE_TAP_PX) {
+      lastTap = null;
+      openChitMenu(Number(chit), e);
+    } else lastTap = { chit, time: e.timeStamp, clientX: e.clientX, clientY: e.clientY };
   });
 
   /** Q62: a click on the map gives the hex of the Kampfgruppe marker while the sheet asks for it. */

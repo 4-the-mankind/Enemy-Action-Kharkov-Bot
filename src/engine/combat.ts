@@ -91,6 +91,14 @@ export interface ChitView {
   soviet: number;
   /** German attack: one of the additional chits declared (12.4). */
   extra: boolean;
+  /** German Intelligence: the chit removed (no hits), and the one drawn in its place. */
+  removed: boolean;
+  replacement: boolean;
+  /**
+   * German Intelligence, before its chit is removed: null when this chit may be removed now,
+   * otherwise why not; absent when no chit is to be removed.
+   */
+  remove?: Message | null;
 }
 
 /** D20: the chits of the combat, the hits they add up to, and the cup. */
@@ -103,6 +111,11 @@ export interface ChitDrawView {
   aside: number;
   /** German attack: a chit names a Command Value (12.41), which only the player knows. */
   needsCommandValue: boolean;
+  /**
+   * German Intelligence played (Q187): "owed", one of the chits kept to remove before the hits;
+   * "done", removed; "nothing", no chit kept to remove; "later", not all the chits drawn yet.
+   */
+  intelligence?: "owed" | "done" | "nothing" | "later";
 }
 
 export interface CombatData {
@@ -1083,7 +1096,7 @@ export function createCombat(data: CombatData) {
       // D20, Q153: the additional chits declared, drawn from the cup at once (12.4).
       const more = c.chitDraw ? chits - c.chitDraw.ids.length : 0;
       if (more > 0) {
-        const p = pull(state, c, more, true);
+        const p = pull(state, c, more, "extra");
         return { state: { ...p.state, combat: { ...p.state.combat!, stage: "hits", drawn: chits } }, events: [...p.events, drawn] };
       }
       return { state: { ...state, combat: { ...c, stage: "hits", drawn: chits } }, events: [drawn] };
@@ -1834,14 +1847,18 @@ export function createCombat(data: CombatData) {
 
   // ---------------------------------------------------------------- the chit cup (D20)
 
-  /** Chits drawn from the cup into the combat (12.4); a dark one returns the chits set aside (12.42). */
-  function pull(state: GameState, c: Combat, count: number, extra: boolean): StepResult {
+  /**
+   * Chits drawn from the cup into the combat (12.4); a dark one returns the chits set aside (12.42).
+   * `how`: the additional chits declared (German attack), or the one drawn by German Intelligence.
+   */
+  function pull(state: GameState, c: Combat, count: number, how?: "extra" | "replacement"): StepResult {
     const d = drawChits(state.chitCup!, count);
     const before = c.chitDraw;
-    const chitDraw: ChitDraw = { ids: [...(before?.ids ?? []), ...d.chits], required: before?.required ?? d.chits.length };
+    const chitDraw: ChitDraw = { ...before, ids: [...(before?.ids ?? []), ...d.chits], required: before?.required ?? d.chits.length };
     if (before?.replenished || d.replenished.length) chitDraw.replenished = true;
+    if (how === "replacement" && d.chits.length) chitDraw.replacement = d.chits[0];
     const drawn: Extract<GameEvent, { type: "ChitsDrawnFromCup" }> = { type: "ChitsDrawnFromCup", target: c.target, chits: d.chits };
-    if (extra) drawn.extra = true;
+    if (how) drawn[how] = true;
     return {
       state: { ...state, chitCup: d.cup, combat: { ...c, chitDraw } },
       events: [drawn, ...d.replenished.map((x): GameEvent => ({ type: "ChitCupReplenished", chit: x.chit, returned: x.returned }))],
@@ -1862,7 +1879,7 @@ export function createCombat(data: CombatData) {
     const c = state.combat;
     if (c && c.stage === "chits" && !c.chitDraw && c.kind !== "nkvdOperations") {
       const n = chitCount(state, c);
-      const p = pull(state, c, c.kind === "germanAttack" ? n.min : n.draw, false);
+      const p = pull(state, c, c.kind === "germanAttack" ? n.min : n.draw);
       state = p.state;
       events.push(...p.events);
     }
@@ -1885,15 +1902,76 @@ export function createCombat(data: CombatData) {
     };
     const needsCommandValue = ga && !d.kept && read().includes("unknown");
     const kept = d.kept ?? (needsCommandValue ? read(opts.commandValue) : read());
+    const intelligence = intelligenceState(c, kept);
     const chits = d.ids.map((id, i): ChitView => {
-      const chit = chitById(id)!, k = kept[i];
+      const chit = chitById(id)!, k = kept[i], removed = id === d.removed;
       const face = k === "front" ? chit.front : k === "back" ? chit.back : null;
-      return { id, dark: chit.dark, kept: k, ...(face ? chitHits(face.hits, ga) : { german: 0, soviet: 0 }), extra: i >= d.required };
+      const x: ChitView = {
+        id, dark: chit.dark, kept: k, ...(face && !removed ? chitHits(face.hits, ga) : { german: 0, soviet: 0 }),
+        extra: i >= d.required && id !== d.replacement, removed, replacement: id === d.replacement,
+      };
+      // Q187: a chit kept only, once all the chits are drawn ("after all combat chits are drawn and revealed").
+      if (intelligence === "later") x.remove = msg("reject.chitRemove.drawFirst");
+      else if ((intelligence === "owed" || intelligence === "nothing") && removalOpen(c)) {
+        x.remove = k === "none" ? msg("reject.chitRemove.notKept", { chit: id }) : k === "unknown" ? msg("reject.combat.chitCommandValue") : null;
+      }
+      return x;
     });
     return {
       chits, german: chits.reduce((n, x) => n + x.german, 0), soviet: chits.reduce((n, x) => n + x.soviet, 0),
       cup: state.chitCup?.cup.length ?? 0, aside: state.chitCup?.aside.length ?? 0, needsCommandValue,
+      ...(intelligence ? { intelligence } : {}),
     };
+  }
+
+  /** German Intelligence with the cup: the chits may be removed from now on (all of them drawn, the hits not in yet). */
+  const removalOpen = (c: Combat) => c.stage === "hits" || (c.stage === "chits" && c.kind === "sovietAttack");
+
+  /**
+   * German Intelligence played, not cancelled (Q187): a chit kept to remove ("owed"), removed
+   * ("done"), none kept ("nothing"), or not all the chits drawn yet ("later"); undefined without it.
+   */
+  function intelligenceState(c: Combat, kept: ChitView["kept"][]): ChitDrawView["intelligence"] {
+    const d = c.chitDraw;
+    if (!d || c.kind === "nkvdOperations" || !played(c, "german-intelligence")) return undefined;
+    if (d.removed !== undefined) return "done";
+    if (c.kind === "germanAttack" && c.stage === "chits") return "later";
+    if (!removalOpen(c)) return "nothing";
+    // A chit your card decides (12.41) may well be kept: the removal stays owed until you say.
+    return kept.some((k) => k !== "none") ? "owed" : "nothing";
+  }
+
+  /**
+   * German Intelligence (data/combat-tactics.json): "After all combat chits are drawn and
+   * revealed in the combat, remove one chit of your choice before applying results. You may also,
+   * at your option, replace the removed chit with another chit drawn from the cup." Q187: a chit
+   * kept only, and the removal is owed; Q188: the chit removed is set aside with the others
+   * (12.42); the chit drawn in its place is read like them (12.41).
+   */
+  function removeChit(state: GameState, chit: number, redraw: boolean, commandValue?: number): Outcome {
+    const c = state.combat;
+    if (!c || c.kind === "nkvdOperations") return msg("reject.combat.notNow");
+    const d = c.chitDraw;
+    if (!d) return msg("reject.chitRemove.noCup");
+    if (cancelledTactics(c).includes("german-intelligence")) return msg("combat.german.no.intelligence");
+    if (!played(c, "german-intelligence")) return msg("reject.chitRemove.noIntelligence");
+    if (d.removed !== undefined) return msg("reject.chitRemove.once", { chit: d.removed });
+    if (c.kind === "germanAttack" && c.stage === "chits") return msg("reject.chitRemove.drawFirst");
+    if (!removalOpen(c)) return msg("reject.combat.notNow");
+    const i = d.ids.indexOf(chit);
+    if (i < 0) return msg("reject.chitRemove.unknown", { chit });
+    const valid = commandValue !== undefined && Number.isInteger(commandValue) && commandValue >= 1 && commandValue <= 5;
+    const x = readDraw(state, c, valid ? { commandValue } : {})!.chits[i];
+    if (x.kept === "unknown") return msg("reject.combat.chitCommandValue");
+    if (x.kept === "none") return msg("reject.chitRemove.notKept", { chit });
+    let next: GameState = { ...state, combat: { ...c, chitDraw: { ...d, removed: chit } } };
+    const events: GameEvent[] = [{ type: "ChitRemoved", target: c.target, chit, redraw }];
+    if (redraw) {
+      const p = pull(next, next.combat!, 1, "replacement");
+      next = p.state;
+      events.push(...p.events);
+    }
+    return { state: next, events };
   }
 
   /** Step 5 with the cup: the faces kept and their hits (12.41, 12.5); a chit naming a Command Value needs yours. */
@@ -1901,6 +1979,8 @@ export function createCombat(data: CombatData) {
     const v = readDraw(state, c, { commandValue })!;
     const valid = commandValue !== undefined && Number.isInteger(commandValue) && commandValue >= 1 && commandValue <= 5;
     if (v.needsCommandValue && !valid) return msg("reject.combat.chitCommandValue");
+    // Q187: German Intelligence removes one of the chits kept before the results apply.
+    if (v.intelligence === "owed") return msg("reject.chitRemove.owed");
     const draw: ChitDraw = { ...c.chitDraw!, kept: v.chits.map((x) => (x.kept === "unknown" ? "none" : x.kept)) };
     if (v.needsCommandValue) draw.commandValue = commandValue;
     return { german: v.german, soviet: v.soviet, draw };
@@ -1909,6 +1989,6 @@ export function createCombat(data: CombatData) {
   return {
     startAttack, startNkvd, chooseTarget, playTactics, chitsDrawn, enterHits, chooseLosses, hitsApplied, finish,
     playerMove, playerRemoveStep, whyNotRemoveStep, retreatHexes, view, preview, whyNotAttack, startGermanAttack, cancelAttack,
-    nameActivation, finishGermanAttack, advanceHexes, chitCupStep,
+    nameActivation, finishGermanAttack, advanceHexes, chitCupStep, removeChit,
   };
 }

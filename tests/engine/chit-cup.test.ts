@@ -259,3 +259,135 @@ describe("Start and the end of the turn (D20, 4.0 V)", () => {
     expect(of(r.events, "ChitCupReplenished")).toEqual([{ type: "ChitCupReplenished", returned: 5 }]);
   });
 });
+
+// German Intelligence with the cup (task 5.16, Q187-Q189): "After all combat chits are drawn and
+// revealed in the combat, remove one chit of your choice before applying results. You may also,
+// at your option, replace the removed chit with another chit drawn from the cup." Q187: a chit
+// kept only, and the removal is owed; Q188: the chit removed is set aside with the others.
+describe("German Intelligence with the cup: one chit kept removed, another drawn or not (Q187, Q188)", () => {
+  const engine = world({ units: [ger("g1"), ger("g2"), ger("g3"), sov("s2", 2), sov("s1", 1)] });
+  const game = (at: Record<string, string>, chitCup: ChitCup, pile: string[] = []) =>
+    position({ at, extra: { sovietCards: { drawPile: pile, removed: [], lastDrawn: [], seed: 7 }, chitCup } });
+  const three = { g1: "0506", g2: "0405", g3: "0605", s2: "0505" };
+  const intelligence: Command = { type: "CombatTactics", tactics: ["german-intelligence"] };
+  const declare = (attackers: string[]): Command => ({ type: "DeclareAttack", target: "0505", attackers });
+
+  it("refused until all the chits are drawn; then a chit kept removed, its hits gone; the hits wait for it", () => {
+    // Clear terrain: 49 D1, 51 A1, 52 A1 D1 (their backs); 44 set aside (woods or broken; dispersed or unsupplied).
+    const r = run(engine, game(three, cupOf([49, 51, 52, 44])), [declare(["g1", "g2", "g3"]), intelligence]);
+    // Three attackers of two steps and the tactic: four chits at most (12.4).
+    expect(r.state.combat!.chits).toEqual({ min: 2, max: 4 });
+    const early = engine.combat.view(r.state)!.chitDraw!;
+    expect(early.intelligence).toBe("later");
+    expectMessage(early.chits[0].remove!, "reject.chitRemove.drawFirst");
+    expectMessage(rejected(engine.step(r.state, { type: "RemoveChit", chit: early.chits[0].id, redraw: false })), "reject.chitRemove.drawFirst");
+
+    const all = play(engine, r.state, { type: "CombatChitsDrawn", chits: 4 }).state;
+    const v = engine.combat.view(all)!.chitDraw!;
+    expect(v.intelligence).toBe("owed");
+    expect([v.german, v.soviet]).toEqual([2, 2]);
+    expect(v.chits.find((x) => x.id === 51)!.remove).toBeNull();
+    expectMessage(v.chits.find((x) => x.id === 44)!.remove!, "reject.chitRemove.notKept", { chit: 44 });
+    expectMessage(rejected(engine.step(all, { type: "CombatHits", german: 2, soviet: 2 })), "reject.chitRemove.owed");
+    expectMessage(rejected(engine.step(all, { type: "RemoveChit", chit: 44, redraw: false })), "reject.chitRemove.notKept", { chit: 44 });
+    expectMessage(rejected(engine.step(all, { type: "RemoveChit", chit: 7, redraw: false })), "reject.chitRemove.unknown", { chit: 7 });
+
+    const removed = play(engine, all, { type: "RemoveChit", chit: 51, redraw: false });
+    expect(of(removed.events, "ChitRemoved")).toEqual([{ type: "ChitRemoved", target: "0505", chit: 51, redraw: false }]);
+    // Nothing drawn: Undo may take the removal back (Q156 stops it after a draw only).
+    expect(of(removed.events, "ChitsDrawnFromCup")).toEqual([]);
+    const w = engine.combat.view(removed.state)!.chitDraw!;
+    expect(w.intelligence).toBe("done");
+    expect(w.chits.find((x) => x.id === 51)).toMatchObject({ removed: true, kept: "back", german: 0, soviet: 0 });
+    expect(w.chits.every((x) => x.remove === undefined)).toBe(true);
+    expect([w.german, w.soviet]).toEqual([1, 2]);
+    expectMessage(rejected(engine.step(removed.state, { type: "RemoveChit", chit: 49, redraw: false })), "reject.chitRemove.once", { chit: 51 });
+    expectMessage(rejected(engine.step(removed.state, { type: "CombatHits", german: 2, soviet: 2 })), "reject.combat.chitHitsFixed", { german: 1, soviet: 2 });
+    expect(play(engine, removed.state, { type: "CombatHits", german: 1, soviet: 2 }).state.combat!.chitHits).toEqual({ german: 1, soviet: 2 });
+  });
+
+  it("the chit removed is set aside with the others once the combat is over (Q188, 12.42)", () => {
+    // One attacker and the tactic: two chits; 49 (D1) kept, 44 set aside.
+    const r = run(engine, game({ g1: "0506", s1: "0505" }, cupOf([49, 44], [7])), [
+      declare(["g1"]), intelligence, { type: "CombatChitsDrawn", chits: 2 }, { type: "RemoveChit", chit: 49, redraw: false },
+    ]);
+    const end = run(engine, r.state, [{ type: "CombatHits", german: 0, soviet: 0 }, { type: "FinishCombat" }]);
+    expect(end.state.combat).toBeUndefined();
+    expect(end.state.chitCup!.cup).toEqual([]);
+    expect([...end.state.chitCup!.aside].sort((a, b) => a - b)).toEqual([7, 44, 49]);
+  });
+
+  it("Remove and redraw: another chit drawn from the cup in its place, read like the others", () => {
+    const r = run(engine, game({ g1: "0506", s1: "0505" }, cupOf([49, 44])), [declare(["g1"]), intelligence, { type: "CombatChitsDrawn", chits: 2 }]);
+    const s = { ...r.state, chitCup: { ...r.state.chitCup!, cup: [50] } };
+    const x = play(engine, s, { type: "RemoveChit", chit: 49, redraw: true });
+    expect(of(x.events, "ChitRemoved")).toEqual([{ type: "ChitRemoved", target: "0505", chit: 49, redraw: true }]);
+    // A draw: Undo stops there (Q156).
+    expect(of(x.events, "ChitsDrawnFromCup")).toEqual([{ type: "ChitsDrawnFromCup", target: "0505", chits: [50], replacement: true }]);
+    expect(x.state.combat!.chitDraw).toMatchObject({ removed: 49, replacement: 50 });
+    expect(x.state.chitCup!.cup).toEqual([]);
+    const v = engine.combat.view(x.state)!.chitDraw!;
+    // 50: Clear D1 (its back), like 49.
+    expect(v.chits.find((c) => c.id === 50)).toMatchObject({ kept: "back", soviet: 1, replacement: true, extra: false, removed: false });
+    expect([v.german, v.soviet]).toEqual([0, 1]);
+    expect(play(engine, x.state, { type: "CombatHits", german: 0, soviet: 1 }).state.combat!.chitHits).toEqual({ german: 0, soviet: 1 });
+  });
+
+  it("a dark chit drawn in its place returns the chits set aside (12.42)", () => {
+    const r = run(engine, game({ g1: "0506", s1: "0505" }, cupOf([49, 44], [1, 2])), [declare(["g1"]), intelligence, { type: "CombatChitsDrawn", chits: 2 }]);
+    const x = play(engine, { ...r.state, chitCup: { ...r.state.chitCup!, cup: [48] } }, { type: "RemoveChit", chit: 49, redraw: true });
+    expect(of(x.events, "ChitCupReplenished")).toEqual([{ type: "ChitCupReplenished", chit: 48, returned: 2 }]);
+    expect(x.state.chitCup).toMatchObject({ cup: [1, 2], aside: [] });
+    expect(x.state.combat!.chitDraw!.replenished).toBe(true);
+  });
+
+  it("no chit kept: nothing to remove, the hits go in", () => {
+    const r = run(engine, game({ g1: "0506", s1: "0505" }, cupOf([44, 48])), [declare(["g1"]), intelligence, { type: "CombatChitsDrawn", chits: 2 }]);
+    expect(engine.combat.view(r.state)!.chitDraw!.intelligence).toBe("nothing");
+    expect(rejected(engine.step(r.state, { type: "CombatHits", german: 0, soviet: 0 }))).toBeUndefined();
+  });
+
+  it("refused without the tactic, and when Soviet Intelligence cancels it (Q63)", () => {
+    const plain = run(engine, game({ g1: "0506", s1: "0505" }, cupOf([49, 44])), [declare(["g1"]), { type: "CombatTactics", tactics: [] }, { type: "CombatChitsDrawn", chits: 1 }]);
+    expect(engine.combat.view(plain.state)!.chitDraw!.intelligence).toBeUndefined();
+    expectMessage(rejected(engine.step(plain.state, { type: "RemoveChit", chit: plain.state.combat!.chitDraw!.ids[0], redraw: false })), "reject.chitRemove.noIntelligence");
+    // E04 drawn for the Soviet defense: Intelligence; four chits at most with the tactic, not weak (12.39).
+    const r = run(engine, game(three, cupOf([49, 51, 52]), ["e04", "e01", "e02", "e03"]), [declare(["g1", "g2", "g3"]), intelligence, { type: "CombatChitsDrawn", chits: 2 }]);
+    expect(r.state.combat!.tactics[0]).toMatchObject({ name: "Intelligence", applies: true, cancelled: ["german-intelligence"] });
+    expect(engine.combat.view(r.state, { commandValue: 3 })!.chitDraw!.intelligence).toBeUndefined();
+    expectMessage(rejected(engine.step(r.state, { type: "RemoveChit", chit: r.state.combat!.chitDraw!.ids[0], redraw: false })), "combat.german.no.intelligence");
+  });
+
+  it("without the cup: refused, you remove the chit on the table", () => {
+    const s = position({ at: { g1: "0506", s1: "0505" }, extra: { sovietCards: { drawPile: [], removed: [], lastDrawn: [], seed: 7 } } });
+    const r = run(engine, s, [declare(["g1"]), intelligence, { type: "CombatChitsDrawn", chits: 2 }]);
+    expectMessage(rejected(engine.step(r.state, { type: "RemoveChit", chit: 49, redraw: false })), "reject.chitRemove.noCup");
+  });
+});
+
+describe("German Intelligence in defense, with the cup: the chit removed as soon as the Soviet chits are drawn (Q187)", () => {
+  const cards = parseSovietCards(json("data/soviet-cards.json"));
+  const engine = createEngine({ units: parseUnits(json("data/units.json")).units, ...realMap, cards, calendar: [{ turn: 1, far: 0 }] });
+  const setUp = engine.step(emptyState(), { type: "SetUpTurn1" }).state;
+  const pile = { drawPile: ["e17", "e01", "e11", "e02", "e03"], removed: [], lastDrawn: [], seed: 7 };
+  // The attack on 1802 (a city): the city faces, German and Soviet hits (see above).
+  const CITY: [number, number, number][] = [[49, -1, 0], [50, -1, 0], [51, -1, 0], [52, -1, 0], [46, -1, 0], [45, -2, 0], [47, -1, 1]];
+
+  it("step 4 or 5: a chit kept removed, the hits counted without it", () => {
+    const probe = engine.step({ ...setUp, started: true, sovietCards: pile }, { type: "RunBotImpulse" }).state;
+    const n = engine.combat.view(play(engine, probe, { type: "CombatTactics", tactics: ["german-intelligence"] }).state)!.chits.draw;
+    const chits = CITY.slice(0, n);
+    const paused = engine.step({ ...setUp, started: true, sovietCards: pile, chitCup: cupOf(chits.map(([id]) => id)) }, { type: "RunBotImpulse" }).state;
+    const r = play(engine, paused, { type: "CombatTactics", tactics: ["german-intelligence"] });
+    expect(r.state.combat!.stage).toBe("chits");
+    expect(engine.combat.view(r.state)!.chitDraw!.intelligence).toBe("owed");
+    // 47: A1 D−1, one Soviet hit and one German hit less.
+    const x = play(engine, r.state, { type: "RemoveChit", chit: 47, redraw: false });
+    const rest = chits.filter(([id]) => id !== 47);
+    const german = rest.reduce((sum, c) => sum + c[1], 0), soviet = rest.reduce((sum, c) => sum + c[2], 0);
+    const v = engine.combat.view(x.state)!.chitDraw!;
+    expect([v.german, v.soviet]).toEqual([german, soviet]);
+    const hits = run(engine, x.state, [{ type: "CombatChitsDrawn" }, { type: "CombatHits", german, soviet }]);
+    expect(hits.state.combat!.chitHits).toEqual({ german, soviet });
+  });
+});

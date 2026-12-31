@@ -1256,6 +1256,12 @@ body:not(.menu-open) .main-menu { display: none; }
 .combat-sheet .chit.dark::after { content: ""; position: absolute; top: -3px; right: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--slip-ink); border: 2px solid var(--slip); }
 .combat-sheet .chit.extra:not(.extra + .extra) { margin-left: 10px; }
 .combat-sheet .chit.extra:not(.extra + .extra)::before { content: ""; position: absolute; left: -10px; top: 6px; bottom: 22px; border-left: 1.5px dashed rgb(38 46 41 / 0.4); }
+/* German Intelligence (Q189): the chit removed, the one drawn in its place, the chits a right-click may remove. */
+.combat-sheet .chit.menu { cursor: context-menu; }
+.combat-sheet .chit.removed img { filter: grayscale(1); opacity: 0.45; outline: 2px dashed var(--stab-red); outline-offset: 1px; box-shadow: none; }
+.combat-sheet .chit.removed small { color: var(--stab-red); }
+.combat-sheet .chit.replacement small::before { content: "↻ "; }
+.combat-sheet .note.intel { margin: 2px 0 6px; }
 .combat-sheet .extra-chits { margin: 4px 0 10px; }
 
 .combat-sheet .hits { display: grid; gap: 8px; margin-bottom: 10px; }
