@@ -90,6 +90,11 @@ export interface Engine {
   /** Units used in the solo game, in data order. */
   readonly units: Unit[];
   unit(id: string): Unit | undefined;
+  /**
+   * Game-turn on which a unit of the calendar enters its Reserve Units box (7.0): its printed
+   * turn, or 5 for a German unit printed 6 once OKW Expedites is played (Q77); null if none.
+   */
+  arrivalTurn(state: GameState, unitId: string): number | null;
   /** Movement rules (3.2): reachable hexes, stacking, proximate, surround. */
   readonly movement: Movement;
   /** Soviet movement methods (3.3). */
@@ -145,6 +150,11 @@ export function createEngine(data: EngineData): Engine {
   const units = data.units.filter((u) => !u.notUsedInSolo);
   const byId = new Map(units.map((u) => [u.id, u]));
   const name = (id: string) => byId.get(id)?.designation ?? id;
+  function arrivalTurn(state: GameState, id: string): number | null {
+    const u = byId.get(id);
+    if (!u?.entryTurn) return null;
+    return state.okwExpedites && u.side === "german" && u.entryTurn === 6 ? 5 : u.entryTurn;
+  }
   const rules = data.rules ?? provisionalRules(data.board, (id) => byId.get(id));
   const movement = createMovement({ board: data.board, terrain: data.terrain, unit: (id) => byId.get(id), rules });
   const germanMoves = createGermanMoves({ movement, unit: (id) => byId.get(id), rules });
@@ -612,11 +622,7 @@ export function createEngine(data: EngineData): Engine {
     delete next.germanSurrender;
     // I: units of the calendar space for the new turn enter their Reserve Units box; on turn 5,
     // after OKW Expedites, the German units due on turn 6 too (Q77).
-    const due = (id: string) => {
-      const u = byId.get(id);
-      return u?.entryTurn === next.turn || (next.turn === 5 && !!state.okwExpedites && u?.side === "german" && u.entryTurn === 6);
-    };
-    const toReserve = Object.keys(units).filter((id) => units[id].at === "reinforcements" && due(id));
+    const toReserve = Object.keys(units).filter((id) => units[id].at === "reinforcements" && arrivalTurn(state, id) === next.turn);
     if (toReserve.length) next = moveUnits(next, toReserve, "reserve", "bot").state;
     // I [GT 3+]: delayed reserves (7.3) deploy now, before the Supply Phase: the turn waits for
     // ContinueTurn (Q181). A turn without any goes on.
@@ -1128,6 +1134,7 @@ export function createEngine(data: EngineData): Engine {
     whyNotGermanEvent: (state, event, hex) => locked(state) ?? germanEvents.whyNot(state, event, hex),
     whyNotDrop,
     unit: (id) => byId.get(id),
+    arrivalTurn,
     tags: stateTags.tags,
     lines: stateTags.lines,
     outlook: (state) => victory.outlook(state, space(state.turn)),

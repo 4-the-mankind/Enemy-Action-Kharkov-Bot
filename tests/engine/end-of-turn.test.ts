@@ -334,7 +334,7 @@ describe("Victory check (18.35)", () => {
 });
 
 describe("German events (Q77)", () => {
-  const engine = world({ units: [ger("late", 3, { entryTurn: 6 })] });
+  const engine = world({ units: [ger("late", 3, { entryTurn: 6 }), ger("early", 3, { entryTurn: 5 }), sov("red", "11", { entryTurn: 6 })] });
 
   it("STAVKA Confused [GT 5-6]: cards off the top of the Soviet draw pile until 4 Command Value", () => {
     const s = position({ at: {}, turn: 5, extra: pile(["e03", "e06", "e10", "e01"]) });
@@ -350,6 +350,14 @@ describe("German events (Q77)", () => {
     const played = engine.step(s, { type: "GermanEvent", event: "okwExpedites" }).state;
     expect(engine.step(played, { type: "NextTurn" }).state.units.late.at).toBe("reserve");
     expect(engine.step(s, { type: "NextTurn" }).state.units.late.at).toBe("reinforcements");
+  });
+
+  it("OKW Expedites: arrival turn of the calendar units, for the reinforcements line of the Units panel", () => {
+    const s = position({ at: { late: "reinforcements", early: "reinforcements", red: "reinforcements" }, turn: 4, extra: pile() });
+    const played = engine.step(s, { type: "GermanEvent", event: "okwExpedites" }).state;
+    expect(["late", "early", "red"].map((id) => engine.arrivalTurn(s, id))).toEqual([6, 5, 6]);
+    // German units only ("not cards"): the Soviet unit of turn 6 stays at turn 6.
+    expect(["late", "early", "red"].map((id) => engine.arrivalTurn(played, id))).toEqual([5, 5, 6]);
   });
 
   it("Air Interdiction: the Forward Support marker named", () => {

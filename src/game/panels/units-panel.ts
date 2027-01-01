@@ -143,7 +143,8 @@ export function mountUnitsPanel(setupRoot: HTMLElement, groupsRoot: HTMLElement,
     const fresh = revealed && !reducedMotion() ? up.filter((n) => !revealed!.includes(n)) : [];
     revealed = up;
     for (const { turn, dates } of calendar.filter((t) => t.turn > 1)) {
-      const units = arriving.filter((u) => u.entryTurn === turn);
+      // By arrival turn, not printed turn: after OKW Expedites the German units of turn 6 wait at turn 5 (Q77).
+      const units = arriving.filter((u) => engine.arrivalTurn(state, u.id) === turn);
       const stop = document.createElement("div");
       stop.className = "stop" + (units.length ? "" : " none") + (turn === state.turn && state.started ? " now" : "");
       stop.innerHTML = `<i class="station" aria-hidden="true"></i><div class="stop-label"><b>${t("units.turn", { turn })}</b><span>${dates}</span>` +

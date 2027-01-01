@@ -2,6 +2,10 @@
 
 ## 0.5.4-SNAPSHOT
 
+### Improvements
+
+- **OKW Expedites:** when you play the event, the German units due on game-turn 6 move at once to the Turn 5 box of the reinforcements line in the Units panel, where they enter the Reserves box. Soviet units of turn 6 stay in the Turn 6 box.
+
 ## 0.5.3
 
 ### Improvements
