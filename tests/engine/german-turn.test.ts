@@ -140,3 +140,37 @@ describe("German attack declared (12.0 German combat sequence step 1, 12.1)", ()
     expectMessage(rejected(step(engine, s, { type: "DeclareAttack", target: "0505", attackers: ["g1"] })), "reject.pressStart");
   });
 });
+
+describe("German stacking at the end of the impulse (10.4, Q193)", () => {
+  const engine = world({
+    units: [ger("a"), ger("b"), ger("c"), ger("d"), ger("e"), ger("f"), ger("big", 3, { steps: 3 }), sov("s", "10"), sov("t", "11"), sov("u", "12"), sov("v", "13")],
+  });
+  const pile = (drawPile: string[] = []) => ({ sovietCards: { drawPile, removed: [], lastDrawn: [], seed: 7 } });
+  const refusals = (r: { events: GameEvent[] }) => r.events.filter((e) => e.type === "CommandRejected");
+
+  it("a checked move may end over the limits; Run bot impulse and Next turn are then refused, the hexes named", () => {
+    // 0505: four two-step units once d has moved in; 0707: three units, 3 + 2 + 2 = 7 steps.
+    const s = position({ at: { a: "0505", b: "0505", c: "0505", d: "0506", big: "0707", e: "0707", f: "0707", s: "0303" }, extra: pile() });
+    const moved = step(engine, s, { type: "MoveUnits", units: ["d"], to: "0505" });
+    expect(refusals(moved)).toEqual([]);
+    for (const type of ["RunBotImpulse", "NextTurn"] as const) {
+      const r = step(engine, moved.state, { type });
+      expectMessage(rejected(r), "reject.overStacked", { hexes: ["0505", "0707"] });
+      expect(r.state).toBe(moved.state);
+    }
+  });
+
+  it("three units or six steps are within the limits", () => {
+    // 0505: three two-step units, 6 steps; 0707: 3 + 2 = 5 steps.
+    const s = position({ at: { a: "0505", b: "0505", c: "0505", big: "0707", e: "0707" }, extra: pile() });
+    const next = step(engine, s, { type: "NextTurn" });
+    expect(refusals(next)).toEqual([]);
+    expect(next.state.turn).toBe(5);
+    expect(refusals(step(engine, { ...s, ...pile(["e12"]) }, { type: "RunBotImpulse" }))).toEqual([]);
+  });
+
+  it("Soviet hexes are not checked", () => {
+    const s = position({ at: { s: "0303", t: "0303", u: "0303", v: "0303" }, extra: pile() });
+    expect(refusals(step(engine, s, { type: "NextTurn" }))).toEqual([]);
+  });
+});

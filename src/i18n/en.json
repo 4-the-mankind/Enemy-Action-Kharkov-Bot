@@ -152,6 +152,7 @@
     "cardsLeft_one": "{{count}} Soviet card left: the turn goes on until the Soviet draw pile is empty (4.0 IV.3).",
     "cardsLeft_other": "{{count}} Soviet cards left: the turn goes on until the Soviet draw pile is empty (4.0 IV.3).",
     "lastTurn": "Game-turn {{turn}} is the last turn.",
+    "overStacked": "Over-stacked: {{hexes}}",
     "noReminder": "No such reminder.",
     "noSupplyPhaseGt1": "There is no Supply Phase on Game-turn 1.",
     "unknownSupplyStatus": "Unknown supply status \"{{status}}\".",

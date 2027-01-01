@@ -339,8 +339,19 @@ export function createMovement({ board, terrain, unit, rules = provisionalRules(
     const side = known(ids[0]).side;
     const here = occupancy(state).get(hex);
     if (here?.[enemyOf(side)].length) return false;
-    const all = [...new Set([...(here?.[side] ?? []), ...ids])];
-    return all.length <= 3 && all.reduce((n, id) => n + faceValues(state, id).steps, 0) <= 6;
+    return withinStacking(state, [...new Set([...(here?.[side] ?? []), ...ids])]);
+  }
+
+  /** 10.4: three units or six steps at most. */
+  function withinStacking(state: GameState, ids: string[]): boolean {
+    return ids.length <= 3 && ids.reduce((n, id) => n + faceValues(state, id).steps, 0) <= 6;
+  }
+
+  /** 10.4: hexes where the side's units are over the stacking limits, in hex order. */
+  function overStacked(state: GameState, side: Side): string[] {
+    const out: string[] = [];
+    for (const [hex, here] of occupancy(state)) if (!withinStacking(state, here[side])) out.push(hex);
+    return out.sort();
   }
 
   /**
@@ -428,7 +439,7 @@ export function createMovement({ board, terrain, unit, rules = provisionalRules(
   }
 
   return {
-    occupancy, zoc, townOwner, faceValues, mechClass, whyNoStrategic, reachable, walk, path, canEndIn,
+    occupancy, zoc, townOwner, faceValues, mechClass, whyNoStrategic, reachable, walk, path, canEndIn, overStacked,
     proximateToHex, proximateToGarrison, proximateToUnit, isSurrounded, causesSurround, isNearlySurrounded,
   };
 }

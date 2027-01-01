@@ -564,9 +564,20 @@ export function createEngine(data: EngineData): Engine {
     return { state: next, events };
   }
 
+  /**
+   * 10.4 (Q193): the German impulse ends within the stacking limits. German moves are not
+   * checked for stacking (the app follows no activation, D14): the end of the impulse is.
+   */
+  function germanOverStacked(state: GameState): Message | null {
+    const hexes = movement.overStacked(state, "german");
+    return hexes.length ? msg("reject.overStacked", { hexes }) : null;
+  }
+
   function runBotImpulse(state: GameState): StepResult {
     if (!state.started) return reject(state, "RunBotImpulse", msg("reject.pressStart"));
     if (!sovietCards) return reject(state, "RunBotImpulse", msg("reject.cardsNotLoaded"));
+    const stacking = germanOverStacked(state);
+    if (stacking) return reject(state, "RunBotImpulse", stacking);
     // The German impulse is over: what the bot kept of it goes (12.41, 12.74, Q62).
     const { attackedThisImpulse: _, germanImpulse: __, ...fresh } = state;
     const r = sovietCards.runImpulse(fresh);
@@ -584,6 +595,9 @@ export function createEngine(data: EngineData): Engine {
     if (!sovietCards || !state.sovietCards) return reject(state, "NextTurn", msg("reject.cardsNotLoaded"));
     const left = state.sovietCards.drawPile.length;
     if (left) return reject(state, "NextTurn", msg("reject.cardsLeft", { count: left }));
+    // The last German impulses of the turn end here (4.0 IV.3).
+    const stacking = germanOverStacked(state);
+    if (stacking) return reject(state, "NextTurn", stacking);
     const events: GameEvent[] = [];
     // V: victory check (17.2, 18.35), not at the end of a heavy mud turn (18.34).
     if (rules.ground(state) !== "heavyMud") {

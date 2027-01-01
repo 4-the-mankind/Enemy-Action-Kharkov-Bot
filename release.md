@@ -5,6 +5,7 @@
 ### Improvements
 
 - **OKW Expedites:** when you play the event, the German units due on game-turn 6 move at once to the Turn 5 box of the reinforcements line in the Units panel, where they enter the Reserves box. Soviet units of turn 6 stay in the Turn 6 box.
+- **Stacking check before the bot plays:** Run bot impulse and Next turn are refused while a hex holds more than three German units or six German steps (10.4). The message names the hexes, for example "Over-stacked: 2001": move units away or remove steps, then try again.
 - **End of game:** the button of the end-of-game slip now reads "Undo", like the Undo button of the turn bar: it takes back the last action, the Next turn that ended the game, not the whole turn.
 
 ## 0.5.3
