@@ -430,3 +430,31 @@ describe("Reinforce Battle for the defense (12.3, Q57)", () => {
     expect(t.combat).toMatchObject({ stage: "chits", germanTactics: ["german-reinforce-battle"], chits: { min: 4 } });
   });
 });
+
+describe("Halved strengths on the Soviet attack sheet (12.41), kept as fought from step 5", () => {
+  it("says which attackers and defenders are halved, and keeps it once the German unit has retreated", () => {
+    // a attacks 0505 across the Dniepr, b does not; the German armor defends in a marsh.
+    const engine = world({
+      units: [sov("a", "01", { combatValue: 10 }), sov("b", "02", { combatValue: 10 }), ger("g", 4, { type: "mechanized", movementValue: 6 })],
+      hexes: { "0505": { terrain: "marsh" } },
+      sides: { "0504-0505": { river: "dniepr" } },
+    });
+    const r = engine.sovietActivations.resume(position({ at: { a: "0504", b: "0404", g: "0505" } }), activation(["a", "b"]), null);
+    let s: GameState = { ...r.state, botImpulse: { card: null, second: false, auxiliary: null, activation: r.pending! } };
+    const before = engine.combat.view(s)!;
+    // 10 halved to 5, with b's 10 whole: 15; the armor's 4 halved to 2.
+    expect([before.attack, before.defense]).toEqual([15, 2]);
+    expectMessage(before.halved.attack, "combat.halved.part", { part: 10, total: 20, halved: 5, why: msg("combat.halved.dniepr") });
+    expectMessage(before.halved.defense, "combat.halved.all", { total: 4, halved: 2, why: msg("combat.halved.marshDefense") });
+    s = run(engine, s, [
+      { type: "CombatTactics", tactics: [] }, { type: "CombatChitsDrawn" }, { type: "CombatHits", german: 1, soviet: 0 },
+      { type: "CombatLosses", retreat: 1 },
+    ]).state;
+    const hex = engine.combat.retreatHexes(s, ["g"]).find((h) => h !== "0505")!;
+    s = run(engine, s, [{ type: "MoveUnits", units: ["g"], to: hex }]).state;
+    expect(s.units.g.at).not.toBe("0505");
+    const after = engine.combat.view(s)!;
+    expect([after.attack, after.defense]).toEqual([15, 2]);
+    expect(after.halved).toEqual(before.halved);
+  });
+});

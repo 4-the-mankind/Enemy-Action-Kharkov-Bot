@@ -326,7 +326,7 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
         (cancelled.length ? `<p class="note">${esc(t("combatSheet.attack.cancelled", { tactics: names_(cancelled) }))}</p>` : "") +
         (c.joined.length ? `<p class="note">${esc(t("combatSheet.tactics.joined", { units: names(c.joined) }))}</p>` : "");
     }
-    const v = engine.combat.view(state)!;
+    const v = engine.combat.view(state, { tactics: [...local.attackTactics] })!;
     const locks = v.attackTactics!;
     const sorted = [...GERMAN_ATTACK_TACTICS].sort((a, b) => Number(!!locks[a]) - Number(!!locks[b]));
     const items = sorted.map((id) => {
@@ -338,7 +338,8 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
     if (local.attackTactics.has("german-assault-coordination") && v.assault.length) notes.push(t("combatSheet.attack.assault", { units: names(v.assault) }));
     if (local.attackTactics.has("german-reinforce-battle") || c.reinforcing.length)
       notes.push(c.reinforcing.length ? t("combatSheet.yourTactics.reinforcing", { units: names(c.reinforcing) }) : t("combatSheet.attack.reinforceHint", { hex: c.target }));
-    notes.push(t("combatSheet.attack.weakHint"));
+    // 12.39: only while the attack, with the tactics ticked, is weak.
+    if (v.weak) notes.push(t(v.weak));
     return `<p>${t("combatSheet.attack.hint")}</p><ul class="tactics">${items}</ul>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}`;
   }
 
@@ -648,7 +649,10 @@ export function mountCombatPanel(root: HTMLElement, session: GameSession, plane:
       <div class="hem"></div>
       <header class="b-head"><h2>${esc(title)}</h2>
         <p>${esc(whereLine(c, v))}</p>${by ? `<p>${esc(by)}</p>` : ""}</header>
-      ${c.stage === "target" ? "" : `<div class="forces">${side(c.attackers, v.attack, german ? "combatSheet.germans" : "combatSheet.soviets")}<span class="odds">${v.odds[1] === 0 ? "—" : `${v.odds[0]}:${v.odds[1]}`}</span>${side(c.defenders, v.defense, german ? "combatSheet.soviets" : "combatSheet.germans", true)}</div>`}
+      ${c.stage === "target" ? "" : `<div class="forces">${side(c.attackers, v.attack, german ? "combatSheet.germans" : "combatSheet.soviets")}<span class="odds">${v.odds[1] === 0 ? "—" : `${v.odds[0]}:${v.odds[1]}`}</span>${side(c.defenders, v.defense, german ? "combatSheet.soviets" : "combatSheet.germans", true)}` +
+        // 12.41: only when a strength is halved, under its side.
+        (v.halved.attack ? `<p class="halved">${tx(v.halved.attack)}</p>` : "") +
+        (v.halved.defense ? `<p class="halved right">${tx(v.halved.defense)}</p>` : "") + `</div>`}
       <ol class="steps">${steps}</ol>
       <footer class="b-foot"><div class="foot-row">` +
         `<button type="button" class="undo" data-undo aria-keyshortcuts="Control+Z" title="${esc(t("page.undoHint"))}"${session.canUndo() ? "" : " disabled"}>${t("page.undo")}</button>` +

@@ -1675,6 +1675,14 @@
         "assault": "no other unit of yours next to {{hex}} can join"
       }
     },
+    "halved": {
+      "all": "Strength {{total}} halved to {{halved}}: {{why}} (12.41)",
+      "part": "Strength {{part}} of {{total}} halved to {{halved}}: {{why}} (12.41)",
+      "dniepr": "attacking across the Dniepr",
+      "marsh": "mechanized units attacking into or from a marsh",
+      "dnieprMarsh": "attacking across the Dniepr, or mechanized units into or from a marsh",
+      "marshDefense": "mechanized units defending in a marsh"
+    },
     "situation": {
       "ratioAtLeast": "{{ratio}}:1 or more ({{attack}} to {{defense}})",
       "ratioBelow": "below {{ratio}}:1 ({{attack}} to {{defense}})",
@@ -1891,7 +1899,6 @@
     },
     "attack": {
       "hint": "Tick the cards you play from your hand: each gives one more chit (12.4). A German Army or Army Group South card counts as any tactic (12.33).",
-      "weakHint": "With 2 chits at most, the attack is weak: no Soviet card is drawn (12.39).",
       "assault": "Joining with Assault Coordination: {{units}}.",
       "reinforceHint": "Reinforce Battle: first drag one stack next to {{hex}}; it may split. A stack already next to it: drop it on its own hex.",
       "cancelled": "Cancelled by Soviet Intelligence: {{tactics}}.",

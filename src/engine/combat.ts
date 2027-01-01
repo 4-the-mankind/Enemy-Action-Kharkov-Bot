@@ -30,7 +30,7 @@ import type { Movement } from "./movement";
 import type { PendingRules } from "./pending";
 import { drawIndex, rollDie, shuffle } from "./random";
 import type { Retreats } from "./retreat";
-import { roundOdds, type SovietAttacks } from "./soviet-attacks";
+import { halvingMessage, roundOdds, type SovietAttacks } from "./soviet-attacks";
 import { createSovietDefense, nextSovietLoss } from "./soviet-defense";
 import {
   isHex, type AdvanceCheck, type CardFate, type ChitDraw, type Combat, type CombatHits, type CombatTactic, type DecisionStep, type Face,
@@ -60,6 +60,8 @@ export type { LossOption } from "./types";
 /** What the combat sheet shows besides the combat itself (D12: computed by the engine, never by the page). */
 export interface CombatView {
   soviet: number; german: number; attack: number; defense: number; odds: Odds;
+  /** 12.41: why the attack or the defense strength is halved (Dniepr, marsh); null on a side with none halved. */
+  halved: { attack: Message | null; defense: Message | null };
   terrain: string; vp: number | null;
   chits: { min: number; max: number; draw: number; rows: { text: Message; value: number }[] };
   situations: { text: Message; applies: boolean }[];
@@ -68,6 +70,8 @@ export interface CombatView {
   tacticsLock: Message | null;
   /** German attack: why each attack tactic may not be played; the units Assault Coordination would bring. */
   attackTactics: Record<GermanAttackTactic, Message | null> | null;
+  /** German attack, step 2: the attack is weak (12.39) with the tactics ticked, no Soviet card to come; null otherwise. */
+  weak: Message | null;
   assault: string[];
   replacementUnits: string[];
   adjustments: { german: HitAdjustment[]; soviet: HitAdjustment[] } | null;
@@ -220,14 +224,20 @@ export function createCombat(data: CombatData) {
     return s;
   }
 
-  /** 12.41: the defense strength (mechanized units in marsh halved), with the German Panzer Battalion in defense. */
-  function defenseStrength(state: GameState, c: Combat): number {
+  /** 12.41: the defenders' strength counted whole, and the strength to be halved (mechanized units in marsh). */
+  function defenseParts(state: GameState, c: Combat) {
     let plain = 0, halved = 0;
     for (const g of defendersIn(state, c)) {
       if (mechanized(g) && terrainOf(c.target) === "marsh") halved += values(state, g).combat;
       else plain += values(state, g).combat;
     }
-    return plain + Math.floor(halved / 2) + (!german(c) && played(c, "german-panzer-battalion") ? 1 : 0);
+    return { plain, halved };
+  }
+
+  /** 12.41: the defense strength (mechanized units in marsh halved), with the German Panzer Battalion in defense. */
+  function defenseStrength(state: GameState, c: Combat): number {
+    const p = defenseParts(state, c);
+    return p.plain + Math.floor(p.halved / 2) + (!german(c) && played(c, "german-panzer-battalion") ? 1 : 0);
   }
 
   /** 12.41 in a German attack: the attackers (Dniepr and marsh halvings), Combat Engineer +1, Panzer Battalion +2. */
@@ -236,6 +246,21 @@ export function createCombat(data: CombatData) {
 
   /** The attack strength, whoever attacks. */
   const attackStrength = (state: GameState, c: Combat) => (german(c) ? germanAttackStrength(state, c) : sovietStrength(state, c));
+
+  /** What the combat sheet says of the halved strength on each side (12.41): null on a side with none halved. */
+  function halvings(state: GameState, c: Combat): { attack: Message | null; defense: Message | null } {
+    const d = defenseParts(state, c);
+    return {
+      attack: attacks.attackHalving(state, attackersOn(state, c), c.target),
+      defense: d.halved ? halvingMessage(d.plain + d.halved, d.halved, msg("combat.halved.marshDefense")) : null,
+    };
+  }
+
+  /** Both strengths as they stand (12.41), and their halvings: what step 5 keeps as the combat fought. */
+  function strengthsNow(state: GameState, c: Combat): NonNullable<Combat["strengths"]> {
+    const atk = attackStrength(state, c), def = Math.max(defenseStrength(state, c), 0);
+    return { soviet: german(c) ? def : atk, german: german(c) ? atk : def, halved: halvings(state, c) };
+  }
 
   /** 12.4: chits to draw, the required minimum and the maximum, line by line. */
   function chitCount(state: GameState, c: Combat): { min: number; max: number; draw: number; rows: { text: Message; value: number }[] } {
@@ -541,6 +566,19 @@ export function createCombat(data: CombatData) {
   function attackTacticLock(state: GameState, c: Combat, t: GermanAttackTactic): Message | null {
     if (t === "german-assault-coordination" && !assaultUnits(state, c).length) return msg("combat.german.no.assault", { hex: c.target });
     return null;
+  }
+
+  /**
+   * 12.39 at step 2 of a German attack: the attack is weak with the tactics ticked so far (one
+   * chit each, Assault Coordination's units joining), as step 3 will judge it; null when it is not,
+   * or past step 2.
+   */
+  function weakWith(state: GameState, c: Combat, ticked: readonly GermanAttackTactic[]): Message | null {
+    if (c.kind !== "germanAttack" || c.stage !== "tactics") return null;
+    const tactics = [...new Set(ticked)].filter((t) => GERMAN_ATTACK_TACTICS.includes(t) && !attackTacticLock(state, c, t));
+    const joined = tactics.includes("german-assault-coordination") ? assaultUnits(state, c) : [];
+    const n = chitCount(state, { ...c, germanTactics: tactics, attackers: [...c.attackers, ...joined] });
+    return n.max <= 2 ? msg("combat.noCard.weak", { count: n.max }) : null;
   }
 
   function playAttackTactics(state: GameState, c: Combat, tactics: string[]): Outcome {
@@ -1047,7 +1085,7 @@ export function createCombat(data: CombatData) {
     if (unique.includes("german-pull-out")) {
       // Pull Out: two hexes before the combat, no Dispersed marker; the attack is resolved.
       next.stage = "losses";
-      next.strengths = { soviet: sovietStrength(state, next), german: Math.max(defenseStrength(state, next), 0) };
+      next.strengths = strengthsNow(state, next);
       next.hits = { german: 0, soviet: 0, germanAdjustments: [], sovietAdjustments: [] };
       next.losses = { ...startLosses(state, next), retreat: 2, pullOut: true, options: [{ retreat: 2, steps: 0, eliminated: false }] };
     } else next.stage = "chits";
@@ -1194,7 +1232,7 @@ export function createCombat(data: CombatData) {
       state = ip.state;
       events.push(...ip.events);
     }
-    const next: Combat = { ...c, chitHits: { german, soviet }, hits, strengths: { soviet: Math.max(defenseStrength(state, c), 0), german: germanAttackStrength(state, c) } };
+    const next: Combat = { ...c, chitHits: { german, soviet }, hits, strengths: strengthsNow(state, c) };
     if (intelligence) next.germanCommandValue = commandValue;
     // Step 6: the Soviet hits (12.53); NKVD in defense: no retreat (12.7).
     const d = defense.apply(state, {
@@ -1241,7 +1279,7 @@ export function createCombat(data: CombatData) {
       state = ip.state;
       events.push(...ip.events);
     }
-    const next: Combat = { ...c, stage: "losses", chitHits: { german, soviet }, hits, strengths: { soviet: sovietStrength(state, c), german: Math.max(defenseStrength(state, c), 0) } };
+    const next: Combat = { ...c, stage: "losses", chitHits: { german, soviet }, hits, strengths: strengthsNow(state, c) };
     next.losses = startLosses(state, next);
     if (hits.german === 0) {
       next.losses = { ...next.losses, retreat: 0 };
@@ -1804,20 +1842,25 @@ export function createCombat(data: CombatData) {
   /**
    * What the combat sheet shows besides the combat itself: computed here, never by the page (D12).
    * `chits`: chits the player is about to declare (German attack, step 4); `commandValue`: the one
-   * he is entering under Soviet Intelligence (step 5).
+   * he is entering under Soviet Intelligence (step 5); `tactics`: those he has ticked (German
+   * attack, step 2).
    */
-  function view(state: GameState, opts: { chits?: number; commandValue?: number } = {}): CombatView | null {
+  function view(state: GameState, opts: { chits?: number; commandValue?: number; tactics?: readonly GermanAttackTactic[] } = {}): CombatView | null {
     const c = state.combat;
     if (!c) return null;
     const n = chitCount(state, c);
+    // Once the hits are in, the strengths of the combat as fought (units may have left the hexes).
+    const fought = c.strengths ?? strengthsNow(state, c);
+    const halved = fought.halved ?? { attack: null, defense: null };
     if (c.kind === "germanAttack") {
-      const atk = c.strengths?.german ?? germanAttackStrength(state, c), def = c.strengths?.soviet ?? Math.max(defenseStrength(state, c), 0);
+      const atk = fought.german, def = fought.soviet;
       const draw = readDraw(state, c, { commandValue: opts.commandValue, drawn: c.stage === "chits" ? opts.chits : undefined });
       return {
-        soviet: def, german: atk, attack: atk, defense: def, odds: roundOdds(atk, def), terrain: terrainOf(c.target), vp: board.hex(c.target).vp,
+        soviet: def, german: atk, attack: atk, defense: def, odds: roundOdds(atk, def), halved, terrain: terrainOf(c.target), vp: board.hex(c.target).vp,
         chits: n, situations: c.stage === "tactics" || c.stage === "activation" ? [] : chitSituations(germanFacts(state, c, opts.chits ?? c.drawn ?? n.min)),
         tactics: noDefenseTactics(), tacticsLock: null,
         attackTactics: Object.fromEntries(GERMAN_ATTACK_TACTICS.map((t) => [t, attackTacticLock(state, c, t)])) as Record<GermanAttackTactic, Message | null>,
+        weak: weakWith(state, c, opts.tactics ?? (c.germanTactics as GermanAttackTactic[])),
         assault: c.stage === "tactics" ? assaultUnits(state, c) : [],
         replacementUnits: [], adjustments: c.stage === "hits" ? adjustments(state, c, opts.commandValue) : null,
         lossOptions: lossOptions(state), owed: owedNow(state, c),
@@ -1828,14 +1871,13 @@ export function createCombat(data: CombatData) {
     }
     const hits = c.stage === "hits" ? adjustments(state, c) : null;
     const draw = readDraw(state, c);
-    // Once the hits are in, the strengths of the combat as fought (the German units may have left).
-    const soviet = c.strengths?.soviet ?? sovietStrength(state, c), german = c.strengths?.german ?? Math.max(defenseStrength(state, c), 0);
+    const soviet = fought.soviet, german = fought.german;
     return {
-      soviet, german, attack: soviet, defense: german, odds: roundOdds(soviet, german), terrain: terrainOf(c.target), vp: board.hex(c.target).vp,
+      soviet, german, attack: soviet, defense: german, odds: roundOdds(soviet, german), halved, terrain: terrainOf(c.target), vp: board.hex(c.target).vp,
       chits: n, situations: c.kind === "sovietAttack" ? chitSituations(sovietFacts(state, c)) : [],
       tactics: Object.fromEntries(GERMAN_DEFENSE_TACTICS.map((t) => [t, tacticLock(state, c, t)])) as Record<GermanDefenseTactic, Message | null>,
       tacticsLock: tacticLock(state, c),
-      attackTactics: null, assault: [],
+      attackTactics: null, weak: null, assault: [],
       replacementUnits: defendersIn(state, c).filter((d) => restoredFace(state, c, d)),
       adjustments: hits,
       lossOptions: lossOptions(state),

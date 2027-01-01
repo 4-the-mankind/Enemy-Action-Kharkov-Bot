@@ -1196,6 +1196,8 @@ body:not(.menu-open) .main-menu { display: none; }
 .combat-sheet .side b { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; margin: 0 5px; }
 .combat-sheet .side .who { display: block; font-size: 0.72rem; color: var(--slip-dim); font-weight: 500; }
 .combat-sheet .odds { font-size: 1.8rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.combat-sheet .forces .halved { grid-column: 1 / -1; margin: -2px 0 0; font-size: 0.8rem; line-height: 1.3; color: var(--slip-dim); font-style: italic; }
+.combat-sheet .forces .halved.right { text-align: right; }
 
 .combat-sheet .steps { list-style: none; margin: 0; padding: 4px 14px 6px; }
 .combat-sheet .step { border-bottom: 1px solid rgb(38 46 41 / 0.2); }

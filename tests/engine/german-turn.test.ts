@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Engine } from "../../src/engine/engine";
 import type { Command, GameEvent, GameState } from "../../src/engine/types";
+import { msg } from "../../src/i18n/message";
 import { expectMessage } from "../i18n/expect-message";
 import { ger, position, sov, world } from "./synthetic-world";
 
@@ -102,6 +103,15 @@ describe("German attack declared (12.0 German combat sequence step 1, 12.1)", ()
       { type: "CombatStarted", combat: r.state.combat },
     ]);
     expect(engine.combat.view(r.state)).toMatchObject({ attack: 9, defense: 6, odds: [1.5, 1] });
+    // The sheet says why the strength is 9 and not 12 (12.41); nothing on the Soviet side.
+    const v = engine.combat.view(r.state)!;
+    expectMessage(v.halved.attack, "combat.halved.part", { part: 5, total: 12, halved: 2, why: msg("combat.halved.marsh") });
+    expect(v.halved.defense).toBeNull();
+  });
+
+  it("says nothing of halving when no strength is halved", () => {
+    const r = step(engine, position({ at }), { type: "DeclareAttack", target: "0505", attackers: ["g1"] });
+    expect(engine.combat.view(r.state)!.halved).toEqual({ attack: null, defense: null });
   });
 
   it("refuses units that may not attack that hex, with the reason", () => {
@@ -138,6 +148,45 @@ describe("German attack declared (12.0 German combat sequence step 1, 12.1)", ()
   it("waits for Start like every command of the player", () => {
     const s = { ...position({ at }), started: false, setUp: true };
     expectMessage(rejected(step(engine, s, { type: "DeclareAttack", target: "0505", attackers: ["g1"] })), "reject.pressStart");
+  });
+});
+
+describe("Halved strengths on the combat sheet (12.41): only when some strength is halved", () => {
+  // 0505 across the Dniepr from 0404 (a bridge: still halved) and from 0506; 0604 is marsh.
+  const engine = world({
+    units: [ger("a", 4), ger("b", 3), ger("c", 2), ger("d", 2), ger("e", 3), ger("arm", 5, { type: "mechanized", movementValue: 6 }), sov("s", "10")],
+    hexes: { "0604": { terrain: "marsh" } },
+    sides: { "0404-0505": { river: "dniepr", road: true }, "0505-0506": { river: "dniepr" } },
+  });
+  const at = { a: "0506", b: "0404", c: "0404", d: "0404", e: "0504", arm: "0604", s: "0505" };
+
+  it("every attacker across the Dniepr: 11 halved to 5, 1.5:1 against 3", () => {
+    const r = step(engine, position({ at }), { type: "DeclareAttack", target: "0505", attackers: ["a", "b", "c", "d"] });
+    const v = engine.combat.view(r.state)!;
+    expect(v).toMatchObject({ attack: 5, defense: 3, odds: [1.5, 1] });
+    expectMessage(v.halved.attack, "combat.halved.all", { total: 11, halved: 5, why: msg("combat.halved.dniepr") });
+    expect(v.halved.defense).toBeNull();
+  });
+
+  it("some attackers across the Dniepr, an armor from a marsh, one counted whole: both reasons, halved together", () => {
+    const r = step(engine, position({ at }), { type: "DeclareAttack", target: "0505", attackers: ["a", "arm", "e"] });
+    const v = engine.combat.view(r.state)!;
+    // 4 + 5 halved together: 4; with 3 whole, 7.
+    expect(v.attack).toBe(7);
+    expectMessage(v.halved.attack, "combat.halved.part", { part: 9, total: 12, halved: 4, why: msg("combat.halved.dnieprMarsh") });
+  });
+
+  it("mechanized defenders in a marsh: the defense halved, said on the Soviet side", () => {
+    const marsh = world({
+      units: [ger("a", 4), sov("m", "10", { type: "mechanized", combatValue: 4 }), sov("i", "11")],
+      hexes: { "0505": { terrain: "marsh" } },
+    });
+    const r = step(marsh, position({ at: { a: "0506", m: "0505", i: "0505" } }), { type: "DeclareAttack", target: "0505", attackers: ["a"] });
+    const v = marsh.combat.view(r.state)!;
+    // 4 halved to 2, with the infantry's 3 whole: 5.
+    expect(v.defense).toBe(5);
+    expect(v.halved.attack).toBeNull();
+    expectMessage(v.halved.defense, "combat.halved.part", { part: 4, total: 7, halved: 2, why: msg("combat.halved.marshDefense") });
   });
 });
 

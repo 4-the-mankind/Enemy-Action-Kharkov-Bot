@@ -82,6 +82,15 @@ export function roundOdds(attack: number, defense: number): Odds {
 
 const oddsValue = ([a, d]: Odds) => (d === 0 ? Infinity : a / d);
 
+/**
+ * 12.41 on the combat sheet: `part` of a side's `total` strength is halved, rounded down, and
+ * `why`. Shown only when some strength is halved.
+ */
+export function halvingMessage(total: number, part: number, why: Message): Message {
+  const halved = Math.floor(part / 2);
+  return part === total ? msg("combat.halved.all", { total, halved, why }) : msg("combat.halved.part", { part, total, halved, why });
+}
+
 const ARMY_NUMBER: Record<string, number> = { Popov: 0 };
 /** 2.21: same selector → lower numbered army first, Popov counting as 0. */
 const armyNumber = (army: string) => ARMY_NUMBER[army] ?? (Number.parseInt(army, 10) || 0);
@@ -172,18 +181,36 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
   // ---- Strengths (12.41: "when halving, total the strength of all affected units and then halve the total").
 
   /**
-   * Attacking strength: units across a Dniepr hexside, and mechanized units attacking into or
-   * from marsh, are halved; halved once only when both apply (Q42 d).
+   * The attackers' strength counted whole, and the strength to be halved: units across a Dniepr
+   * hexside, and mechanized units attacking into or from marsh; halved once only when both
+   * apply (Q42 d). `dniepr`, `marsh`: why some strength is halved.
    */
-  function sovietStrength(state: GameState, ids: string[], target: string): number {
-    let plain = 0, halved = 0;
+  function attackParts(state: GameState, ids: string[], target: string) {
+    let plain = 0, halved = 0, dniepr = false, marsh = false;
     for (const id of ids) {
       const at = state.units[id].at;
-      const halve = board.crossesDniepr(at, target) || (mechanized(id) && (terrainOf(at) === "marsh" || terrainOf(target) === "marsh"));
-      if (halve) halved += values(state, id).combat;
-      else plain += values(state, id).combat;
+      const river = board.crossesDniepr(at, target);
+      const mud = mechanized(id) && (terrainOf(at) === "marsh" || terrainOf(target) === "marsh");
+      if (river || mud) {
+        halved += values(state, id).combat;
+        dniepr ||= river;
+        marsh ||= mud;
+      } else plain += values(state, id).combat;
     }
-    return plain + Math.floor(halved / 2);
+    return { plain, halved, dniepr, marsh };
+  }
+
+  /** Attacking strength, with its halvings (12.41). */
+  function sovietStrength(state: GameState, ids: string[], target: string): number {
+    const p = attackParts(state, ids, target);
+    return p.plain + Math.floor(p.halved / 2);
+  }
+
+  /** What the combat sheet says of the attackers' halved strength (12.41); null when none is halved. */
+  function attackHalving(state: GameState, ids: string[], target: string): Message | null {
+    const p = attackParts(state, ids, target);
+    if (!p.halved) return null;
+    return halvingMessage(p.plain + p.halved, p.halved, msg(p.dniepr && p.marsh ? "combat.halved.dnieprMarsh" : p.dniepr ? "combat.halved.dniepr" : "combat.halved.marsh"));
   }
 
   /**
@@ -558,5 +585,6 @@ export function createSovietAttacks({ board, movement, unit, rules, card, far, m
     sovietStrength, inBarrageZone, fixedArtilleryApplies, fixedArtilleryInRange, supported, flanked, hexesOf, canAttack, unitsIn, armored,
     /** The same halvings for German attackers (12.41, task 5.1). */
     attackStrength: sovietStrength,
+    attackHalving,
   };
 }

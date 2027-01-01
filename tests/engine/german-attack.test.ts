@@ -182,6 +182,27 @@ describe("Your tactics in an attack (12.3, the aid)", () => {
     expect(r.state.combat).toMatchObject({ attackers: ["g1", "far"], joined: ["far"], reinforcing: ["far"], reinforceFrom: "0508" });
     expect(r.state.combat!.from.far).toBe("0605");
   });
+
+  it("step 2 says the attack is weak (12.39) only while it is, with the tactics ticked", () => {
+    const declare = (attackers: string[], state = game({ at })) => play(engine, state, { type: "DeclareAttack", target: "0505", attackers }).state;
+    const one = declare(["g1"]);
+    // One attacker: one chit; a ticked tactic adds one, two make it three.
+    expectMessage(engine.combat.view(one)!.weak, "combat.noCard.weak", { count: 1 });
+    expectMessage(engine.combat.view(one, { tactics: ["german-airpower"] })!.weak, "combat.noCard.weak", { count: 2 });
+    expect(engine.combat.view(one, { tactics: ["german-airpower", "german-artillery"] })!.weak).toBeNull();
+    // Assault Coordination ticked: g2 and g3 join, with the tactic's chit: four.
+    expect(engine.combat.view(one, { tactics: ["german-assault-coordination"] })!.weak).toBeNull();
+    // Two attackers: weak; three: not.
+    expectMessage(engine.combat.view(declare(["g1", "g2"]))!.weak, "combat.noCard.weak", { count: 2 });
+    expect(engine.combat.view(declare(["g1", "g2", "g3"]))!.weak).toBeNull();
+    // A tactic that may not be played adds nothing: no unit for Assault Coordination to bring.
+    const alone = declare(["g1"], game({ at: { g1: "0506", s1: "0505", far: "0508" } }));
+    expectMessage(engine.combat.view(alone, { tactics: ["german-assault-coordination"] })!.weak, "combat.noCard.weak", { count: 1 });
+    // Past step 2, step 3 says it (no Soviet card): nothing more on the sheet's tactics.
+    const past = play(engine, one, { type: "CombatTactics", tactics: [] }).state;
+    expect(past.combat).toMatchObject({ stage: "chits", weak: true });
+    expect(engine.combat.view(past)!.weak).toBeNull();
+  });
 });
 
 describe("The IP of a hex whose units all attack (14.24)", () => {

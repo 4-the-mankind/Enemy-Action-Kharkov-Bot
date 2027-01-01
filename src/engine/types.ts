@@ -929,8 +929,12 @@ export interface Combat {
   reinforcing: string[];
   /** 12.4: chits to draw, required minimum and maximum. */
   chits: { min: number; max: number };
-  /** The strengths of the combat as fought (12.41), kept from step 5 on: the German units may leave the hex. */
-  strengths?: { soviet: number; german: number };
+  /**
+   * The strengths of the combat as fought (12.41), kept from step 5 on: the German units may leave
+   * the hex. `halved`: why the attack or the defense strength is halved, for the combat sheet
+   * (absent from saves made before it).
+   */
+  strengths?: { soviet: number; german: number; halved?: { attack: Message | null; defense: Message | null } };
   /** Step 5: hits on the chits kept, as entered. */
   chitHits?: { german: number; soviet: number };
   hits?: CombatHits;
