@@ -2118,7 +2118,7 @@
     "owned": "{{side}}-owned",
     "levels": "Victory levels",
     "levelsValue": "German victory below {{below}}, defeat {{defeat}}",
-    "undo": "Undo the last turn",
+    "undo": "Undo",
     "fold": "Look at the map",
     "show": "Show"
   },

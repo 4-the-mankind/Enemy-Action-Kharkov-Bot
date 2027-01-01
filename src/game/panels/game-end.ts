@@ -1,6 +1,7 @@
 // End of the game (17.2, 18.35, task 4.6): a paper slip over the map with the level reached,
-// what it means (17.3, in a sentence), the Soviet VPs and Kharkov's owner. "Undo the last turn"
-// takes back the End of Turn Phase; "Look at the map" folds the slip to one line.
+// what it means (17.3, in a sentence), the Soviet VPs and Kharkov's owner. "Undo" (the
+// same single Undo as Ctrl + Z) takes back the Next turn that ended the game; "Look at the map"
+// folds the slip to one line.
 import type { GameResult, GameState } from "../../engine/types";
 import type { CalendarTurn } from "../data/game-data";
 import type { GameSession } from "../state/session";

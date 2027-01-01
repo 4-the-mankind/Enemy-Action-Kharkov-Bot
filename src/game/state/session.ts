@@ -135,7 +135,7 @@ export class GameSession {
   /**
    * Number of steps Undo never takes back (Q115-Q116): up to the last Start, Next turn, Run bot
    * impulse or Continue, or (D20, Q156) the last step that drew chits from the cup. The Next turn
-   * that ended the game is not one: "Undo the last turn" stays.
+   * that ended the game is not one: the end slip's "Undo" takes it back.
    */
   get undoFloor(): number {
     for (let i = this.history.length - 1; i >= 0; i--) {
