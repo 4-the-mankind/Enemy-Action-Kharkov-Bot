@@ -61,12 +61,13 @@ export function mountUnitsPanel(setupRoot: HTMLElement, groupsRoot: HTMLElement,
     return img;
   }
 
-  function well(drop: string | null, empty: string, units: Unit[], state: GameState, image?: (u: Unit) => string): HTMLElement {
+  /** A box of counters, draggable unless `state` is null; `image` replaces the face each unit shows. */
+  function well(drop: string | null, empty: string, units: Unit[], state: GameState | null, image?: (u: Unit) => string): HTMLElement {
     const w = document.createElement("div");
     w.className = "well";
     if (drop) w.dataset.drop = drop;
     w.dataset.empty = empty;
-    for (const u of units) w.append(image ? counter(u, image(u), null) : counter(u, faceImage(u, state.units[u.id].face), state));
+    for (const u of units) w.append(counter(u, image ? image(u) : faceImage(u, state!.units[u.id].face), state));
     return w;
   }
 
@@ -163,9 +164,10 @@ export function mountUnitsPanel(setupRoot: HTMLElement, groupsRoot: HTMLElement,
       ? engine.units.filter((u) => u.images.reduced && shown(u) && state.units[u.id] && state.units[u.id].face === "front"
         && state.units[u.id].at !== "eliminated" && state.units[u.id].at !== "outOfPlay")
       : [];
-    groupsRoot.append(group(t("units.group.reduced"), spare.length, well(null, t(state.setUp ? "units.none" : "units.setAsideAtSetUp"), spare, state, (u) => counterUrl(u.images.reduced!))));
+    groupsRoot.append(group(t("units.group.reduced"), spare.length, well(null, t(state.setUp ? "units.none" : "units.setAsideAtSetUp"), spare, null, (u) => counterUrl(u.images.reduced!))));
     // Units removed from play (12.62) show with the eliminated ones, marked: they never come back (Q52).
-    const gone = well("eliminated", empty, [...at("eliminated"), ...at("outOfPlay")], state);
+    // Both on their one-step side, the one a replacement brings back (16.1): never a fuller counter.
+    const gone = well("eliminated", empty, [...at("eliminated"), ...at("outOfPlay")], state, (u) => faceImage(u, u.backFace ? "back" : "front"));
     for (const u of at("outOfPlay")) {
       const img = gone.querySelector<HTMLElement>(`[data-unit="${CSS.escape(u.id)}"]`);
       if (!img) continue;

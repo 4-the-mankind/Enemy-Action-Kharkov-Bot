@@ -290,6 +290,8 @@
       "heavyMudDone_one": "Heavy mud: your {{count}} replacement step is already assigned (18.34).",
       "heavyMudDone_other": "Heavy mud: your {{count}} replacement steps are already assigned (18.34).",
       "noLostStep": "{{unit}} has no step to regain: only one-step units on the map and eliminated units take replacements (16.1).",
+      "eliminatedToReserve": "{{unit}} is eliminated: it comes back only through a replacement step, dragged to the Reserve Units box (16.1).",
+      "outOfPlay": "{{unit}} is out of play: it never comes back (16.2).",
       "notEligible": "{{unit}} can't receive a replacement step: {{reason}}.",
       "priority": "{{unit}} must wait: {{first}} comes first in the {{corps}} (priority {{priority}} of 16.1).",
       "priorityInfantry": "{{unit}} must wait: {{first}} comes first among your infantry (priority {{priority}} of 16.1)."

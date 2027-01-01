@@ -204,6 +204,21 @@ describe("Replacements (16)", () => {
     expectMessage(rejected(engine.step(one.state, { type: "AssignReplacement", unit: "g1" }).events), "reject.replacement.noLostStep", { unit: "g1" });
   });
 
+  it("an eliminated German unit comes back only to the Reserve Units box; a one-step unit or a unit out of play never (16.1, 16.2)", () => {
+    const more = world({ units: [...units, ger("g5", 3, { steps: 1 }), ger("g6", 3, { ...reducible, entryTurn: 3 })], hexes: { "0101": { lineWest: "east" } } });
+    const s = position({ at: { g2: "eliminated", g5: "eliminated", g6: "eliminated", g4: "outOfPlay" }, turn: 3 });
+    const move = (ids: string[], to: string, free = false) => more.step(s, free ? { type: "MoveUnits", units: ids, to, free } : { type: "MoveUnits", units: ids, to });
+    expectMessage(rejected(move(["g2"], "0608").events), "reject.replacement.eliminatedToReserve", { unit: "g2" });
+    expectMessage(rejected(move(["g6"], "reinforcements").events), "reject.replacement.eliminatedToReserve", { unit: "g6" });
+    expectMessage(rejected(move(["g4"], "reserve").events), "reject.replacement.outOfPlay", { unit: "g4" });
+    expectMessage(rejected(move(["g4"], "0608").events), "reject.replacement.outOfPlay", { unit: "g4" });
+    expectMessage(rejected(move(["g5"], "reserve").events), "reject.replacement.notEligible", { unit: "g5", reason: msg("replacement.no.singleStep") });
+    expectMessage(more.whyNotDrop(s, ["g2"], "0608"), "reject.replacement.eliminatedToReserve", { unit: "g2" });
+    // Alt places the unit anyway (a correction); to the Reserve Units box, it is a replacement step.
+    expect(move(["g2"], "0608", true).state.units.g2.at).toBe("0608");
+    expect(move(["g2"], "reserve").state.units.g2).toEqual({ at: "reserve", face: "back" });
+  });
+
   it("heavy mud: two infantry steps, among all German infantry (18.34)", () => {
     const s = reduced(position({ at: { g1: "0508", g3: "0608", g4: "0708" }, turn: 7, extra: { ground: { turns: { 7: "heavyMud" }, aside: [] } } }), ["g1", "g3", "g4"]);
     expectMessage(rejected(engine.step(s, { type: "AssignReplacement", unit: "g3" }).events), "reject.replacement.heavyMudInfantry", {});

@@ -264,6 +264,16 @@ export function createEngine(data: EngineData): Engine {
   function whyNotPlayerMove(state: GameState, ids: string[], to: Location, free: boolean): { reason: Message } | { combat: StepResult } | null {
     const base = whyNotMove(state, ids, to);
     if (base) return { reason: base };
+    // 16.1: an eliminated German unit leaves its box only for the Reserve Units box, as a
+    // replacement step (below); 16.2 (Q52): a unit out of play never comes back. Alt places it anyway.
+    if (!free) {
+      for (const id of ids) {
+        const u = byId.get(id)!, at = state.units[id].at;
+        if (u.side !== "german") continue;
+        if (at === "outOfPlay") return { reason: msg("reject.replacement.outOfPlay", { unit: u.designation }) };
+        if (at === "eliminated" && to !== "eliminated" && to !== "reserve") return { reason: msg("reject.replacement.eliminatedToReserve", { unit: u.designation }) };
+      }
+    }
     const r = state.combat ? combat.playerMove(state, ids, to) : null;
     if (r) return "key" in r ? { reason: r } : { combat: r };
     // 16.1 (Q76): an eliminated German unit dragged to the Reserve Units box is a replacement step.

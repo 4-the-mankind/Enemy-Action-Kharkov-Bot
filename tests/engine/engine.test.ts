@@ -91,7 +91,10 @@ describe("MoveUnits", () => {
     expect(s.units.gRes.at).toBe("0305");
     s = engine.step(s, { type: "MoveUnits", units: ["g1"], to: "reserve" }).state;
     expect(s.units.g1.at).toBe("reserve");
-    s = engine.step(s, { type: "MoveUnits", units: ["gRes", "gLate"], to: "eliminated" }).state;
+    s = engine.step(s, { type: "MoveUnits", units: ["gRes"], to: "eliminated" }).state;
+    expect(s.units.gRes.at).toBe("eliminated");
+    // An eliminated unit comes back only through a replacement step (end-of-turn.test.ts): gLate goes back from the reserve.
+    s = engine.step(s, { type: "MoveUnits", units: ["gLate"], to: "reserve" }).state;
     expect(engine.step(s, { type: "MoveUnits", units: ["gLate"], to: "reinforcements" }).state.units.gLate.at).toBe("reinforcements");
   });
 

@@ -146,6 +146,8 @@ export function createReplacements({ movement, unit, rules, units, move }: Repla
     const heavy = rules.ground(state) === "heavyMud";
     if (heavy && u.type !== "infantry") return msg("reject.replacement.heavyMudInfantry");
     if (heavy && (state.heavyMudSteps ?? 0) >= HEAVY_MUD_STEPS) return msg("reject.replacement.heavyMudDone", { count: HEAVY_MUD_STEPS });
+    // 16.2: a one-step unit never regains a step, not even from the eliminated units box.
+    if (u.steps < 2) return msg("reject.replacement.notEligible", { unit: u.designation, reason: msg("replacement.no.singleStep") });
     if (!lostStep(state, id)) return msg("reject.replacement.noLostStep", { unit: u.designation });
     const why = whyNotEligible(state, id);
     if (why) return msg("reject.replacement.notEligible", { unit: u.designation, reason: why });

@@ -10,6 +10,12 @@
 - **Stacking check before the bot plays:** Run bot impulse and Next turn are refused while a hex holds more than three German units or six German steps (10.4). The message names the hexes, for example "Over-stacked: 2001": move units away or remove steps, then try again.
 - **End of game:** the button of the end-of-game slip now reads "Undo", like the Undo button of the turn bar: it takes back the last action, the Next turn that ended the game, not the whole turn.
 
+### Fixes
+
+- **Eliminated units:** a German unit dragged from the Eliminated box straight onto the map, or back to Reinforcements, is now refused: it comes back only by a drag to the Reserves box, which is a replacement step checked against the replacement rules (16.1). A unit out of play no longer leaves the Eliminated box at all (16.2). Hold Alt to place a unit anyway.
+- **Replacements of one-step units:** 429 168 Raus and 442 168 Raus, which have a single step, are refused with the right reason ("a one-step unit at full strength") instead of a message saying they have no step to regain.
+- **Units panel, Eliminated box:** every eliminated or out-of-play unit now shows its one-step side, the side it comes back on, instead of the counter it had when it was eliminated.
+
 ## 0.5.3
 
 ### Improvements
