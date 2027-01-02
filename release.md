@@ -1,5 +1,7 @@
 # Release notes
 
+## 0.5.5-SNAPSHOT
+
 ## 0.5.4
 
 ### Improvements
